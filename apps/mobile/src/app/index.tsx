@@ -1,10 +1,17 @@
-import { Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SignInScreen } from "@/features/auth";
 
 export default function HomeScreen() {
   return (
-    <SafeAreaView className="bg-red-500 flex-1 justify-center items-center">
-      <Text className="text-white font-sm text-[24px]">Hello World!</Text>
-    </SafeAreaView>
+    <SignInScreen
+      onSuccess={(data) => {
+        console.log("Signed in successfully with:", data.email);
+      }}
+      onForgotPassword={() => {
+        console.log("Forgot password tapped");
+      }}
+      onSSO={() => {
+        console.log("SSO login tapped");
+      }}
+    />
   );
 }
