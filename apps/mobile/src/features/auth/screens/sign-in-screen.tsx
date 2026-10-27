@@ -21,13 +21,14 @@ import { Text } from "@/components/ui/text";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
-  CheckmarkIcon,
-  EyeIcon,
-  EyeOffIcon,
-  LockIcon,
-  MailIcon,
-  ShieldIcon,
+  Check,
+  Eye,
+  EyeOff,
+  Mail,
+  Shield,
 } from "@/components/icons";
+import { signInSchema } from "../schemas";
+import { useSignIn } from "../hooks";
 import type { SignInFormData, SignInFormErrors } from "../types";
 
 interface SignInScreenProps {
@@ -45,49 +46,45 @@ export function SignInScreen({
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<SignInFormErrors>({});
 
-  const validate = (): boolean => {
-    const newErrors: SignInFormErrors = {};
-
-    if (!email.trim()) {
-      newErrors.email = "Email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      newErrors.email = "Please enter a valid email address";
-    }
-
-    if (!password) {
-      newErrors.password = "Password is required";
-    } else if (password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSignIn = async () => {
-    if (!validate()) return;
-
-    setIsLoading(true);
-    setErrors({});
-
-    try {
-      // Simulate authentication request
-      await new Promise((resolve) => setTimeout(resolve, 800));
+  const { mutate: performSignIn, isPending } = useSignIn({
+    onSuccess: (data) => {
       onSuccess?.({
-        email: email.trim(),
+        email: data.user.email,
         password,
         rememberMe,
       });
-    } catch {
+    },
+    onError: (error) => {
       setErrors({
-        general: "Unable to sign in. Please verify your credentials.",
+        general: error.message || "Unable to sign in. Please verify your credentials.",
       });
-    } finally {
-      setIsLoading(false);
+    },
+  });
+
+  const handleSignIn = () => {
+    setErrors({});
+
+    const result = signInSchema.safeParse({
+      email,
+      password,
+      rememberMe,
+    });
+
+    if (!result.success) {
+      const fieldErrors: SignInFormErrors = {};
+      for (const issue of result.error.issues) {
+        const fieldName = issue.path[0] as keyof SignInFormErrors;
+        if (fieldName && !fieldErrors[fieldName]) {
+          fieldErrors[fieldName] = issue.message;
+        }
+      }
+      setErrors(fieldErrors);
+      return;
     }
+
+    performSignIn(result.data);
   };
 
   return (
@@ -171,8 +168,8 @@ export function SignInScreen({
                       autoCorrect={false}
                       className={errors.email ? "border-destructive focus-visible:border-destructive" : ""}
                     />
-                    <View className="absolute right-4 text-muted-foreground pointer-events-none">
-                      <MailIcon size={16} />
+                    <View className="absolute right-4 pointer-events-none">
+                      <Mail size={16} className="text-muted-foreground" />
                     </View>
                   </View>
 
@@ -221,9 +218,9 @@ export function SignInScreen({
                       accessibilityLabel={showPassword ? "Hide password" : "Show password"}
                     >
                       {showPassword ? (
-                        <EyeOffIcon size={18} className="text-muted-foreground" />
+                        <EyeOff size={18} className="text-muted-foreground" />
                       ) : (
-                        <EyeIcon size={18} className="text-muted-foreground" />
+                        <Eye size={18} className="text-muted-foreground" />
                       )}
                     </Pressable>
                   </View>
@@ -249,7 +246,7 @@ export function SignInScreen({
                         : "border-border bg-card"
                     }`}
                   >
-                    {rememberMe ? <CheckmarkIcon size={10} /> : null}
+                    {rememberMe ? <Check size={12} className="text-primary-foreground" strokeWidth={3} /> : null}
                   </View>
                   <Text className="text-foreground text-sm font-medium select-none">
                     Remember this device for 30 days
@@ -261,11 +258,11 @@ export function SignInScreen({
                   size="pill"
                   variant="default"
                   onPress={handleSignIn}
-                  disabled={isLoading}
+                  disabled={isPending}
                   className="w-full mt-2"
                 >
                   <Text className="text-primary-foreground font-semibold text-base">
-                    {isLoading ? "Signing in..." : "Sign In"}
+                    {isPending ? "Signing in..." : "Sign In"}
                   </Text>
                 </Button>
               </CardContent>
@@ -287,7 +284,7 @@ export function SignInScreen({
               onPress={onSSO}
               className="w-full"
             >
-              <ShieldIcon size={16} className="text-secondary-foreground" />
+              <Shield size={16} className="text-secondary-foreground" />
               <Text className="text-secondary-foreground font-semibold text-sm">
                 Single Sign-On (SSO)
               </Text>
