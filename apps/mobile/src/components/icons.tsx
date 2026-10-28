@@ -7,6 +7,7 @@ import {
   Lock,
   Mail,
   Shield,
+  User,
 } from "lucide-react-native";
 
 export function iconWithClassName(icon: LucideIcon) {
@@ -27,6 +28,7 @@ iconWithClassName(Eye);
 iconWithClassName(EyeOff);
 iconWithClassName(Check);
 iconWithClassName(Shield);
+iconWithClassName(User);
 
 export {
   Mail,
@@ -35,6 +37,7 @@ export {
   EyeOff,
   Check,
   Shield,
+  User,
   // Convenience aliases matching previous naming
   Mail as MailIcon,
   Lock as LockIcon,
@@ -42,4 +45,5 @@ export {
   EyeOff as EyeOffIcon,
   Check as CheckmarkIcon,
   Shield as ShieldIcon,
+  User as UserIcon,
 };

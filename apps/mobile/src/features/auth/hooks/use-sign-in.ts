@@ -3,7 +3,7 @@ import { signIn } from "../api";
 import type { SignInFormData, SignInResponse } from "../types";
 
 export function useSignIn(
-  options?: UseMutationOptions<SignInResponse, Error, SignInFormData>
+  options?: UseMutationOptions<SignInResponse, Error, SignInFormData>,
 ) {
   return useMutation({
     mutationFn: (credentials: SignInFormData) => signIn(credentials),

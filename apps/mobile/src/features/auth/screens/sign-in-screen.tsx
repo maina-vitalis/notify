@@ -18,18 +18,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Text } from "@/components/ui/text";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import {
-  Check,
-  Eye,
-  EyeOff,
-  Mail,
-  Shield,
-} from "@/components/icons";
+import { Check, Eye, EyeOff, Mail, Shield } from "@/components/icons";
 import { signInSchema } from "../schemas";
 import { useSignIn } from "../hooks";
 import type { SignInFormData, SignInFormErrors } from "../types";
+import { Image } from "expo-image";
+import { Link } from "expo-router";
 
 interface SignInScreenProps {
   onSuccess?: (data: SignInFormData) => void;
@@ -58,7 +53,8 @@ export function SignInScreen({
     },
     onError: (error) => {
       setErrors({
-        general: error.message || "Unable to sign in. Please verify your credentials.",
+        general:
+          error.message || "Unable to sign in. Please verify your credentials.",
       });
     },
   });
@@ -102,18 +98,9 @@ export function SignInScreen({
             {/* Top Brand Header */}
             <View className="items-center mb-8">
               {/* Tactile App Emblem */}
-              <View className="h-14 w-14 rounded-2xl bg-primary items-center justify-center shadow-sm mb-4">
-                <Text className="text-primary-foreground font-bold text-2xl tracking-tighter">
-                  N
-                </Text>
-              </View>
-
-              {/* Neo-Tactile Pill Badge */}
-              <Badge variant="secondary" className="mb-3 px-3 py-1">
-                <Text className="text-secondary-foreground text-xs font-semibold tracking-wide uppercase">
-                  Workspace Access
-                </Text>
-              </Badge>
+              {/* <View className="h-14 w-14 rounded-2xl bg-primary items-center justify-center shadow-sm mb-4">
+                <Image source={""} />
+              </View> */}
 
               <Text className="text-foreground text-3xl font-bold tracking-tight text-center">
                 Welcome back
@@ -149,9 +136,6 @@ export function SignInScreen({
                     <Label className="text-foreground font-semibold text-sm">
                       Email Address
                     </Label>
-                    <Text className="text-muted-foreground text-xs">
-                      Replaces Staff ID
-                    </Text>
                   </View>
 
                   <View className="relative justify-center">
@@ -160,13 +144,18 @@ export function SignInScreen({
                       value={email}
                       onChangeText={(val) => {
                         setEmail(val);
-                        if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                        if (errors.email)
+                          setErrors((prev) => ({ ...prev, email: undefined }));
                       }}
                       autoCapitalize="none"
                       keyboardType="email-address"
                       autoComplete="email"
                       autoCorrect={false}
-                      className={errors.email ? "border-destructive focus-visible:border-destructive" : ""}
+                      className={
+                        errors.email
+                          ? "border-destructive focus-visible:border-destructive"
+                          : ""
+                      }
                     />
                     <View className="absolute right-4 pointer-events-none">
                       <Mail size={16} className="text-muted-foreground" />
@@ -203,19 +192,29 @@ export function SignInScreen({
                       value={password}
                       onChangeText={(val) => {
                         setPassword(val);
-                        if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
+                        if (errors.password)
+                          setErrors((prev) => ({
+                            ...prev,
+                            password: undefined,
+                          }));
                       }}
                       secureTextEntry={!showPassword}
                       autoCapitalize="none"
                       autoCorrect={false}
-                      className={errors.password ? "border-destructive focus-visible:border-destructive" : ""}
+                      className={
+                        errors.password
+                          ? "border-destructive focus-visible:border-destructive"
+                          : ""
+                      }
                     />
                     <Pressable
                       onPress={() => setShowPassword((prev) => !prev)}
                       hitSlop={10}
                       className="absolute right-4 p-1"
                       role="button"
-                      accessibilityLabel={showPassword ? "Hide password" : "Show password"}
+                      accessibilityLabel={
+                        showPassword ? "Hide password" : "Show password"
+                      }
                     >
                       {showPassword ? (
                         <EyeOff size={18} className="text-muted-foreground" />
@@ -246,7 +245,13 @@ export function SignInScreen({
                         : "border-border bg-card"
                     }`}
                   >
-                    {rememberMe ? <Check size={12} className="text-primary-foreground" strokeWidth={3} /> : null}
+                    {rememberMe ? (
+                      <Check
+                        size={12}
+                        className="text-primary-foreground"
+                        strokeWidth={3}
+                      />
+                    ) : null}
                   </View>
                   <Text className="text-foreground text-sm font-medium select-none">
                     Remember this device for 30 days
@@ -268,37 +273,18 @@ export function SignInScreen({
               </CardContent>
             </Card>
 
-            {/* Inset Divider */}
-            <View className="my-6 flex-row items-center gap-3 px-2">
-              <Separator className="flex-1" />
-              <Text className="text-muted-foreground text-xs uppercase font-semibold tracking-wider">
-                Or continue with
-              </Text>
-              <Separator className="flex-1" />
-            </View>
-
-            {/* Secondary Inset Pill for SSO / Enterprise */}
-            <Button
-              size="pill"
-              variant="secondary"
-              onPress={onSSO}
-              className="w-full"
-            >
-              <Shield size={16} className="text-secondary-foreground" />
-              <Text className="text-secondary-foreground font-semibold text-sm">
-                Single Sign-On (SSO)
-              </Text>
-            </Button>
-
             {/* Quiet Footer / Support info */}
             <View className="mt-8 items-center gap-2">
               <Text className="text-muted-foreground text-xs text-center">
-                Need an account or help logging in?
+                Need an account?
               </Text>
               <Pressable hitSlop={8}>
-                <Text className="text-foreground text-xs font-semibold">
-                  Contact IT Administrator
-                </Text>
+                <Link
+                  href={"/(auth)/sign-up"}
+                  className="text-foreground text-xs font-semibold hover:underline"
+                >
+                  Create Account
+                </Link>
               </Pressable>
             </View>
           </View>
