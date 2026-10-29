@@ -1,12 +1,16 @@
 import { cssInterop } from "react-native-css-interop";
 import type { LucideIcon } from "lucide-react-native";
 import {
+  ArrowLeft,
   Check,
   Eye,
   EyeOff,
+  KeyRound,
   Lock,
   Mail,
+  RotateCw,
   Shield,
+  ShieldCheck,
   User,
 } from "lucide-react-native";
 
@@ -29,16 +33,25 @@ iconWithClassName(EyeOff);
 iconWithClassName(Check);
 iconWithClassName(Shield);
 iconWithClassName(User);
+iconWithClassName(ArrowLeft);
+iconWithClassName(RotateCw);
+iconWithClassName(KeyRound);
+iconWithClassName(ShieldCheck);
 
 export {
-  Mail,
-  Lock,
+  ArrowLeft,
+  Check,
   Eye,
   EyeOff,
-  Check,
+  KeyRound,
+  Lock,
+  Mail,
+  RotateCw,
   Shield,
+  ShieldCheck,
   User,
   // Convenience aliases matching previous naming
+  ArrowLeft as ArrowLeftIcon,
   Mail as MailIcon,
   Lock as LockIcon,
   Eye as EyeIcon,
@@ -46,4 +59,7 @@ export {
   Check as CheckmarkIcon,
   Shield as ShieldIcon,
   User as UserIcon,
+  RotateCw as RotateCwIcon,
+  KeyRound as KeyRoundIcon,
+  ShieldCheck as ShieldCheckIcon,
 };
