@@ -1,0 +1,17 @@
+import { z } from 'zod';
+
+export const envSchema = z.object({
+  DATABASE_URL: z.string().url(),
+});
+
+export type envTypes = z.infer<typeof envSchema>;
+
+export function validateEnv(config: Record<string, unknown>) {
+  const result = envSchema.safeParse(config);
+
+  if (!result.success) {
+    throw new Error(`Config validation error: ${result.error.toString()}`);
+  }
+
+  return result.data;
+}

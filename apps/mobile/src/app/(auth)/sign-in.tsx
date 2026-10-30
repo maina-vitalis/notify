@@ -7,7 +7,7 @@ export default function SignInRoute() {
       onSuccess={(data) => {
         // Handle successful sign in navigation
         console.log("Logged in:", data.email);
-        router.replace("/(tabs)/");
+        router.replace("/(tabs)");
       }}
       onForgotPassword={() => {
         console.log("Navigate to forgot password");
