@@ -14,8 +14,6 @@ export default function OtpRoute() {
         console.log("OTP verified successfully:", data);
         if (returnTo) {
           router.replace(returnTo as any);
-        } else {
-          router.replace("/");
         }
       }}
 

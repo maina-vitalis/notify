@@ -281,7 +281,7 @@ export function SignInScreen({
               <Pressable hitSlop={8}>
                 <Link
                   href={"/(auth)/sign-up"}
-                  className="text-foreground text-xs font-semibold hover:underline"
+                  className="text-white text-xs font-semibold hover:underline"
                 >
                   Create Account
                 </Link>

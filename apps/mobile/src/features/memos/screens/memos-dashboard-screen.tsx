@@ -14,7 +14,6 @@ import { MemosHeader } from "../components/memos-header";
 import { OfflineBanner } from "../components/offline-banner";
 import { StatCards } from "../components/stat-cards";
 import { MemoCard } from "../components/memo-card";
-import { FloatingTabBar, type MemosTab } from "../components/floating-tab-bar";
 import { INITIAL_MEMOS, INITIAL_WORKSPACE_STATS } from "../data/mock-memos";
 import type { Memo } from "../types";
 
@@ -30,7 +29,6 @@ export function MemosDashboardScreen({
   onProfilePress,
 }: MemosDashboardScreenProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<MemosTab>("memos");
   const [filterMode, setFilterMode] = useState<"all" | "unread" | "needSign">(
     "all"
   );
@@ -75,13 +73,13 @@ export function MemosDashboardScreen({
   };
 
   return (
-    <SafeAreaView className="bg-background flex-1">
+    <SafeAreaView className="bg-background flex-1" edges={["top"]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 120 }}
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
           className="px-5 pt-3"
           showsVerticalScrollIndicator={false}
@@ -189,10 +187,6 @@ export function MemosDashboardScreen({
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-
-      {/* 7. Floating Bottom Navigation Bar */}
-      <FloatingTabBar activeTab={activeTab} onTabChange={setActiveTab} />
     </SafeAreaView>
   );
 }
-

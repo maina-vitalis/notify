@@ -25,7 +25,7 @@ export default function RootLayout() {
           value={NAV_THEME[colorScheme === "dark" ? "dark" : "light"]}
         >
           <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" options={{ headerShown: false }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           </Stack>
           <PortalHost />

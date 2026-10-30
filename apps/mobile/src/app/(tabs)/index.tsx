@@ -1,7 +1,7 @@
 import { MemosDashboardScreen } from "@/features/memos";
 import { router } from "expo-router";
 
-export default function HomeScreen() {
+export default function MemosTab() {
   return (
     <MemosDashboardScreen
       onMemoPress={(memo) => {
