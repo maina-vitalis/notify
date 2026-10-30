@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/main-icon.png",
-    "scheme": "mobile",
+    "scheme": "notify",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/main-icon.png"
@@ -36,7 +36,8 @@
       ],
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
