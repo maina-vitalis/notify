@@ -1,16 +1,17 @@
-import { SignInScreen } from "@/features/auth";
+import { MemosDashboardScreen } from "@/features/memos";
+import { router } from "expo-router";
 
 export default function HomeScreen() {
   return (
-    <SignInScreen
-      onSuccess={(data) => {
-        console.log("Signed in successfully with:", data.email);
+    <MemosDashboardScreen
+      onMemoPress={(memo) => {
+        console.log("Selected memo:", memo.title);
       }}
-      onForgotPassword={() => {
-        console.log("Forgot password tapped");
+      onSignMemo={(memo) => {
+        console.log("Signed memo:", memo.title);
       }}
-      onSSO={() => {
-        console.log("SSO login tapped");
+      onProfilePress={() => {
+        router.push("/(auth)/sign-in");
       }}
     />
   );

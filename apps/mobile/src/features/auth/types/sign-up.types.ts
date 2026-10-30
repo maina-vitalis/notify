@@ -1,6 +1,6 @@
-import type { SignInSchema } from "../schemas";
+import type { SignUpSchema } from "../schemas/sign-up.schema";
 
-export type SignUpFormData = SignInSchema;
+export type SignUpFormData = SignUpSchema;
 
 export interface SignUpFormErrors {
   fullName?: string;
