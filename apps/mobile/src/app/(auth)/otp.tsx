@@ -1,11 +1,13 @@
 import { OtpScreen } from "@/features/auth";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 
 export default function OtpRoute() {
   const { email, returnTo } = useLocalSearchParams<{
     email?: string;
     returnTo?: string;
   }>();
+
+  if (!email) return <Redirect href="/sign-in" />;
 
   return (
     <OtpScreen

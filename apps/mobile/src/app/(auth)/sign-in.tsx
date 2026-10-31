@@ -12,9 +12,6 @@ export default function SignInRoute() {
       onForgotPassword={() => {
         console.log("Navigate to forgot password");
       }}
-      onSSO={() => {
-        console.log("Trigger Single Sign-On flow");
-      }}
     />
   );
 }

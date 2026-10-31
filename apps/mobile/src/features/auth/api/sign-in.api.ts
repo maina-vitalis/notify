@@ -1,3 +1,4 @@
+import { authClient } from "@/lib/auth-client";
 import type { SignInFormData, SignInResponse } from "../types";
 
 /**
@@ -7,13 +8,9 @@ import type { SignInFormData, SignInResponse } from "../types";
 export async function signIn(data: SignInFormData): Promise<SignInResponse> {
   // In production, this can call an HTTP client or fetch:
   // const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/api/auth/sign-in`, { ... });
-  
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  const result = await authClient.signIn.email(data);
 
-  // Demonstration validation of institutional credential failure if needed
-  if (data.email.toLowerCase().includes("error")) {
-    throw new Error("Unable to sign in. Please verify your credentials.");
-  }
+  console.log(result);
 
   return {
     user: {
@@ -21,6 +18,6 @@ export async function signIn(data: SignInFormData): Promise<SignInResponse> {
       email: data.email.trim(),
       name: data.email.split("@")[0],
     },
-    token: "session_" + Math.random().toString(36).substring(2, 12),
+    token: result.data?.token || "test token",
   };
 }

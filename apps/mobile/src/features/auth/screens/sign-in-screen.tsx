@@ -27,13 +27,11 @@ import { Link } from "expo-router";
 interface SignInScreenProps {
   onSuccess?: (data: SignInFormData) => void;
   onForgotPassword?: () => void;
-  onSSO?: () => void;
 }
 
 export function SignInScreen({
   onSuccess,
   onForgotPassword,
-  onSSO,
 }: SignInScreenProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

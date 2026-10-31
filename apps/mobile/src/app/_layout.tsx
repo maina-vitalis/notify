@@ -8,6 +8,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 import { NAV_THEME } from "@/lib/theme";
 import "../global.css";
+import { authClient } from "@/lib/auth-client";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -18,6 +19,11 @@ export default function RootLayout() {
     SplashScreen.hideAsync();
   }, []);
 
+  const { data: session, isPending } = authClient.useSession();
+  if (isPending) return null; // add a splash screen later
+
+  const isSignedIn = !!session;
+
   return (
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
@@ -25,8 +31,13 @@ export default function RootLayout() {
           value={NAV_THEME[colorScheme === "dark" ? "dark" : "light"]}
         >
           <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+            <Stack.Protected guard={isSignedIn}>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            </Stack.Protected>
+
+            <Stack.Protected guard={!isSignedIn}>
+              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+            </Stack.Protected>
           </Stack>
           <PortalHost />
         </ThemeProvider>
