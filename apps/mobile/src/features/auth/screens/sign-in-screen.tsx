@@ -18,12 +18,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Text } from "@/components/ui/text";
-import { Separator } from "@/components/ui/separator";
-import { Check, Eye, EyeOff, Mail, Shield } from "@/components/icons";
+import { Check, Eye, EyeOff, Mail } from "@/components/icons";
 import { signInSchema } from "../schemas";
 import { useSignIn } from "../hooks";
 import type { SignInFormData, SignInFormErrors } from "../types";
-import { Image } from "expo-image";
 import { Link } from "expo-router";
 
 interface SignInScreenProps {
