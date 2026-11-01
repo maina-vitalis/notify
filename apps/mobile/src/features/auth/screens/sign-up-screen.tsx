@@ -97,6 +97,7 @@ export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets={true}
           showsVerticalScrollIndicator={false}
           className="px-5"
         >

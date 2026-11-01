@@ -155,6 +155,7 @@ export function OtpScreen({
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets={true}
           className="px-5 py-6"
         >
           <View className="justify-center max-w-md w-full mx-auto py-6">

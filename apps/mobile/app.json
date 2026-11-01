@@ -15,6 +15,7 @@
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/images/foreground.png"
       },
+      "softwareKeyboardLayoutMode": "pan",
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.mobile"
     },
