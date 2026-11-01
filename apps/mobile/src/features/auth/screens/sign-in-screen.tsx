@@ -83,17 +83,17 @@ export function SignInScreen({
   return (
     <SafeAreaView className="bg-background flex-1">
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 12 : 0}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
         className="flex-1"
       >
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
+          contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets={true}
           className="px-5 py-6"
         >
-          <View className="justify-center max-w-md w-full mx-auto py-6">
+          <View className="flex-1 justify-center max-w-md w-full mx-auto py-6">
             {/* Top Brand Header */}
             <View className="items-center mb-8">
               {/* Tactile App Emblem */}

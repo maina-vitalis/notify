@@ -90,18 +90,18 @@ export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
   return (
     <SafeAreaView className="bg-background flex-1">
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
         className="flex-1"
       >
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
+          contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets={true}
           showsVerticalScrollIndicator={false}
           className="px-5"
         >
-          <View className="justify-center max-w-md w-full mx-auto py-6">
+          <View className="flex-1 justify-center max-w-md w-full mx-auto py-6">
             {/* Header */}
             <View className="items-center mb-8">
               <Text className="text-foreground text-3xl font-bold tracking-tight text-center">
