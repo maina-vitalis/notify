@@ -219,11 +219,11 @@ export function OtpScreen({
                 <View className="gap-2.5">
                   <Pressable
                     onPress={() => inputRef.current?.focus()}
-                    className="relative flex-row justify-between items-center gap-2 py-2"
+                    className="relative flex-row justify-center items-center gap-2 sm:gap-2.5 py-3"
                     accessibilityRole="text"
                     accessibilityLabel="Enter six digit verification code"
                   >
-                    {/* Hidden accessible TextInput that handles native typing, paste & SMS one-time code */}
+                    {/* Hidden accessible TextInput covering entire touch target */}
                     <TextInput
                       ref={inputRef}
                       value={code}
@@ -236,21 +236,19 @@ export function OtpScreen({
                       caretHidden={true}
                       onFocus={() => setIsFocused(true)}
                       onBlur={() => setIsFocused(false)}
-                      style={StyleSheet.absoluteFill}
-                      className={Platform.select({
-                        web: "opacity-0 cursor-default",
-                        default: "opacity-0",
-                      })}
+                      style={[
+                        StyleSheet.absoluteFill,
+                        { zIndex: 10, opacity: 0.01 },
+                      ]}
                     />
 
                     {/* 6 Tactile Digit Boxes */}
                     {Array.from({ length: OTP_LENGTH }).map((_, index) => {
                       const digit = code[index] || "";
-                      const isActive =
-                        isFocused &&
-                        (index === code.length ||
-                          (code.length === OTP_LENGTH &&
-                            index === OTP_LENGTH - 1));
+                      const isCurrentIndex =
+                        index === code.length ||
+                        (code.length === OTP_LENGTH && index === OTP_LENGTH - 1);
+                      const isBoxActive = isFocused && isCurrentIndex;
                       const isFilled = Boolean(digit);
                       const hasError = Boolean(errors.code);
 
@@ -258,33 +256,30 @@ export function OtpScreen({
                         <View
                           key={index}
                           className={cn(
-                            "flex-1 h-14 sm:h-16 rounded-2xl border items-center justify-center bg-card shadow-sm shadow-black/5 transition-all",
+                            "flex-1 max-w-[48px] h-13 sm:h-14 rounded-xl border-2 items-center justify-center transition-all",
                             hasError
                               ? "border-destructive bg-destructive/5"
-                              : isActive
-                                ? "border-foreground ring-2 ring-foreground/20 bg-background"
+                              : isBoxActive
+                                ? "border-foreground bg-background shadow-sm"
                                 : isFilled
-                                  ? "border-foreground/50 bg-card"
-                                  : "border-border bg-card",
+                                  ? "border-foreground/40 bg-card"
+                                  : "border-border/80 bg-secondary/50",
                           )}
                         >
-                          <Text
-                            className={cn(
-                              "text-2xl font-bold tracking-tight",
-                              hasError
-                                ? "text-destructive"
-                                : isFilled
-                                  ? "text-foreground"
-                                  : "text-muted-foreground/30",
-                            )}
-                          >
-                            {digit || (isActive ? "" : "•")}
-                          </Text>
-
-                          {/* Subtle pulsating cursor indicator when box is active and empty */}
-                          {isActive && !digit ? (
+                          {digit ? (
+                            <Text
+                              className={cn(
+                                "text-2xl font-black text-center leading-none",
+                                hasError ? "text-destructive" : "text-foreground",
+                              )}
+                            >
+                              {digit}
+                            </Text>
+                          ) : isBoxActive ? (
                             <View className="w-0.5 h-6 bg-foreground rounded-full animate-pulse" />
-                          ) : null}
+                          ) : (
+                            <View className="w-1.5 h-1.5 rounded-full bg-muted-foreground/30" />
+                          )}
                         </View>
                       );
                     })}
@@ -292,7 +287,7 @@ export function OtpScreen({
 
                   {/* Code-specific error note */}
                   {errors.code ? (
-                    <Text className="text-destructive text-xs font-medium ml-1">
+                    <Text className="text-destructive text-xs font-medium ml-1 text-center">
                       {errors.code}
                     </Text>
                   ) : null}

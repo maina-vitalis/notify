@@ -1,9 +1,5 @@
 import { Stack } from "expo-router";
 
-// export const unstableSettings = {
-//   initialRouteName: "sign-in",
-// };
-
 export default function Authlayout() {
   return (
     <Stack

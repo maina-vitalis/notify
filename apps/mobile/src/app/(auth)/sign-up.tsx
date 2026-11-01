@@ -12,9 +12,6 @@ export default function SignUpRoute() {
           params: { email: data.email },
         });
       }}
-      onSignIn={() => {
-        router.push("/(auth)/sign-in");
-      }}
     />
   );
 }

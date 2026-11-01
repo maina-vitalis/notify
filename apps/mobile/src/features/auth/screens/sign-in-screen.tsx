@@ -48,6 +48,7 @@ export function SignInScreen({
       });
     },
     onError: (error) => {
+      console.log(error, "hello maina");
       setErrors({
         general:
           error.message || "Unable to sign in. Please verify your credentials.",
@@ -275,12 +276,9 @@ export function SignInScreen({
                 Need an account?
               </Text>
               <Pressable hitSlop={8}>
-                <Link
-                  href={"/(auth)/sign-up"}
-                  className="text-white text-xs font-semibold hover:underline"
-                >
-                  Create Account
-                </Link>
+                <Text>
+                  <Link href={"/(auth)/sign-up"}>Create Account</Link>
+                </Text>
               </Pressable>
             </View>
           </View>

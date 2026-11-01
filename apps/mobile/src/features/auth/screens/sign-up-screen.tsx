@@ -22,13 +22,13 @@ import { Check, Eye, EyeOff, Mail, Shield, User } from "@/components/icons";
 import { signUpSchema } from "../schemas";
 import { useSignUp } from "../hooks";
 import type { SignUpFormData, SignUpFormErrors } from "../types";
+import { Link } from "expo-router";
 
 interface SignUpScreenProps {
   onSuccess?: (data: SignUpFormData) => void;
-  onSignIn?: () => void;
 }
 
-export function SignUpScreen({ onSuccess, onSignIn }: SignUpScreenProps) {
+export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -318,9 +318,13 @@ export function SignUpScreen({ onSuccess, onSignIn }: SignUpScreenProps) {
                   </View>
                   <Text className="text-foreground text-sm font-medium select-none flex-1 leading-relaxed">
                     I accept the{" "}
-                    <Text className="underline underline-offset-2">terms of service</Text>
-                    {" "}and{" "}
-                    <Text className="underline underline-offset-2">privacy policy</Text>
+                    <Text className="underline underline-offset-2">
+                      terms of service
+                    </Text>{" "}
+                    and{" "}
+                    <Text className="underline underline-offset-2">
+                      privacy policy
+                    </Text>
                   </Text>
                 </Pressable>
                 {errors.acceptTerms ? (
@@ -349,9 +353,9 @@ export function SignUpScreen({ onSuccess, onSignIn }: SignUpScreenProps) {
               <Text className="text-muted-foreground text-xs text-center">
                 Already have an account?
               </Text>
-              <Pressable hitSlop={8} onPress={onSignIn}>
-                <Text className="text-foreground text-xs font-semibold">
-                  Sign in instead
+              <Pressable hitSlop={8} className="text-white">
+                <Text>
+                  <Link href={"/(auth)/sign-in"}>Sign in instead</Link>
                 </Text>
               </Pressable>
             </View>

@@ -15,14 +15,15 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const colorScheme = useColorScheme();
 
-  useEffect(() => {
-    SplashScreen.hideAsync();
-  }, []);
-
   const { data: session, isPending } = authClient.useSession();
-  if (isPending) return null; // add a splash screen later
 
-  const isSignedIn = !!session;
+  useEffect(() => {
+    if (isPending) {
+      SplashScreen.hideAsync();
+    }
+  }, [isPending]);
+
+  const isSignedIn = !!session?.user && (session.user.emailVerified ?? true);
 
   return (
     <QueryClientProvider client={queryClient}>
