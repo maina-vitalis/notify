@@ -1,6 +1,13 @@
 import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
-import { ChevronRight, Paperclip, PenLine } from "@/components/icons";
+import {
+  Check,
+  ChevronRight,
+  Clock,
+  Paperclip,
+  PenLine,
+} from "@/components/icons";
+import { cn } from "@/lib/utils";
 import type { Memo } from "../types";
 
 interface MemoCardProps {
@@ -10,102 +17,144 @@ interface MemoCardProps {
 }
 
 export function MemoCard({ memo, onPress, onSign }: MemoCardProps) {
+  const isCritical = memo.priority === "critical";
+
   return (
     <Pressable
       onPress={() => onPress?.(memo)}
-      className="rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-sm shadow-black/5 gap-3 active:border-foreground/30 transition-all"
+      className={cn(
+        "rounded-3xl border bg-card p-4 sm:p-5 shadow-sm shadow-black/5 gap-3.5 transition-all active:scale-[0.99] active:opacity-95",
+        memo.isUnread
+          ? "border-border border-l-4 border-l-blue-600 dark:border-l-blue-400"
+          : "border-border/80",
+      )}
       role="button"
       accessibilityLabel={`Memo: ${memo.title}`}
     >
-      {/* Top Header Tags */}
-      <View className="flex-row items-center justify-between">
-        <View className="flex-row items-center gap-2">
+      {/* 1. Official Header: Department / Tag & Priority / Date */}
+      <View className="flex-row items-center justify-between gap-2">
+        <View className="flex-row items-center gap-2 flex-wrap">
+          {/* Department / Category Tag */}
+          {memo.category ? (
+            <View className="px-2.5 py-0.5 rounded-md bg-secondary border border-border/50">
+              <Text className="text-[11px] font-bold tracking-tight text-foreground uppercase">
+                {memo.category}
+              </Text>
+            </View>
+          ) : null}
+
           {/* Priority Pill */}
-          {memo.priority === "critical" ? (
-            <View className="flex-row items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/10 border border-red-500/20">
+          {isCritical ? (
+            <View className="flex-row items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-red-500/10 border border-red-500/25">
               <View className="h-1.5 w-1.5 rounded-full bg-red-500" />
               <Text className="text-[10px] font-black uppercase tracking-wider text-red-600 dark:text-red-400">
-                Critical
+                Critical Directive
               </Text>
             </View>
           ) : (
-            <View className="px-2.5 py-0.5 rounded-full bg-secondary border border-border/40">
-              <Text className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <View className="px-2 py-0.5 rounded-md bg-secondary/70 border border-border/40">
+              <Text className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Routine
               </Text>
             </View>
           )}
 
-          {/* Date Label */}
+          {/* Unread indicator badge */}
+          {memo.isUnread ? (
+            <View className="px-2 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/20">
+              <Text className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+                Unread
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        {/* Date with Clock Icon */}
+        <View className="flex-row items-center gap-1">
+          <Clock size={11} className="text-muted-foreground" />
           <Text className="text-xs font-medium text-muted-foreground">
             {memo.date}
           </Text>
         </View>
-
-        {/* Right Metadata Badge: Attachment or Category */}
-        {memo.attachment ? (
-          <View className="flex-row items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary border border-border/40">
-            <Paperclip size={11} className="text-muted-foreground" />
-            <Text className="text-[11px] font-medium text-muted-foreground">
-              {memo.attachment.type
-                ? `${memo.attachment.type} (${memo.attachment.size})`
-                : memo.attachment.size}
-            </Text>
-          </View>
-        ) : memo.category ? (
-          <View className="px-2.5 py-0.5 rounded-full bg-secondary border border-border/40">
-            <Text className="text-[11px] font-semibold text-secondary-foreground">
-              {memo.category}
-            </Text>
-          </View>
-        ) : null}
       </View>
 
-      {/* Title */}
-      <Text className="text-base font-bold text-foreground leading-snug tracking-tight">
-        {memo.title}
-      </Text>
+      {/* 2. Directive Title & Excerpt */}
+      <View className="gap-1">
+        <Text className="text-base font-bold text-foreground leading-snug tracking-tight">
+          {memo.title}
+        </Text>
+        <Text
+          numberOfLines={2}
+          className="text-xs text-muted-foreground leading-relaxed mt-0.5"
+        >
+          {memo.excerpt}
+        </Text>
+      </View>
 
-      {/* Excerpt */}
-      <Text
-        numberOfLines={2}
-        className="text-xs text-muted-foreground leading-relaxed -mt-0.5"
-      >
-        {memo.excerpt}
-      </Text>
+      {/* 3. Attachment indicator (if attached) */}
+      {memo.attachment ? (
+        <View className="flex-row items-center self-start gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/80 border border-border/50">
+          <Paperclip size={12} className="text-muted-foreground" />
+          <Text className="text-[11px] font-medium text-muted-foreground">
+            {memo.attachment.name ||
+              (memo.attachment.type
+                ? `${memo.attachment.type} (${memo.attachment.size})`
+                : memo.attachment.size)}
+          </Text>
+        </View>
+      ) : null}
 
-      {/* Footer Row: Author & Action Button */}
-      <View className="flex-row items-center justify-between pt-1">
-        {/* Author Avatar & Name */}
-        <View className="flex-row items-center gap-2.5">
-          <View className="h-8 w-8 rounded-full bg-secondary border border-border/60 items-center justify-center">
+      {/* 4. Footer: Originating Officer & Signature Action */}
+      <View className="flex-row items-center justify-between pt-1 border-t border-border/40">
+        {/* Author Avatar & Office */}
+        <View className="flex-row items-center gap-2.5 flex-1 mr-2">
+          <View className="h-8 w-8 rounded-full bg-secondary border border-border/70 items-center justify-center">
             <Text className="text-xs font-bold text-foreground">
               {memo.author.initials}
             </Text>
           </View>
-          <Text className="text-xs font-bold text-foreground">
-            {memo.author.name}
-          </Text>
+          <View className="flex-1">
+            <Text
+              numberOfLines={1}
+              className="text-xs font-bold text-foreground"
+            >
+              {memo.author.name}
+            </Text>
+            {memo.author.department ? (
+              <Text
+                numberOfLines={1}
+                className="text-[10px] text-muted-foreground font-medium"
+              >
+                {memo.author.department}
+              </Text>
+            ) : null}
+          </View>
         </View>
 
-        {/* Action: Sign Button or Chevron */}
+        {/* Action: Sign Button, Signed Stamp, or Chevron */}
         {memo.requiresSignature && !memo.isSigned ? (
           <Pressable
             onPress={() => onSign?.(memo)}
-            className="flex-row items-center gap-1.5 px-4 py-1.5 rounded-full bg-foreground shadow-sm shadow-black/10 active:opacity-90"
+            className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-foreground shadow-sm shadow-black/10 active:scale-95"
             role="button"
             accessibilityLabel={`Sign memo ${memo.title}`}
           >
             <PenLine size={12} className="text-background" />
             <Text className="text-xs font-bold text-background">Sign</Text>
           </Pressable>
+        ) : memo.isSigned ? (
+          <View className="flex-row items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+            <Check size={11} className="text-emerald-600 dark:text-emerald-400" />
+            <Text className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+              Signed
+            </Text>
+          </View>
         ) : (
-          <View className="h-8 w-8 rounded-full bg-secondary border border-border/50 items-center justify-center">
-            <ChevronRight size={16} className="text-muted-foreground" />
+          <View className="h-7 w-7 rounded-full bg-secondary/80 border border-border/50 items-center justify-center">
+            <ChevronRight size={14} className="text-muted-foreground" />
           </View>
         )}
       </View>
     </Pressable>
   );
 }
-
