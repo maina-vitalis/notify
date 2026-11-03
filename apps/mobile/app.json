@@ -20,7 +20,7 @@
       "package": "com.anonymous.mobile"
     },
     "web": {
-      "output": "server",
+      "output": "static",
       "favicon": "./assets/images/foreground.png",
       "bundler": "metro"
     },
