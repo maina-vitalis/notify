@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Alert, ScrollView, View } from "react-native";
+import { Alert, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Bell,
+  ChevronRight,
   Info,
   Lock,
   LogOut,
@@ -19,6 +20,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { SettingsHeader } from "../components/settings-header";
@@ -38,7 +40,6 @@ export function SettingsScreen({
   onChangePassword,
 }: SettingsScreenProps) {
   const [settings, setSettings] = useState<AppSettingsState>(INITIAL_SETTINGS);
-  const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
 
   const handleToggleNotification = (
     key: keyof AppSettingsState["notifications"],
@@ -54,7 +55,6 @@ export function SettingsScreen({
   };
 
   const handleConfirmSignOut = () => {
-    setIsSignOutDialogOpen(false);
     onSignOut?.();
   };
 
@@ -140,53 +140,59 @@ export function SettingsScreen({
 
           {/* 6. Sign Out */}
           <View className="pt-1">
-            <SettingsSection title="Session">
-              <SettingsRow
-                icon={<LogOut size={17} className="text-destructive" />}
-                iconBgColor="bg-destructive/10 border-destructive/20"
-                title="Sign Out"
-                subtitle="Sign out from this device"
-                type="link"
-                isDestructive
-                showDivider={false}
-                onPress={() => setIsSignOutDialogOpen(true)}
-              />
-            </SettingsSection>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Pressable
+                  role="button"
+                  accessibilityLabel="Sign Out"
+                  className="rounded-3xl border border-destructive/25 bg-card p-4 shadow-sm shadow-black/5 active:bg-destructive/5 active:opacity-90 flex-row items-center justify-between"
+                >
+                  <View className="flex-row items-center gap-3.5 flex-1 mr-2">
+                    <View className="h-10 w-10 rounded-2xl bg-destructive/10 border border-destructive/20 items-center justify-center">
+                      <LogOut size={18} className="text-destructive" />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-sm font-bold tracking-tight text-destructive">
+                        Sign Out
+                      </Text>
+                      <Text className="text-xs text-muted-foreground mt-0.5 leading-snug">
+                        Sign out from this device
+                      </Text>
+                    </View>
+                  </View>
+                  <ChevronRight size={18} className="text-destructive/50" />
+                </Pressable>
+              </AlertDialogTrigger>
+
+              <AlertDialogContent className="max-w-[340px] sm:max-w-[380px] rounded-3xl p-6">
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="text-xl font-bold text-foreground">
+                    Sign Out
+                  </AlertDialogTitle>
+                  <AlertDialogDescription className="text-sm text-muted-foreground leading-relaxed mt-1">
+                    Are you sure you want to sign out? You will need to sign
+                    back in with your credentials to access your institutional
+                    memos.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter className="flex-row items-center gap-2.5 mt-2">
+                  <AlertDialogCancel className="flex-1 rounded-xl border-border/80 text-center">
+                    <Text>Cancel</Text>
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    className={cn(
+                      "flex-1 rounded-xl shadow-none text-center bg-red-500 text-white",
+                    )}
+                    onPress={handleConfirmSignOut}
+                  >
+                    <Text>Sign Out</Text>
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </View>
         </View>
       </ScrollView>
-
-      {/* React Native Reusables AlertDialog for Logout */}
-      <AlertDialog
-        open={isSignOutDialogOpen}
-        onOpenChange={setIsSignOutDialogOpen}
-      >
-        <AlertDialogContent className="max-w-[340px] sm:max-w-[380px] rounded-3xl p-6">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-bold text-foreground">
-              Sign Out
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-muted-foreground leading-relaxed mt-1">
-              Are you sure you want to sign out? You will need to sign back in
-              with your credentials to access your institutional memos.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="flex-row items-center gap-2.5 mt-2">
-            <AlertDialogCancel className="flex-1 rounded-xl border-border/80">
-              <Text>Cancel</Text>
-            </AlertDialogCancel>
-            <AlertDialogAction
-              className={cn(
-                buttonVariants({ variant: "destructive" }),
-                "flex-1 rounded-xl shadow-none",
-              )}
-              onPress={handleConfirmSignOut}
-            >
-              <Text>Sign Out</Text>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </SafeAreaView>
   );
 }
