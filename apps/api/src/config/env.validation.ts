@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const envSchema = z.object({
   DATABASE_URL: z.string(),
   RESEND_API_KEY: z.string(),
+  CORS_ORIGINS: z.string().optional(),
 });
 
 export type envTypes = z.infer<typeof envSchema>;

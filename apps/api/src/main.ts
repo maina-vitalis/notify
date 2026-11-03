@@ -2,7 +2,7 @@ import 'dotenv/config'; // <-- First line! Loads .env into process.env before an
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import morgan from 'morgan';
-import { ConfigService } from '@nestjs/config';
+import { getCorsOrigins, isOriginAllowed } from './config/cors.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -11,14 +11,21 @@ async function bootstrap() {
 
   app.use(morgan('dev'));
 
+  const allowedOrigins = getCorsOrigins();
+  console.log('[CORS] Configured origins:', allowedOrigins);
+
   app.enableCors({
-    origin: [
-      'http://localhost:3000',
-      'http://localhost:8081',
-      'http://localhost:19006',
-      /^http:\/\/192\.168\.\d{1,3}\.\d{1,3}:(3000|8081|19006)$/,
-      /^http:\/\/10\.\d{1,3}\.\d{1,3}\.\d{1,3}:(3000|8081|19006)$/,
-    ],
+    origin: (
+      origin: string | undefined,
+      callback: (err: Error | null, allow?: boolean) => void,
+    ) => {
+      if (isOriginAllowed(origin, allowedOrigins)) {
+        callback(null, true);
+      } else {
+        console.warn(`[CORS] Blocked request from origin: ${origin}`);
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      }
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: [

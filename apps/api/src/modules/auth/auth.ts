@@ -6,6 +6,7 @@ import * as schema from './../../database/schema/index.js';
 import { expo } from '@better-auth/expo';
 import { emailOTP } from 'better-auth/plugins';
 import { sendOtpEmail } from '../../lib/mail.js';
+import { getCorsOrigins } from '../../config/cors.js';
 
 export const auth = betterAuth({
   emailAndPassword: { enabled: true, requireEmailVerification: true },
@@ -29,10 +30,7 @@ export const auth = betterAuth({
     }),
   ],
   trustedOrigins: [
-    'http://localhost:3000',
-    'http://localhost:8081',
-    'http://localhost:19006',
-    'notify://',
+    ...getCorsOrigins(),
     ...(process.env.NODE_ENV === 'development'
       ? ['exp://', 'exp://**', 'exp://192.168.*.*:*/**']
       : []),
