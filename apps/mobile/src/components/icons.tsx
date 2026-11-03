@@ -2,28 +2,40 @@ import { cssInterop } from "react-native-css-interop";
 import type { LucideIcon } from "lucide-react-native";
 import {
   ArrowLeft,
+  Bell,
+  Building,
   Check,
   ChevronRight,
   Clock,
   CloudOff,
   CreditCard,
+  ExternalLink,
   Eye,
   EyeOff,
+  FileCheck,
   Folder,
+  HardDrive,
+  Info,
   KeyRound,
   Layers,
   ListFilter,
   Lock,
+  LogOut,
   Mail,
+  Moon,
   Paperclip,
   PenLine,
+  Radio,
   RotateCw,
   Search,
   Settings,
   Shield,
+  ShieldAlert,
   ShieldCheck,
   Signature,
   SlidersHorizontal,
+  Smartphone,
+  Sun,
   User,
   WifiOff,
 } from "lucide-react-native";
@@ -65,31 +77,55 @@ iconWithClassName(CreditCard);
 iconWithClassName(Clock);
 iconWithClassName(Layers);
 iconWithClassName(Settings);
+iconWithClassName(Bell);
+iconWithClassName(LogOut);
+iconWithClassName(HardDrive);
+iconWithClassName(Smartphone);
+iconWithClassName(FileCheck);
+iconWithClassName(Info);
+iconWithClassName(ExternalLink);
+iconWithClassName(Radio);
+iconWithClassName(ShieldAlert);
+iconWithClassName(Moon);
+iconWithClassName(Sun);
+iconWithClassName(Building);
 
 export {
   ArrowLeft,
+  Bell,
+  Building,
   Check,
   ChevronRight,
   Clock,
   CloudOff,
   CreditCard,
+  ExternalLink,
   Eye,
   EyeOff,
+  FileCheck,
   Folder,
+  HardDrive,
+  Info,
   KeyRound,
   Layers,
   ListFilter,
   Lock,
+  LogOut,
   Mail,
+  Moon,
   Paperclip,
   PenLine,
+  Radio,
   RotateCw,
   Search,
   Settings,
   Shield,
+  ShieldAlert,
   ShieldCheck,
   Signature,
   SlidersHorizontal,
+  Smartphone,
+  Sun,
   User,
   WifiOff,
   // Convenience aliases matching previous naming

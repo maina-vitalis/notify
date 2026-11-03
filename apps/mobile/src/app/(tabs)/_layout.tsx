@@ -36,7 +36,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="memo"
         options={{
           title: "Memos",
           tabBarIcon: ({ color, size }) => (

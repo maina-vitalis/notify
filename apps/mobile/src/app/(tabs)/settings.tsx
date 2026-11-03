@@ -1,24 +1,33 @@
-import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Text } from "@/components/ui/text";
-import { Settings } from "@/components/icons";
+import { SettingsScreen } from "@/features/settings";
+import { authClient } from "@/lib/auth-client";
+import { router } from "expo-router";
 
 export default function SettingsTab() {
+  const handleSignOut = async () => {
+    try {
+      await authClient.signOut();
+    } catch (e) {
+      console.error("Sign out error:", e);
+    } finally {
+      router.replace("/(auth)/sign-in");
+    }
+  };
+
   return (
-    <SafeAreaView className="bg-background flex-1">
-      <View className="flex-1 items-center justify-center px-8 gap-4">
-        <View className="h-16 w-16 rounded-2xl bg-secondary items-center justify-center border border-border/70">
-          <Settings size={28} className="text-muted-foreground" />
-        </View>
-        <Text className="text-xl font-bold text-foreground text-center">
-          Settings
-        </Text>
-        <Text className="text-sm text-muted-foreground text-center leading-relaxed">
-          Manage your account preferences, notifications, and workspace
-          configuration.
-        </Text>
-      </View>
-    </SafeAreaView>
+    <SettingsScreen
+      onSignOut={handleSignOut}
+      onEditProfile={() => {
+        // Ready for profile editing route or modal
+      }}
+      onViewIdCard={() => {
+        // Ready for digital ID card preview modal
+      }}
+      onSwitchWorkspace={() => {
+        router.push("/(tabs)/workspaces");
+      }}
+      onManageSignature={() => {
+        // Ready for digital certificate management
+      }}
+    />
   );
 }
-
