@@ -1,8 +1,9 @@
 import { type ReactNode } from "react";
-import { Pressable, Switch, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { ChevronRight } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 
 interface SettingsRowProps {
   icon?: ReactNode;
@@ -35,7 +36,7 @@ export function SettingsRow({
     <View
       className={cn(
         "flex-row items-center justify-between p-3.5 sm:p-4 active:bg-secondary/40",
-        showDivider && "border-b border-border/60"
+        showDivider && "border-b border-border/60",
       )}
     >
       <View className="flex-row items-center gap-3 flex-1 mr-3">
@@ -43,7 +44,7 @@ export function SettingsRow({
           <View
             className={cn(
               "h-9 w-9 rounded-xl items-center justify-center border border-border/60",
-              iconBgColor || "bg-secondary"
+              iconBgColor || "bg-secondary",
             )}
           >
             {icon}
@@ -54,7 +55,7 @@ export function SettingsRow({
           <Text
             className={cn(
               "text-sm font-semibold tracking-tight",
-              isDestructive ? "text-destructive" : "text-foreground"
+              isDestructive ? "text-destructive" : "text-foreground",
             )}
           >
             {title}
@@ -69,13 +70,7 @@ export function SettingsRow({
 
       {/* Right-hand control */}
       {type === "toggle" ? (
-        <Switch
-          value={enabled}
-          onValueChange={onToggle}
-          trackColor={{ false: "#e4e4e7", true: "#09090b" }}
-          thumbColor={enabled ? "#ffffff" : "#f4f4f5"}
-          ios_backgroundColor="#e4e4e7"
-        />
+        <Switch checked={enabled} onCheckedChange={onToggle ?? (() => {})} />
       ) : type === "link" ? (
         <View className="flex-row items-center gap-1.5">
           {value ? (
@@ -108,4 +103,3 @@ export function SettingsRow({
     </Pressable>
   );
 }
-

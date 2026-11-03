@@ -6,9 +6,21 @@ import {
   Info,
   Lock,
   LogOut,
-  Moon,
   ShieldCheck,
 } from "@/components/icons";
+import { Text } from "@/components/ui/text";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { cn } from "@/lib/utils";
 import { SettingsHeader } from "../components/settings-header";
 import { ProfileSummaryCard } from "../components/profile-summary-card";
 import { SettingsSection } from "../components/settings-section";
@@ -26,6 +38,7 @@ export function SettingsScreen({
   onChangePassword,
 }: SettingsScreenProps) {
   const [settings, setSettings] = useState<AppSettingsState>(INITIAL_SETTINGS);
+  const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
 
   const handleToggleNotification = (
     key: keyof AppSettingsState["notifications"],
@@ -40,19 +53,9 @@ export function SettingsScreen({
     }));
   };
 
-  const handleSignOutPress = () => {
-    Alert.alert(
-      "Sign Out",
-      "Are you sure you want to sign out of this account?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Sign Out",
-          style: "destructive",
-          onPress: () => onSignOut?.(),
-        },
-      ],
-    );
+  const handleConfirmSignOut = () => {
+    setIsSignOutDialogOpen(false);
+    onSignOut?.();
   };
 
   return (
@@ -146,12 +149,44 @@ export function SettingsScreen({
                 type="link"
                 isDestructive
                 showDivider={false}
-                onPress={handleSignOutPress}
+                onPress={() => setIsSignOutDialogOpen(true)}
               />
             </SettingsSection>
           </View>
         </View>
       </ScrollView>
+
+      {/* React Native Reusables AlertDialog for Logout */}
+      <AlertDialog
+        open={isSignOutDialogOpen}
+        onOpenChange={setIsSignOutDialogOpen}
+      >
+        <AlertDialogContent className="max-w-[340px] sm:max-w-[380px] rounded-3xl p-6">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl font-bold text-foreground">
+              Sign Out
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-muted-foreground leading-relaxed mt-1">
+              Are you sure you want to sign out? You will need to sign back in
+              with your credentials to access your institutional memos.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-row items-center gap-2.5 mt-2">
+            <AlertDialogCancel className="flex-1 rounded-xl border-border/80">
+              <Text>Cancel</Text>
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className={cn(
+                buttonVariants({ variant: "destructive" }),
+                "flex-1 rounded-xl shadow-none",
+              )}
+              onPress={handleConfirmSignOut}
+            >
+              <Text>Sign Out</Text>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </SafeAreaView>
   );
 }

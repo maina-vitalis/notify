@@ -53,12 +53,6 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="workspaces"
-        options={{
-          href: null, // Hidden until replacement is selected
-        }}
-      />
-      <Tabs.Screen
         name="settings"
         options={{
           title: "Settings",
