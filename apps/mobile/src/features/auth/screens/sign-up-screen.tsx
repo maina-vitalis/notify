@@ -49,9 +49,15 @@ export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
       });
     },
     onError: (error) => {
-      setErrors({
-        general: error.message || "Unable to create account. Please try again.",
-      });
+      const msg = error.message || "Unable to create account. Please try again.";
+      if (msg.toLowerCase().includes("already exists")) {
+        setErrors({
+          general: msg,
+          email: "Email is already registered",
+        });
+      } else {
+        setErrors({ general: msg });
+      }
     },
   });
 

@@ -18,12 +18,12 @@ export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
 
   useEffect(() => {
-    if (isPending) {
+    if (!isPending) {
       SplashScreen.hideAsync();
     }
   }, [isPending]);
 
-  const isSignedIn = !!session?.user && (session.user.emailVerified ?? true);
+  const isSignedIn = !!session?.user && !!session.user.emailVerified;
 
   return (
     <QueryClientProvider client={queryClient}>

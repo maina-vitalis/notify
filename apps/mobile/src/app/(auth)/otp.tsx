@@ -7,15 +7,16 @@ export default function OtpRoute() {
     returnTo?: string;
   }>();
 
-  if (!email) return <Redirect href="/sign-in" />;
+  if (!email) return <Redirect href="/(auth)/sign-in" />;
 
   return (
     <OtpScreen
       email={email}
-      onSuccess={(data) => {
-        console.log("OTP verified successfully:", data);
+      onSuccess={() => {
         if (returnTo) {
           router.replace(returnTo as any);
+        } else {
+          router.replace("/(tabs)");
         }
       }}
 
@@ -26,7 +27,6 @@ export default function OtpRoute() {
           router.replace("/(auth)/sign-in");
         }
       }}
-
       onNavigateToSignIn={() => {
         router.replace("/(auth)/sign-in");
       }}

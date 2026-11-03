@@ -27,11 +27,13 @@ import { Link } from "expo-router";
 interface SignInScreenProps {
   onSuccess?: (data: SignInFormData) => void;
   onForgotPassword?: () => void;
+  onRequireOtp?: (email: string) => void;
 }
 
 export function SignInScreen({
   onSuccess,
   onForgotPassword,
+  onRequireOtp,
 }: SignInScreenProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,18 +43,37 @@ export function SignInScreen({
 
   const { mutate: performSignIn, isPending } = useSignIn({
     onSuccess: (data) => {
+      console.log("success full login");
       onSuccess?.({
         email: data.user.email,
         password,
         rememberMe,
       });
     },
-    onError: (error) => {
-      console.log(error, "hello maina");
-      setErrors({
-        general:
-          error.message || "Unable to sign in. Please verify your credentials.",
-      });
+
+    onError: (error: any) => {
+      const isForbidden =
+        error?.status === 403 ||
+        error?.code === "EMAIL_NOT_VERIFIED" ||
+        error?.message?.toLowerCase?.().includes("verify your email") ||
+        error?.message?.toLowerCase?.().includes("email not verified");
+
+      if (isForbidden) {
+        const targetEmail = error?.email || email.trim();
+        onRequireOtp?.(targetEmail);
+        return;
+      }
+
+      const msg =
+        error.message || "Unable to sign in. Please verify your credentials.";
+      if (msg.toLowerCase().includes("invalid email or password")) {
+        setErrors({
+          general: msg,
+          password: "Check your password",
+        });
+      } else {
+        setErrors({ general: msg });
+      }
     },
   });
 
@@ -96,11 +117,6 @@ export function SignInScreen({
           <View className="flex-1 justify-center max-w-md w-full mx-auto py-6">
             {/* Top Brand Header */}
             <View className="items-center mb-8">
-              {/* Tactile App Emblem */}
-              {/* <View className="h-14 w-14 rounded-2xl bg-primary items-center justify-center shadow-sm mb-4">
-                <Image source={""} />
-              </View> */}
-
               <Text className="text-foreground text-3xl font-bold tracking-tight text-center">
                 Welcome back
               </Text>

@@ -1,3 +1,4 @@
+import { authClient } from "@/lib/auth-client";
 import type {
   ResendOtpData,
   ResendOtpResponse,
@@ -6,51 +7,121 @@ import type {
 } from "../types";
 
 /**
- * OTP Verification request handler.
- * Ready for backend endpoint integration.
+ * Maps raw Better-Auth OTP error codes or messages to clean, user-friendly messages.
+ */
+export function formatOtpErrorMessage(error: any): string {
+  if (!error) return "An unexpected error occurred. Please try again.";
+
+  const message = error.message?.toLowerCase?.() || "";
+  const code = error.code?.toUpperCase?.() || "";
+
+  // 1. Invalid OTP
+  if (
+    code === "INVALID_OTP" ||
+    message.includes("invalid otp") ||
+    message.includes("invalid code") ||
+    message.includes("incorrect")
+  ) {
+    return "Invalid verification code. Please check the 6 digits and try again.";
+  }
+
+  // 2. Expired OTP
+  if (code === "OTP_EXPIRED" || message.includes("expired")) {
+    return "Verification code has expired. Please tap 'Resend Code' to get a new one.";
+  }
+
+  // 3. Too many attempts / Rate limiting
+  if (
+    code === "TOO_MANY_ATTEMPTS" ||
+    code === "TOO_MANY_REQUESTS" ||
+    error.status === 429 ||
+    message.includes("too many") ||
+    message.includes("rate limit")
+  ) {
+    return "Too many attempts. Please wait a moment before requesting a new code.";
+  }
+
+  // 4. Network errors
+  if (
+    code === "NETWORK_ERROR" ||
+    code === "ECONNREFUSED" ||
+    code === "ETIMEDOUT" ||
+    message.includes("network request failed") ||
+    message.includes("failed to fetch") ||
+    message.includes("timeout") ||
+    message.includes("network")
+  ) {
+    return "Unable to connect to the authentication server. Please check your internet connection.";
+  }
+
+  // 5. Account/User not found
+  if (code === "USER_NOT_FOUND" || message.includes("user not found")) {
+    return "Account not found for this email address. Please sign up first.";
+  }
+
+  return error.message || "Failed to verify code. Please try again.";
+}
+
+/**
+ * OTP Verification request handler connected to Better-Auth emailOTP plugin.
  */
 export async function verifyOtp(
-  data: VerifyOtpData
+  data: VerifyOtpData,
 ): Promise<VerifyOtpResponse> {
-  // In production, this can call an HTTP client or fetch:
-  // const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/api/auth/verify-otp`, { ... });
-
-  await new Promise((resolve) => setTimeout(resolve, 800));
-
-  // Demonstration test error: "000000" or code ending with "99" fails
-  if (data.code === "000000") {
-    throw new Error("Invalid or expired verification code. Please try again.");
+  if (!data.email) {
+    throw new Error("Email address is required for verification.");
   }
+
+  const result = await authClient.emailOtp.verifyEmail({
+    email: data.email.trim(),
+    otp: data.code.trim(),
+  });
+
+  if (result.error) {
+    const formatted = formatOtpErrorMessage(result.error);
+    throw new Error(formatted);
+  }
+
+  const responseData = result.data as any;
+  const user = responseData?.user;
+  const token = responseData?.token;
 
   return {
     success: true,
-    user: {
-      id: "usr_" + Math.random().toString(36).substring(2, 9),
-      email: data.email || "user@institution.org",
-      name: (data.email ? data.email.split("@")[0] : "Verified User") || "User",
-    },
-    token: "session_" + Math.random().toString(36).substring(2, 12),
+    user: user
+      ? {
+          id: user.id,
+          email: user.email,
+          name: user.name || user.email?.split("@")[0] || "Verified User",
+        }
+      : undefined,
+    token: token || undefined,
     message: "Identity verified successfully.",
   };
 }
 
 /**
- * Resend OTP request handler.
- * Ready for backend endpoint integration.
+ * Resend OTP request handler connected to Better-Auth emailOTP plugin.
  */
 export async function resendOtp(
-  data: ResendOtpData
+  data: ResendOtpData,
 ): Promise<ResendOtpResponse> {
-  // In production, this can call an HTTP client or fetch:
-  // const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/api/auth/resend-otp`, { ... });
+  if (!data.email) {
+    throw new Error("Email address is required to resend verification code.");
+  }
 
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  const result = await authClient.emailOtp.sendVerificationOtp({
+    email: data.email.trim(),
+    type: "email-verification",
+  });
+
+  if (result.error) {
+    const formatted = formatOtpErrorMessage(result.error);
+    throw new Error(formatted);
+  }
 
   return {
     success: true,
-    message: `A new 6-digit verification code has been dispatched to ${
-      data.email || "your email"
-    }.`,
+    message: `A new 6-digit verification code has been dispatched to ${data.email.trim()}.`,
   };
 }
-
