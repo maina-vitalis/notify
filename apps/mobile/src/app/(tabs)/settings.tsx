@@ -16,17 +16,8 @@ export default function SettingsTab() {
   return (
     <SettingsScreen
       onSignOut={handleSignOut}
-      onEditProfile={() => {
-        // Ready for profile editing route or modal
-      }}
-      onViewIdCard={() => {
-        // Ready for digital ID card preview modal
-      }}
-      onSwitchWorkspace={() => {
-        router.push("/(tabs)/workspaces");
-      }}
-      onManageSignature={() => {
-        // Ready for digital certificate management
+      onChangePassword={() => {
+        // Will wire to password change API/modal
       }}
     />
   );

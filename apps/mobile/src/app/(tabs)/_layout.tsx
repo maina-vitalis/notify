@@ -1,7 +1,6 @@
 import { Tabs } from "expo-router";
-import { Platform, View } from "react-native";
-import { CreditCard, Clock, Layers, Settings } from "@/components/icons";
-import { Text } from "@/components/ui/text";
+import { Platform } from "react-native";
+import { CreditCard, Clock, Settings } from "@/components/icons";
 
 export default function TabsLayout() {
   return (
@@ -56,10 +55,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="workspaces"
         options={{
-          title: "Workspaces",
-          tabBarIcon: ({ color, size }) => (
-            <Layers size={size ?? 22} color={color} />
-          ),
+          href: null, // Hidden until replacement is selected
         }}
       />
       <Tabs.Screen
