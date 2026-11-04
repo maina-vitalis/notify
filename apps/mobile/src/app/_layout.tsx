@@ -14,7 +14,6 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-
   const { data: session, isPending } = authClient.useSession();
 
   useEffect(() => {
@@ -27,11 +26,24 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider>
+      <SafeAreaProvider
+        style={{
+          flex: 1,
+          backgroundColor: "#09090b",
+        }}
+      >
         <ThemeProvider
           value={NAV_THEME[colorScheme === "dark" ? "dark" : "light"]}
         >
-          <Stack screenOptions={{ headerShown: false }}>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: "fade",
+              contentStyle: {
+                backgroundColor: colorScheme === "dark" ? "#09090b" : "#ffffff",
+              },
+            }}
+          >
             <Stack.Protected guard={isSignedIn}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             </Stack.Protected>

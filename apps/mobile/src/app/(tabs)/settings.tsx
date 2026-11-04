@@ -8,8 +8,6 @@ export default function SettingsTab() {
       await authClient.signOut();
     } catch (e) {
       console.error("Sign out error:", e);
-    } finally {
-      router.replace("/(auth)/sign-in");
     }
   };
 

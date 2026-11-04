@@ -11,7 +11,9 @@ export default function Authlayout() {
         headerShown: false,
         contentStyle: {
           flex: 1,
+          backgroundColor: "#09090b",
         },
+        animation: "fade",
       }}
     >
       <Stack.Screen name="sign-in" />

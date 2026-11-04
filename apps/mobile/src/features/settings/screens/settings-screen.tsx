@@ -179,13 +179,10 @@ export function SettingsScreen({
                   <AlertDialogCancel className="flex-1 rounded-xl border-border/80 text-center">
                     <Text>Cancel</Text>
                   </AlertDialogCancel>
-                  <AlertDialogAction
-                    className={cn(
-                      "flex-1 rounded-xl shadow-none text-center bg-red-500 text-white",
-                    )}
-                    onPress={handleConfirmSignOut}
-                  >
-                    <Text>Sign Out</Text>
+                  <AlertDialogAction onPress={handleConfirmSignOut} asChild>
+                    <Pressable className="flex-1 rounded-xl shadow-none text-center bg-red-500 text-white">
+                      <Text>Sign Out</Text>
+                    </Pressable>
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
