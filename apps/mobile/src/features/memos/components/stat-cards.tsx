@@ -78,10 +78,7 @@ export function StatCards({
                 {card.icon}
               </View>
               <View
-                className={cn(
-                  "px-1.5 py-0.5 rounded-md border",
-                  card.tagColor,
-                )}
+                className={cn("px-1.5 py-0.5 rounded-md border", card.tagColor)}
               >
                 <Text className="text-[9px] font-black tracking-wider uppercase">
                   {card.tag}
