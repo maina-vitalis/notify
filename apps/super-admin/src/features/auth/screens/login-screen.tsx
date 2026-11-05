@@ -1,0 +1,35 @@
+"use client";
+
+import * as React from "react";
+import { LoginForm } from "../components/login-form";
+import type { SuperAdminLoginCredentials } from "../types/auth.types";
+
+interface LoginScreenProps {
+  onLogin?: (credentials: SuperAdminLoginCredentials) => Promise<void> | void;
+}
+
+export function LoginScreen({ onLogin }: LoginScreenProps) {
+  return (
+    <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 bg-background text-foreground">
+      <div className="w-full max-w-md flex flex-col items-center space-y-6">
+        {/* Brand Header */}
+        <div className="text-center space-y-1.5">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Welcome back
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Sign in using your administrative email to access the console
+          </p>
+        </div>
+
+        {/* Login Card */}
+        <LoginForm onSubmit={onLogin} />
+
+        {/* Quiet Footer */}
+        <p className="text-xs text-muted-foreground text-center">
+          Need access? Contact your system administrator.
+        </p>
+      </div>
+    </div>
+  );
+}
