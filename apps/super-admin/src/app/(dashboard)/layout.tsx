@@ -1,10 +1,31 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { unauthorized, usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { Button } from "@/components/ui/button";
-import { LogOut, ShieldCheck } from "lucide-react";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { Separator } from "@/components/ui/separator";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+
+const pageTitles: Record<string, string> = {
+  "/dashboard": "Overview",
+  "/invitations": "Invitations",
+  "/institutions": "Institutions",
+  "/users": "Administrators",
+};
 
 export default function DashboardLayout({
   children,
@@ -12,19 +33,17 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
 
   React.useEffect(() => {
     if (!isPending && !session?.user) {
       router.replace("/login");
     }
+    if (session?.user.role !== "amin") {
+      unauthorized();
+    }
   }, [session, isPending, router]);
-
-  const handleSignOut = async () => {
-    await authClient.signOut();
-    router.replace("/login");
-    router.refresh();
-  };
 
   if (isPending) {
     return (
@@ -38,50 +57,40 @@ export default function DashboardLayout({
     return null;
   }
 
+  const currentTitle =
+    pageTitles[pathname] ||
+    (pathname.startsWith("/invitations")
+      ? "Invitations"
+      : pathname.startsWith("/institutions")
+        ? "Institutions"
+        : "Console");
+
   return (
-    <div className="min-h-screen w-full flex flex-col bg-background text-foreground">
-      {/* Super Admin Top Navigation Bar */}
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-card/80 backdrop-blur-sm">
-        <div className="container mx-auto flex h-14 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs tracking-wider">
-              TVET
-            </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold tracking-tight leading-none">
-                TVET MEMO
-              </span>
-              <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
-                Super Admin Console
-              </span>
-            </div>
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/60 px-4 backdrop-blur-sm">
+          <div className="flex items-center gap-2">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink render={<Link href="/dashboard" />}>
+                    Super Admin
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{currentTitle}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
           </div>
+        </header>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1 text-xs">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span className="font-medium text-foreground">
-                {session.user.email}
-              </span>
-            </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSignOut}
-              className="h-8 gap-1.5 text-xs font-medium"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Sign Out</span>
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="flex-1 container mx-auto px-4 sm:px-6 py-6">
-        {children}
-      </main>
-    </div>
+        <main className="flex-1 p-6">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
