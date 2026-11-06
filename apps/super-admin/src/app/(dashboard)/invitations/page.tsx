@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   description: "Manage and create invitations for institution administrators.",
 };
 
+export const instant = false;
+
 export default function InvitationsPage() {
   return (
     <div className="space-y-6">

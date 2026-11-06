@@ -26,7 +26,8 @@ import {
   Users,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import logo from "../../../public/logo.png";
 
 const navigationItems = [
   {
@@ -75,12 +76,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs tracking-wider">
-                TVET
+              <div>
+                <Image src={logo} alt="notify logo" width={50} height={50} />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold tracking-tight">
-                  TVET MEMO
+                <span className="truncate text-lg font-bold tracking-tight">
+                  Notify
                 </span>
                 <span className="truncate text-xs text-muted-foreground">
                   Super Admin

@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { unauthorized, usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { isSuperAdmin } from "@/features/auth";
 import {
   SidebarInset,
   SidebarProvider,
@@ -37,25 +38,14 @@ export default function DashboardLayout({
   const { data: session, isPending } = authClient.useSession();
 
   React.useEffect(() => {
-    if (!isPending && !session?.user) {
-      router.replace("/login");
-    }
-    if (session?.user.role !== "amin") {
-      unauthorized();
+    if (!isPending) {
+      if (!session?.user) {
+        router.replace("/login");
+      } else if (!isSuperAdmin(session.user.role)) {
+        router.replace("/login?error=unauthorized");
+      }
     }
   }, [session, isPending, router]);
-
-  if (isPending) {
-    return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-background text-muted-foreground">
-        <p className="text-sm">Loading console...</p>
-      </div>
-    );
-  }
-
-  if (!session?.user) {
-    return null;
-  }
 
   const currentTitle =
     pageTitles[pathname] ||
@@ -89,7 +79,19 @@ export default function DashboardLayout({
           </div>
         </header>
 
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-6">
+          {isPending ? (
+            <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">
+              Verifying administrative credentials...
+            </div>
+          ) : !session?.user || !isSuperAdmin(session.user.role) ? (
+            <div className="flex h-32 items-center justify-center text-sm font-medium text-destructive">
+              Access Denied: Super Administrator privileges required.
+            </div>
+          ) : (
+            children
+          )}
+        </main>
       </SidebarInset>
     </SidebarProvider>
   );

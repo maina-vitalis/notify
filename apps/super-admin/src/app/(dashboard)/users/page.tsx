@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   description: "Manage platform super administrators.",
 };
 
+export const instant = false;
+
 export default function UsersPage() {
   return (
     <div className="space-y-6">

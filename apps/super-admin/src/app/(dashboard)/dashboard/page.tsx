@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   description: "Administrative overview and management console.",
 };
 
+export const instant = false;
+
 export default function DashboardPage() {
   return (
     <div className="space-y-6">

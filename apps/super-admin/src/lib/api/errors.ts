@@ -58,10 +58,11 @@ export class ApiError extends Error {
   static async fromResponse(
     response: Response,
     url: string,
-    method?: string
+    method?: string,
   ): Promise<ApiError> {
     let rawData: unknown = null;
-    let message = response.statusText || `Request failed with status ${response.status}`;
+    let message =
+      response.statusText || `Request failed with status ${response.status}`;
 
     try {
       const contentType = response.headers.get("content-type");
@@ -78,9 +79,15 @@ export class ApiError extends Error {
       const payload = rawData as BackendErrorPayload;
       if (Array.isArray(payload.message)) {
         message = payload.message.join(", ");
-      } else if (typeof payload.message === "string" && payload.message.trim().length > 0) {
+      } else if (
+        typeof payload.message === "string" &&
+        payload.message.trim().length > 0
+      ) {
         message = payload.message;
-      } else if (typeof payload.error === "string" && payload.error.trim().length > 0) {
+      } else if (
+        typeof payload.error === "string" &&
+        payload.error.trim().length > 0
+      ) {
         message = payload.error;
       } else if (
         "error" in payload &&
@@ -104,8 +111,13 @@ export class ApiError extends Error {
     });
   }
 
-  static fromNetworkError(error: unknown, url: string, method?: string): ApiError {
-    const message = error instanceof Error ? error.message : "Network request failed";
+  static fromNetworkError(
+    error: unknown,
+    url: string,
+    method?: string,
+  ): ApiError {
+    const message =
+      error instanceof Error ? error.message : "Network request failed";
     return new ApiError({
       message,
       status: 0,

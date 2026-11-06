@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   description: "Manage registered TVET institutions.",
 };
 
+export const instant = false;
+
 export default function InstitutionsPage() {
   return (
     <div className="space-y-6">
