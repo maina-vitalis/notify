@@ -23,22 +23,23 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { loginSchema, type LoginSchemaType } from "../schemas/login.schema";
+import { signInSuperAdmin } from "../api/auth.api";
+import { useRouter } from "next/navigation";
 
 interface LoginFormProps {
-  onSubmit?: (credentials: LoginSchemaType) => Promise<void> | void;
   isLoading?: boolean;
   errorMessage?: string | null;
   onForgotPassword?: () => void;
 }
 
 export function LoginForm({
-  onSubmit,
   isLoading = false,
   errorMessage = null,
   onForgotPassword,
 }: LoginFormProps) {
   const [showPassword, setShowPassword] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const router = useRouter();
 
   const {
     register,
@@ -57,9 +58,9 @@ export function LoginForm({
   const handleFormSubmit = async (values: LoginSchemaType) => {
     setServerError(null);
     try {
-      if (onSubmit) {
-        await onSubmit(values);
-      }
+      await signInSuperAdmin(values);
+      router.push("/dashboard");
+      router.refresh();
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Authentication failed.";

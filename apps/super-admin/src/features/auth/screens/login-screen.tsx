@@ -1,14 +1,20 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 import { LoginForm } from "../components/login-form";
-import type { SuperAdminLoginCredentials } from "../types/auth.types";
 
-interface LoginScreenProps {
-  onLogin?: (credentials: SuperAdminLoginCredentials) => Promise<void> | void;
-}
+export function LoginScreen() {
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
 
-export function LoginScreen({ onLogin }: LoginScreenProps) {
+  React.useEffect(() => {
+    if (!isPending && session?.user) {
+      router.replace("/dashboard");
+    }
+  }, [session, isPending, router]);
+
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 bg-background text-foreground">
       <div className="w-full max-w-md flex flex-col items-center space-y-6">
@@ -23,7 +29,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
         </div>
 
         {/* Login Card */}
-        <LoginForm onSubmit={onLogin} />
+        <LoginForm />
 
         {/* Quiet Footer */}
         <p className="text-xs text-muted-foreground text-center">
