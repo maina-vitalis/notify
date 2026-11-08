@@ -630,6 +630,12 @@ importers:
         specifier: 17.12.0
         version: 17.12.0
 
+  packages/types:
+    devDependencies:
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+
   packages/typescript-config: {}
 
   packages/ui:
