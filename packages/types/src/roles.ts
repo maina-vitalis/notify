@@ -1,4 +1,5 @@
 export const INSTITUTION_ROLES = [
+  "admin",
   "principal",
   "deputy_principal",
   "dean",
@@ -10,7 +11,8 @@ export const INSTITUTION_ROLES = [
 export type InstitutionRole = (typeof INSTITUTION_ROLES)[number];
 
 //assign the role weights
-export const ROLE_HEIRARCHY_RANK: Record<InstitutionRole, number> = {
+export const ROLE_HIERARCHY_RANK: Record<InstitutionRole, number> = {
+  admin: 60,
   principal: 50,
   deputy_principal: 40,
   dean: 30,
@@ -20,6 +22,7 @@ export const ROLE_HEIRARCHY_RANK: Record<InstitutionRole, number> = {
 
 //clean Human readable names
 export const ROLE_DISPLAY_NAMES: Record<InstitutionRole, string> = {
+  admin: "Admin",
   principal: "Principal",
   dean: "Dean",
   deputy_principal: "Deputy Principal",
@@ -31,9 +34,9 @@ export const ROLE_DISPLAY_NAMES: Record<InstitutionRole, string> = {
 export function getEligibleRoles(
   senderRole: InstitutionRole,
 ): InstitutionRole[] {
-  const senderWeight = ROLE_HEIRARCHY_RANK[senderRole];
+  const senderWeight = ROLE_HIERARCHY_RANK[senderRole];
   return INSTITUTION_ROLES.filter(
-    (role) => ROLE_HEIRARCHY_RANK[role] < senderWeight,
+    (role) => ROLE_HIERARCHY_RANK[role] < senderWeight,
   );
 }
 

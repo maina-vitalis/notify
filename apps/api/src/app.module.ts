@@ -7,6 +7,7 @@ import { validateEnv } from './config/env.validation.js';
 import { auth } from './modules/auth/auth.js';
 import { DatabaseModule } from './database/database.module.js';
 import { SuperAdminModule } from './modules/admin/super-admin.module.js';
+import { InstitutionsModule } from './modules/institutions/institutions.module.js';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { SuperAdminModule } from './modules/admin/super-admin.module.js';
     }),
     DatabaseModule,
     SuperAdminModule,
+    InstitutionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

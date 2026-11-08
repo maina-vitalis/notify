@@ -1,20 +1,20 @@
-import { InstitutionRole } from "./roles";
+import { InstitutionRole } from "./roles.js";
 
 export const PERMISSIONS = [
-  // Memo actions
+  // Memos
   "memo:create",
   "memo:read",
   "memo:update",
   "memo:delete",
-  "memo:broadcast", // Send school-wide without role constraints
+  "memo:broadcast",
 
-  // Department management
+  // Departments
   "department:create",
   "department:update",
   "department:delete",
   "department:assign_members",
 
-  // Roster management
+  // Member Management & Promotion
   "member:invite",
   "member:remove",
   "member:update_role",
@@ -28,6 +28,20 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
   InstitutionRole,
   readonly Permission[]
 > = {
+  admin: [
+    "memo:create",
+    "memo:read",
+    "memo:update",
+    "memo:delete",
+    "memo:broadcast",
+    "department:create",
+    "department:update",
+    "department:delete",
+    "department:assign_members",
+    "member:invite",
+    "member:remove",
+    "member:update_role",
+  ],
   principal: [
     "memo:create",
     "memo:read",
