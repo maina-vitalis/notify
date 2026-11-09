@@ -1,15 +1,22 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { InstitutionsService } from './institutions.service.js';
-import { CreateInstitutionDto } from './dto/create-institution.dto.js';
-import { UpdateInstitutionDto } from './dto/update-institution.dto.js';
+import { ProvisionDTO } from './dto/provision-institution.dto.js';
 
 @Controller('institutions')
 export class InstitutionsController {
   constructor(private readonly institutionsService: InstitutionsService) {}
 
   @Post()
-  create(@Body() createInstitutionDto: CreateInstitutionDto) {
-    return this.institutionsService.create(createInstitutionDto);
+  create(@Body() createInstitutionDto: ProvisionDTO) {
+    return this.institutionsService.provision(createInstitutionDto);
   }
 
   @Get()
@@ -20,11 +27,6 @@ export class InstitutionsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.institutionsService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateInstitutionDto: UpdateInstitutionDto) {
-    return this.institutionsService.update(+id, updateInstitutionDto);
   }
 
   @Delete(':id')

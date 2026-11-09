@@ -1,11 +1,71 @@
-import { Injectable } from '@nestjs/common';
-import { CreateInstitutionDto } from './dto/create-institution.dto.js';
-import { UpdateInstitutionDto } from './dto/update-institution.dto.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { ProvisionDTO } from './dto/provision-institution.dto.js';
+import crypto from 'node:crypto';
+import { DB } from '../../database/database.module.js';
+import {
+  institution as institutionSchema,
+  invitation,
+  organization,
+} from '../../database/schema/index.js';
+import { MailerService } from '../mail/mail.service.js';
 
 @Injectable()
 export class InstitutionsService {
-  create(createInstitutionDto: CreateInstitutionDto) {
-    return 'This action adds a new institution';
+  constructor(
+    @Inject(DB)
+    private readonly db: typeof import('../../database/db.js').db,
+    private readonly mailer: MailerService,
+  ) {}
+  async provision({ name, slug, adminEmail, code, invitedById }: ProvisionDTO) {
+    const inviteToken = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + 7 * 60 * 60 * 1000);
+
+    //atomic creation of the tenant
+    const { org, institution, invite } = await this.db.transaction(
+      async (tx) => {
+        const [org] = await tx
+          .insert(organization)
+          .values({
+            slug,
+            name,
+          })
+          .returning();
+
+        //create institution
+        const [institution] = await tx
+          .insert(institutionSchema)
+          .values({
+            organizationId: org.id,
+            name,
+          })
+          .returning();
+
+        const [invite] = await tx
+          .insert(invitation)
+          .values({
+            email: adminEmail,
+            organizationId: org.id,
+            inviterId: name, //TODO update the inviter id with the user id from the session
+            expiresAt,
+          })
+          .returning();
+
+        return { org, institution, invite };
+      },
+    );
+
+    await this.mailer.sendAdminInvitation({
+      expiresAt,
+      to: adminEmail,
+      institutionName: name,
+      token: inviteToken,
+    });
+
+    return {
+      organizationId: org.id,
+      institutionId: institution.id,
+      status: institution.status,
+    };
   }
 
   findAll() {
@@ -14,10 +74,6 @@ export class InstitutionsService {
 
   findOne(id: number) {
     return `This action returns a #${id} institution`;
-  }
-
-  update(id: number, updateInstitutionDto: UpdateInstitutionDto) {
-    return `This action updates a #${id} institution`;
   }
 
   remove(id: number) {

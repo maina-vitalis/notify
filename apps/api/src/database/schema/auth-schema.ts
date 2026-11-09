@@ -80,11 +80,13 @@ export const verification = pgTable(
 );
 
 export const organization = pgTable('organization', {
-  id: text('id').primaryKey(),
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
   name: text('name').notNull(),
   slug: text('slug').notNull().unique(),
   logo: text('logo'),
-  createdAt: timestamp('created_at').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
   metadata: text('metadata'),
 });
 
@@ -110,7 +112,9 @@ export const member = pgTable(
 export const invitation = pgTable(
   'invitation',
   {
-    id: text('id').primaryKey(),
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
     organizationId: text('organization_id')
       .notNull()
       .references(() => organization.id, { onDelete: 'cascade' }),

@@ -8,6 +8,9 @@ import { auth } from './modules/auth/auth.js';
 import { DatabaseModule } from './database/database.module.js';
 import { SuperAdminModule } from './modules/admin/super-admin.module.js';
 import { InstitutionsModule } from './modules/institutions/institutions.module.js';
+import { APP_PIPE } from '@nestjs/core';
+import { ZodValidationPipe } from 'nestjs-zod';
+import { MailerModule } from './modules/mail/mail.module.js';
 
 @Module({
   imports: [
@@ -27,8 +30,15 @@ import { InstitutionsModule } from './modules/institutions/institutions.module.j
     DatabaseModule,
     SuperAdminModule,
     InstitutionsModule,
+    MailerModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_PIPE,
+      useClass: ZodValidationPipe,
+    },
+  ],
 })
 export class AppModule {}
