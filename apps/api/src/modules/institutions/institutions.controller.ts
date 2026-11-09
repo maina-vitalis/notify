@@ -14,7 +14,7 @@ import { ProvisionDTO } from './dto/provision-institution.dto.js';
 export class InstitutionsController {
   constructor(private readonly institutionsService: InstitutionsService) {}
 
-  @Post()
+  @Post('provision')
   create(@Body() createInstitutionDto: ProvisionDTO) {
     return this.institutionsService.provision(createInstitutionDto);
   }

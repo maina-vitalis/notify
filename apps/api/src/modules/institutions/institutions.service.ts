@@ -16,7 +16,7 @@ export class InstitutionsService {
     private readonly db: typeof import('../../database/db.js').db,
     private readonly mailer: MailerService,
   ) {}
-  async provision({ name, slug, adminEmail, code, invitedById }: ProvisionDTO) {
+  async provision({ name, slug, adminEmail }: ProvisionDTO) {
     const inviteToken = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + 7 * 60 * 60 * 1000);
 
