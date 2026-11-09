@@ -6,15 +6,18 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
 import { InstitutionsService } from './institutions.service.js';
 import { ProvisionDTO } from './dto/provision-institution.dto.js';
 import { currentUser } from '../auth/decorators/current-user.decorator.js';
+import { UserAdminGuard } from '../auth/guards/user-admin.guard.js';
 
 @Controller('institutions')
 export class InstitutionsController {
   constructor(private readonly institutionsService: InstitutionsService) {}
 
+  @UseGuards(UserAdminGuard)
   @Post('provision')
   create(
     @Body() createInstitutionDto: ProvisionDTO,
