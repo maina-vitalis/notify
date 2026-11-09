@@ -21,7 +21,6 @@ const ProvisionSchema = z.object({
     .regex(/^[A-Z0-9_-]+$/),
 
   adminEmail: z.email().trim().toLowerCase(),
-  invitedById: z.string(),
 });
 
 export class ProvisionDTO extends createZodDto(ProvisionSchema) {}

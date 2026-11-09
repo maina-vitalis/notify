@@ -16,7 +16,7 @@ export class InstitutionsService {
     private readonly db: typeof import('../../database/db.js').db,
     private readonly mailer: MailerService,
   ) {}
-  async provision({ name, slug, adminEmail }: ProvisionDTO) {
+  async provision({ name, slug, adminEmail }: ProvisionDTO, userId: string) {
     const inviteToken = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + 7 * 60 * 60 * 1000);
 
@@ -45,7 +45,7 @@ export class InstitutionsService {
           .values({
             email: adminEmail,
             organizationId: org.id,
-            inviterId: name, //TODO update the inviter id with the user id from the session
+            inviterId: userId,
             expiresAt,
           })
           .returning();
