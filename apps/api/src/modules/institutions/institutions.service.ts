@@ -12,9 +12,13 @@ import {
   institution,
   invitation,
   institutionDomain,
+  member,
 } from '../../database/schema/index.js';
 import { MailerService } from '../mail/mail.service.js';
 import { eq, or } from 'drizzle-orm';
+import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
+import { auth } from '../auth/auth.js';
+import { success } from 'better-auth';
 
 @Injectable()
 export class InstitutionsService {
@@ -127,11 +131,80 @@ export class InstitutionsService {
     };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} institution`;
-  }
+  async acceptInvitation({ name, password, token }: AcceptInvitationDTO) {
+    const invite = await this.db.query.invitation.findFirst({
+      where: eq(invitation.token, token),
+    });
 
-  remove(id: number) {
-    return `This action removes a #${id} institution`;
+    if (!invite) {
+      throw new NotFoundException('Invalid invitation token.');
+    }
+
+    if (invite.status !== 'pending') {
+      throw new BadRequestException(
+        `Invitation is no longer active (status: ${invite.status}).`,
+      );
+    }
+
+    if (invite.expiresAt < new Date()) {
+      await this.db
+        .update(invitation)
+        .set({ status: 'expired' })
+        .where(eq(invitation.id, invite.id));
+      throw new BadRequestException('Invitation token has expired.');
+    }
+
+    // 2. Delegate credential hashing
+    let createdUser;
+    try {
+      createdUser = await auth.api.signUpEmail({
+        body: {
+          email: invite.email,
+          password,
+          name,
+        },
+      });
+    } catch (err: any) {
+      if (err?.status === 400 || err?.code === 'USER_ALREADY_EXISTS') {
+        throw new ConflictException(
+          'A user account with this email address already exists.',
+        );
+      }
+
+      throw new BadRequestException(
+        err?.message || 'Failed to create user credentials.',
+      );
+    }
+
+    const userId = createdUser.user.id;
+
+    // 3. Atomically bind member
+    await this.db.transaction(async (tx) => {
+      // Insert membership record with the invited role ('admin')
+      await tx.insert(member).values({
+        institutionId: invite.institutionId,
+        userId,
+        role: invite.role,
+      });
+
+      // Transition the institution from 'pending' to 'active'
+      await tx
+        .update(institution)
+        .set({ status: 'active' })
+        .where(eq(institution.id, invite.institutionId));
+
+      // Update invitation status to 'accepted'
+      await tx
+        .update(invitation)
+        .set({ status: 'accepted' })
+        .where(eq(invitation.id, invite.id));
+    });
+
+    return {
+      success: true,
+      message: 'Invitation successfully accepted. You can now sign in.',
+      userId,
+      institutionId: invite.institutionId,
+    };
   }
 }
