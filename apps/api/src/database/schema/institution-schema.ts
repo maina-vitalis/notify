@@ -6,7 +6,6 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
-import { organization } from './auth-schema.js';
 
 export const planEnum = pgEnum('planEnum', [
   'free',
@@ -18,24 +17,30 @@ export const planEnum = pgEnum('planEnum', [
 export const institutionStatusEnum = pgEnum('institution_status', [
   'pending',
   'active',
+  'suspended',
   'closed',
 ]);
 
-export const institution = pgTable('institution', {
+export const institutions = pgTable('institutions', {
   id: uuid('id').primaryKey().defaultRandom(),
-  organizationId: text('organization_id')
-    .unique()
-    .references(() => organization.id),
   name: varchar({ length: 255 }).notNull(),
+  slug: varchar('slug', { length: 255 }).notNull().unique(),
+  code: varchar('code', { length: 50 }).notNull().unique(),
+  logo: text('logo'),
   plan: planEnum('plan').notNull().default('free'),
   status: institutionStatusEnum('status').notNull().default('pending'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at')
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
 });
 
-export const institutionDomains = pgTable('institution_domain', {
+export const institutionDomains = pgTable('institution_domains', {
   id: uuid('id').primaryKey().defaultRandom(),
   institutionId: uuid('institution_id')
     .notNull()
-    .references(() => institution.id, { onDelete: 'cascade' }),
+    .references(() => institutions.id, { onDelete: 'cascade' }),
   domain: varchar('domain', { length: 255 }).notNull().unique(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
 });

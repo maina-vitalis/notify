@@ -7,16 +7,16 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
-import { member, organization } from './auth-schema.js';
-import { ta } from 'zod/v4/locales/index.js';
+import { member } from './auth-schema.js';
+import { institutions } from './institution-schema.js';
 
 export const department = pgTable(
   'department',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    organizationId: text('organization_id')
+    institutionId: text('institution_id')
       .notNull()
-      .references(() => organization.id, { onDelete: 'cascade' }),
+      .references(() => institutions.id, { onDelete: 'cascade' }),
     name: varchar('name', { length: 150 }).notNull(),
     code: varchar('code', { length: 20 }).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -26,8 +26,8 @@ export const department = pgTable(
       .notNull(),
   },
   (table) => [
-    index('dept_org_idx').on(table.organizationId),
-    uniqueIndex('dept_org_code_uniq').on(table.organizationId, table.code),
+    index('dept_org_idx').on(table.institutionId),
+    uniqueIndex('dept_org_code_uniq').on(table.institutionId, table.code),
   ],
 );
 

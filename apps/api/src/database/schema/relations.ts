@@ -1,45 +1,30 @@
 // src/db/relations.ts
 import { relations } from 'drizzle-orm';
-import { user, organization, member } from './auth-schema.js';
-import { institution, institutionDomains } from './institution-schema.js';
+import { user, member, invitation } from './auth-schema.js';
+import { institutions, institutionDomains } from './institution-schema.js';
 import { department, memberDepartments } from './department-schema.js';
 import { memo } from './memo-schema.js';
 
-export const organizationRelations = relations(
-  organization,
-  ({ one, many }) => ({
-    institution: one(institution, {
-      fields: [organization.id],
-      references: [institution.organizationId],
-    }),
-    members: many(member),
-    departments: many(department),
-    memos: many(memo),
-  }),
-);
-
-export const institutionRelations = relations(institution, ({ one, many }) => ({
-  organization: one(organization, {
-    fields: [institution.organizationId],
-    references: [organization.id],
-  }),
+export const institutionsRelations = relations(institutions, ({ many }) => ({
   domains: many(institutionDomains),
+  members: many(member),
+  invitations: many(invitation),
 }));
 
 export const institutionDomainsRelations = relations(
   institutionDomains,
   ({ one }) => ({
-    institution: one(institution, {
+    institution: one(institutions, {
       fields: [institutionDomains.institutionId],
-      references: [institution.id],
+      references: [institutions.id],
     }),
   }),
 );
 
 export const departmentRelations = relations(department, ({ one, many }) => ({
-  organization: one(organization, {
-    fields: [department.organizationId],
-    references: [organization.id],
+  institution: one(institutions, {
+    fields: [department.institutionId],
+    references: [institutions.id],
   }),
   memberMappings: many(memberDepartments),
 }));
@@ -49,9 +34,9 @@ export const memberRelations = relations(member, ({ one, many }) => ({
     fields: [member.userId],
     references: [user.id],
   }),
-  organization: one(organization, {
-    fields: [member.organizationId],
-    references: [organization.id],
+  institution: one(institutions, {
+    fields: [member.institutionId],
+    references: [institutions.id],
   }),
   departments: many(memberDepartments),
 }));
@@ -71,9 +56,9 @@ export const memberDepartmentsRelations = relations(
 );
 
 export const memoRelations = relations(memo, ({ one }) => ({
-  organization: one(organization, {
+  organization: one(institutions, {
     fields: [memo.organizationId],
-    references: [organization.id],
+    references: [institutions.id],
   }),
   author: one(user, {
     fields: [memo.authorId],

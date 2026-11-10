@@ -1,5 +1,21 @@
-import { relations } from 'drizzle-orm';
-import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  index,
+  uniqueIndex,
+  uuid,
+  pgEnum,
+} from 'drizzle-orm/pg-core';
+import { institutions } from './institution-schema.js';
+
+export const invitationStatusEnum = pgEnum('invitation_status', [
+  'pending',
+  'accepted',
+  'revoked',
+  'expired',
+]);
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -79,24 +95,13 @@ export const verification = pgTable(
   (table) => [index('verification_identifier_idx').on(table.identifier)],
 );
 
-export const organization = pgTable('organization', {
-  id: text('id')
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  name: text('name').notNull(),
-  slug: text('slug').notNull().unique(),
-  logo: text('logo'),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  metadata: text('metadata'),
-});
-
 export const member = pgTable(
   'member',
   {
-    id: text('id').primaryKey(),
-    organizationId: text('organization_id')
+    id: uuid('id').primaryKey().defaultRandom(),
+    institutionId: uuid('institution_id')
       .notNull()
-      .references(() => organization.id, { onDelete: 'cascade' }),
+      .references(() => institutions.id, { onDelete: 'cascade' }),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -104,31 +109,35 @@ export const member = pgTable(
     createdAt: timestamp('created_at').notNull(),
   },
   (table) => [
-    index('member_organizationId_idx').on(table.organizationId),
+    index('member_instId_idx').on(table.institutionId),
     index('member_userId_idx').on(table.userId),
+    uniqueIndex('members_institution_user_idx').on(
+      table.institutionId,
+      table.userId,
+    ),
   ],
 );
 
 export const invitation = pgTable(
   'invitation',
   {
-    id: text('id')
-      .primaryKey()
-      .$defaultFn(() => crypto.randomUUID()),
-    organizationId: text('organization_id')
+    id: uuid('id').primaryKey().defaultRandom(),
+    institutionId: uuid('institution_id')
       .notNull()
-      .references(() => organization.id, { onDelete: 'cascade' }),
+      .references(() => institutions.id, { onDelete: 'cascade' }),
     email: text('email').notNull(),
     role: text('role').notNull(),
-    status: text('status').default('pending').notNull(),
-    expiresAt: timestamp('expires_at').notNull(),
-    createdAt: timestamp('created_at').defaultNow().notNull(),
+    status: invitationStatusEnum('status').default('pending').notNull(),
+    token: text('token').notNull().unique(),
     inviterId: text('inviter_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
   },
   (table) => [
-    index('invitation_organizationId_idx').on(table.organizationId),
+    index('invitation_instId_idx').on(table.institutionId),
     index('invitation_email_idx').on(table.email),
   ],
 );

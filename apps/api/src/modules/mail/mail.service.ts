@@ -21,7 +21,7 @@ export class MailerService {
     this.resend = new Resend(apiKey);
     this.defaultFrom = configService.getOrThrow<string>('EMAIL_FROM');
     this.appUrl =
-      configService.get<string>('APP_URL') ?? 'http://localhost:3000';
+      configService.get<string>('ADMIN_APP_URL') ?? 'http://localhost:3001';
   }
 
   async sendAdminInvitation({

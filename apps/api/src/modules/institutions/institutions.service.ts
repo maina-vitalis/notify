@@ -6,6 +6,7 @@ import {
   institution as institutionSchema,
   invitation,
   organization,
+  institutionDomains,
 } from '../../database/schema/index.js';
 import { MailerService } from '../mail/mail.service.js';
 
@@ -19,6 +20,7 @@ export class InstitutionsService {
   async provision({ name, slug, adminEmail }: ProvisionDTO, userId: string) {
     const expiresAt = new Date(Date.now() + 7 * 60 * 60 * 1000);
 
+    const domain = adminEmail.split('@')[1];
     //atomic creation of the tenant
     const { org, institution, invite } = await this.db.transaction(
       async (tx) => {
@@ -38,6 +40,11 @@ export class InstitutionsService {
             name,
           })
           .returning();
+
+        await tx.insert(institutionDomains).values({
+          domain,
+          institutionId: institution.id,
+        });
 
         const [invite] = await tx
           .insert(invitation)

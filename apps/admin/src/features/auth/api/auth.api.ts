@@ -1,5 +1,9 @@
 import { authClient } from "@/lib/auth-client";
-import type { AdminLoginCredentials, AcceptInviteValues, InvitationDetails } from "../types/auth.types";
+import type {
+  AdminLoginCredentials,
+  AcceptInviteValues,
+  InvitationDetails,
+} from "../types/auth.types";
 
 export class AuthError extends Error {
   code?: string;
@@ -112,6 +116,7 @@ export async function getInvitationDetails(
   invitationId: string,
 ): Promise<InvitationDetails | null> {
   try {
+    console.log("fetch details executed");
     const result = await authClient.organization.getInvitation({
       query: { id: invitationId },
     });
