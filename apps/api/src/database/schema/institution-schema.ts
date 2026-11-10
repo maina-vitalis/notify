@@ -21,7 +21,7 @@ export const institutionStatusEnum = pgEnum('institution_status', [
   'closed',
 ]);
 
-export const institutions = pgTable('institutions', {
+export const institution = pgTable('institutions', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: varchar({ length: 255 }).notNull(),
   slug: varchar('slug', { length: 255 }).notNull().unique(),
@@ -36,11 +36,11 @@ export const institutions = pgTable('institutions', {
     .notNull(),
 });
 
-export const institutionDomains = pgTable('institution_domains', {
+export const institutionDomain = pgTable('institution_domains', {
   id: uuid('id').primaryKey().defaultRandom(),
   institutionId: uuid('institution_id')
     .notNull()
-    .references(() => institutions.id, { onDelete: 'cascade' }),
+    .references(() => institution.id, { onDelete: 'cascade' }),
   domain: varchar('domain', { length: 255 }).notNull().unique(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });

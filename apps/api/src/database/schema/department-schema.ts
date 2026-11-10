@@ -8,7 +8,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import { member } from './auth-schema.js';
-import { institutions } from './institution-schema.js';
+import { institution } from './institution-schema.js';
 
 export const department = pgTable(
   'department',
@@ -16,7 +16,7 @@ export const department = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     institutionId: text('institution_id')
       .notNull()
-      .references(() => institutions.id, { onDelete: 'cascade' }),
+      .references(() => institution.id, { onDelete: 'cascade' }),
     name: varchar('name', { length: 150 }).notNull(),
     code: varchar('code', { length: 20 }).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),

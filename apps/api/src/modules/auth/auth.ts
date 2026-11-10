@@ -7,7 +7,6 @@ import { expo } from '@better-auth/expo';
 import { emailOTP, admin, organization } from 'better-auth/plugins';
 import { sendOtpEmail } from '../../lib/mail.js';
 import { getCorsOrigins } from '../../config/cors.js';
-import { hasRole, PLATFORM_ROLES } from './role.js';
 
 export const auth = betterAuth({
   emailAndPassword: { enabled: true, requireEmailVerification: true },
@@ -29,13 +28,9 @@ export const auth = betterAuth({
         }
       },
     }),
-    admin(),
-    organization({
-      // allows the admins only to create organizations
-      allowUserToCreateOrganization: async (user) => {
-        return hasRole((user as { role?: string }).role, PLATFORM_ROLES.ADMIN);
-      },
-      disableOrganizationDeletion: true,
+    admin({
+      defaultRole: 'user',
+      adminRoles: 'admin',
     }),
   ],
 

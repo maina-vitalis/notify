@@ -1,14 +1,20 @@
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ProvisionDTO } from './dto/provision-institution.dto.js';
 import crypto from 'node:crypto';
 import { DB } from '../../database/database.module.js';
 import {
-  institution as institutionSchema,
+  institution,
   invitation,
-  organization,
-  institutionDomains,
+  institutionDomain,
 } from '../../database/schema/index.js';
 import { MailerService } from '../mail/mail.service.js';
+import { eq, or } from 'drizzle-orm';
 
 @Injectable()
 export class InstitutionsService {
@@ -17,66 +23,108 @@ export class InstitutionsService {
     private readonly db: typeof import('../../database/db.js').db,
     private readonly mailer: MailerService,
   ) {}
-  async provision({ name, slug, adminEmail }: ProvisionDTO, userId: string) {
+  async provisionInstitution(
+    { name, slug, adminEmail, domain, code }: ProvisionDTO,
+    userId: string,
+  ) {
+    const targetDomain = (domain || adminEmail.split('@')[1])
+      .toLowerCase()
+      .trim();
+
+    const existing = await this.db.query.institution.findFirst({
+      where: or(eq(institution.slug, slug), eq(institution.code, code)),
+    });
+
+    if (existing) {
+      throw new ConflictException(
+        `An institution with this slug ${slug} or code ${code} already exists`,
+      );
+    }
+
+    //generate token and expiry time
     const expiresAt = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    const token = crypto.randomBytes(32).toString('hex');
 
-    const domain = adminEmail.split('@')[1];
-    //atomic creation of the tenant
-    const { org, institution, invite } = await this.db.transaction(
+    //database transaction
+
+    const { createdInstitution, createdInvite } = await this.db.transaction(
       async (tx) => {
-        const [org] = await tx
-          .insert(organization)
-          .values({
-            slug,
-            name,
-          })
-          .returning();
-
         //create institution
-        const [institution] = await tx
-          .insert(institutionSchema)
+        const [inst] = await tx
+          .insert(institution)
           .values({
-            organizationId: org.id,
             name,
+            code,
+            slug,
+            status: 'pending',
           })
           .returning();
 
-        await tx.insert(institutionDomains).values({
+        await tx.insert(institutionDomain).values({
           domain,
-          institutionId: institution.id,
+          institutionId: inst.id,
         });
 
-        const [invite] = await tx
+        const [inv] = await tx
           .insert(invitation)
           .values({
-            email: adminEmail,
-            organizationId: org.id,
-            inviterId: userId,
-            role: 'admin',
+            institutionId: inst.id,
+            email: adminEmail.toLowerCase().trim(),
             expiresAt,
+            role: 'admin',
+            inviterId: userId,
+            token,
+            status: 'pending',
           })
           .returning();
 
-        return { org, institution, invite };
+        return { createdInstitution: inst, createdInvite: inv };
       },
     );
 
     await this.mailer.sendAdminInvitation({
       expiresAt,
-      to: adminEmail,
-      institutionName: name,
-      token: invite.id,
+      to: adminEmail.toLowerCase().trim(),
+      institutionName: createdInstitution.name,
+      token,
     });
 
     return {
-      organizationId: org.id,
-      institutionId: institution.id,
-      status: institution.status,
+      institutionId: createdInstitution.id,
+      name: createdInstitution.name,
+      slug: createdInstitution.slug,
+      code: createdInstitution.code,
+      status: createdInstitution.status,
+      domain: targetDomain,
+      inviteSentTo: adminEmail,
     };
   }
 
-  findAll() {
-    return `This action returns all institutions`;
+  async getInvitationDetails(token: string) {
+    const invite = await this.db.query.invitation.findFirst({
+      where: eq(invitation.token, token),
+      with: {
+        institution: true,
+      },
+    });
+
+    if (!invite) {
+      throw new NotFoundException('Invitation not found or invalid.');
+    }
+
+    if (invite.status !== 'pending' || invite.expiresAt < new Date()) {
+      throw new BadRequestException(
+        'This invitation has expired or already accepted',
+      );
+    }
+
+    return {
+      email: invite.email,
+      role: invite.role,
+      institutionName: invite.institution.name,
+      institutionSlug: invite.institution.slug,
+      expiresAt: invite.expiresAt,
+    };
   }
 
   findOne(id: number) {

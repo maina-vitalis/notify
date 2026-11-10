@@ -3,7 +3,6 @@ import { createZodDto } from 'nestjs-zod';
 
 const ProvisionSchema = z.object({
   name: z.string().trim().min(2).max(120),
-
   slug: z
     .string()
     .trim()
@@ -19,8 +18,8 @@ const ProvisionSchema = z.object({
     .min(2)
     .max(20)
     .regex(/^[A-Z0-9_-]+$/),
-
   adminEmail: z.email().trim().toLowerCase(),
+  domain: z.string(),
 });
 
 export class ProvisionDTO extends createZodDto(ProvisionSchema) {}

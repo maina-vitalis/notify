@@ -19,16 +19,19 @@ export class InstitutionsController {
 
   @UseGuards(UserAdminGuard)
   @Post('provision')
-  create(
+  provisionInstitution(
     @Body() createInstitutionDto: ProvisionDTO,
     @currentUser('id') userId: string,
   ) {
-    return this.institutionsService.provision(createInstitutionDto, userId);
+    return this.institutionsService.provisionInstitution(
+      createInstitutionDto,
+      userId,
+    );
   }
 
   @Get()
   findAll() {
-    return this.institutionsService.findAll();
+    return this.institutionsService.getInvitationDetails('');
   }
 
   @Get(':id')

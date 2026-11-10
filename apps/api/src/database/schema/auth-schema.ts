@@ -8,7 +8,7 @@ import {
   uuid,
   pgEnum,
 } from 'drizzle-orm/pg-core';
-import { institutions } from './institution-schema.js';
+import { institution } from './institution-schema.js';
 
 export const invitationStatusEnum = pgEnum('invitation_status', [
   'pending',
@@ -101,7 +101,7 @@ export const member = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     institutionId: uuid('institution_id')
       .notNull()
-      .references(() => institutions.id, { onDelete: 'cascade' }),
+      .references(() => institution.id, { onDelete: 'cascade' }),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -124,7 +124,7 @@ export const invitation = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     institutionId: uuid('institution_id')
       .notNull()
-      .references(() => institutions.id, { onDelete: 'cascade' }),
+      .references(() => institution.id, { onDelete: 'cascade' }),
     email: text('email').notNull(),
     role: text('role').notNull(),
     status: invitationStatusEnum('status').default('pending').notNull(),

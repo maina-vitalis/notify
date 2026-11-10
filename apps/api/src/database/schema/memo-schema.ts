@@ -7,7 +7,8 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
-import { organization, user } from './auth-schema.js';
+import { user } from './auth-schema.js';
+import { institution } from './institution-schema.js';
 
 export const memoPriorityEnum = pgEnum('memoPriority', [
   'low',
@@ -32,9 +33,9 @@ export const memo = pgTable(
   'memos',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    organizationId: text('organization_id')
+    institutionId: text('organization_id')
       .notNull()
-      .references(() => organization.id, { onDelete: 'cascade' }),
+      .references(() => institution.id, { onDelete: 'cascade' }),
 
     title: varchar('title', { length: 255 }).notNull(),
     content: text('content').notNull(),
@@ -63,7 +64,7 @@ export const memo = pgTable(
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
   (table) => [
-    index('memo_org_idx').on(table.organizationId),
+    index('memo_inst_idx').on(table.institutionId),
     index('memo_status_idx').on(table.status),
     index('memo_created_at_idx').on(table.createdAt),
   ],
