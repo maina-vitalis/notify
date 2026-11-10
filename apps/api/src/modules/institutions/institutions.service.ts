@@ -17,47 +17,48 @@ export class InstitutionsService {
     private readonly mailer: MailerService,
   ) {}
   async provision({ name, slug, adminEmail }: ProvisionDTO, userId: string) {
-    const inviteToken = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + 7 * 60 * 60 * 1000);
 
     //atomic creation of the tenant
-    const { org, institution } = await this.db.transaction(async (tx) => {
-      const [org] = await tx
-        .insert(organization)
-        .values({
-          slug,
-          name,
-        })
-        .returning();
+    const { org, institution, invite } = await this.db.transaction(
+      async (tx) => {
+        const [org] = await tx
+          .insert(organization)
+          .values({
+            slug,
+            name,
+          })
+          .returning();
 
-      //create institution
-      const [institution] = await tx
-        .insert(institutionSchema)
-        .values({
-          organizationId: org.id,
-          name,
-        })
-        .returning();
+        //create institution
+        const [institution] = await tx
+          .insert(institutionSchema)
+          .values({
+            organizationId: org.id,
+            name,
+          })
+          .returning();
 
-      const [invite] = await tx
-        .insert(invitation)
-        .values({
-          email: adminEmail,
-          organizationId: org.id,
-          inviterId: userId,
-          role: 'admin',
-          expiresAt,
-        })
-        .returning();
+        const [invite] = await tx
+          .insert(invitation)
+          .values({
+            email: adminEmail,
+            organizationId: org.id,
+            inviterId: userId,
+            role: 'admin',
+            expiresAt,
+          })
+          .returning();
 
-      return { org, institution, invite };
-    });
+        return { org, institution, invite };
+      },
+    );
 
     await this.mailer.sendAdminInvitation({
       expiresAt,
       to: adminEmail,
       institutionName: name,
-      token: inviteToken,
+      token: invite.id,
     });
 
     return {
