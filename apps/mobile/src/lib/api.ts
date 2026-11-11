@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { API_URL, authClient } from "./auth-client";
 
 export async function apiFetch(path: string, init: RequestInit = {}) {
@@ -10,6 +11,6 @@ export async function apiFetch(path: string, init: RequestInit = {}) {
       ...(init.headers ?? {}),
       ...(cookie ? { Cookie: cookie } : {}),
     },
-    credentials: "omit",
+    credentials: init.credentials ?? (Platform.OS === "web" ? "include" : "omit"),
   });
 }

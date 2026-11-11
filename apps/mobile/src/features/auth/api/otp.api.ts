@@ -73,17 +73,11 @@ export async function verifyOtp(
     throw new Error("Email address is required for verification.");
   }
 
+  // 1. Verify OTP with Better-Auth emailOTP plugin
   const result = await authClient.emailOtp.verifyEmail({
     email: data.email.trim(),
     otp: data.code.trim(),
   });
-
-  //complete the member registration
-  if (!result.error) {
-    const response = apiFetch("/members/complete-registration", {
-      method: "POST",
-    });
-  }
 
   if (result.error) {
     const formatted = formatOtpErrorMessage(result.error);
@@ -93,6 +87,35 @@ export async function verifyOtp(
   const responseData = result.data as any;
   const user = responseData?.user;
   const token = responseData?.token;
+
+  // 2. Complete member registration by attaching user to their institution
+  let registrationData: any = null;
+  try {
+    const response = await apiFetch("/members/complete-registration", {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      body: JSON.stringify({
+        sessionToken: token,
+        email: data.email.trim(),
+      }),
+    });
+
+    if (!response.ok) {
+      const errorJson = await response.json().catch(() => null);
+      const rawMsg =
+        errorJson?.message ||
+        "Failed to link account to institution. Please contact support.";
+      const errorMsg = Array.isArray(rawMsg) ? rawMsg.join(", ") : rawMsg;
+      throw new Error(errorMsg);
+    }
+
+    registrationData = await response.json().catch(() => null);
+  } catch (err: any) {
+    throw new Error(
+      err?.message ||
+        "Identity verified, but failed to complete institution registration. Please try again.",
+    );
+  }
 
   return {
     success: true,
@@ -104,7 +127,11 @@ export async function verifyOtp(
         }
       : undefined,
     token: token || undefined,
-    message: "Identity verified successfully.",
+    message:
+      registrationData?.message ||
+      "Identity verified and registration completed successfully.",
+    member: registrationData?.member,
+    institution: registrationData?.institution,
   };
 }
 

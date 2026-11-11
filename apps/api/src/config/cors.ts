@@ -69,4 +69,3 @@ export function isOriginAllowed(
 
   return isLocalDevNetwork;
 }
-

@@ -8,6 +8,20 @@ export interface VerifyOtpResponse {
   user?: AuthUser;
   token?: string;
   message?: string;
+  member?: {
+    id: string;
+    institutionId: string;
+    userId: string;
+    role: string;
+    createdAt?: string;
+  };
+  institution?: {
+    id: string;
+    name: string;
+    slug: string;
+    code: string;
+    status: string;
+  };
 }
 
 export interface ResendOtpData {
@@ -23,4 +37,3 @@ export interface OtpFormErrors {
   code?: string;
   general?: string;
 }
-
