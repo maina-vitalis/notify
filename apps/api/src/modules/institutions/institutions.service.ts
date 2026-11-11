@@ -18,7 +18,16 @@ import { MailerService } from '../mail/mail.service.js';
 import { eq, or } from 'drizzle-orm';
 import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
 import { auth } from '../auth/auth.js';
-import { success } from 'better-auth';
+
+const PUBLIC_EMAIL_DOMAINS = new Set([
+  // 'gmail.com',
+  'yahoo.com',
+  'outlook.com',
+  'hotmail.com',
+  'icloud.com',
+  'proton.me',
+  'protonmail.com',
+]);
 
 @Injectable()
 export class InstitutionsService {
@@ -46,7 +55,7 @@ export class InstitutionsService {
     }
 
     //generate token and expiry time
-    const expiresAt = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     const token = crypto.randomBytes(32).toString('hex');
 
     //database transaction
@@ -65,7 +74,7 @@ export class InstitutionsService {
           .returning();
 
         await tx.insert(institutionDomain).values({
-          domain,
+          domain: targetDomain,
           institutionId: inst.id,
         });
 
@@ -207,4 +216,6 @@ export class InstitutionsService {
       institutionId: invite.institutionId,
     };
   }
+
+  // Registers users with Better auth and assigns role
 }
