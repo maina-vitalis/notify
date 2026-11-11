@@ -11,6 +11,7 @@ import { InstitutionsModule } from './modules/institutions/institutions.module.j
 import { APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { MailerModule } from './modules/mail/mail.module.js';
+import { MembersModule } from './modules/members/members.module.js';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { MailerModule } from './modules/mail/mail.module.js';
     SuperAdminModule,
     InstitutionsModule,
     MailerModule,
+    MembersModule,
   ],
   controllers: [AppController],
   providers: [

@@ -5,6 +5,7 @@ import type {
   VerifyOtpData,
   VerifyOtpResponse,
 } from "../types";
+import { apiFetch } from "@/lib/api";
 
 /**
  * Maps raw Better-Auth OTP error codes or messages to clean, user-friendly messages.
@@ -76,6 +77,13 @@ export async function verifyOtp(
     email: data.email.trim(),
     otp: data.code.trim(),
   });
+
+  //complete the member registration
+  if (!result.error) {
+    const response = apiFetch("/members/complete-registration", {
+      method: "POST",
+    });
+  }
 
   if (result.error) {
     const formatted = formatOtpErrorMessage(result.error);

@@ -20,7 +20,7 @@ export class InstitutionsController {
     );
   }
 
-  @Get()
+  @Post()
   findAll() {
     return this.institutionsService.getInvitationDetails('');
   }
