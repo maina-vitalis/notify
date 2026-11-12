@@ -6,6 +6,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 /**
  * Checks if the user is a platform super admin.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isSuperAdmin(user?: any): boolean {
   if (!user) return false;
   return user.platformRole === "super_admin";
@@ -52,7 +53,6 @@ export async function middleware(request: NextRequest) {
           new URL("/login", request.url),
         );
         redirectRes.cookies.delete("auth_token");
-        redirectRes.cookies.delete("better-auth.session_token");
         return redirectRes;
       }
 

@@ -1,11 +1,11 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 
 export interface SuperAdminUser {
   id: string;
   name: string;
   email: string;
-  platformRole: 'super_admin' | 'user';
+  platformRole: "super_admin" | "user";
 }
 
 interface AuthState {
@@ -23,9 +23,8 @@ export const useAuthStore = create<AuthState>()(
       accessToken: null,
       isAuthenticated: false,
       setAuth: (user, accessToken) => {
-        if (typeof document !== 'undefined') {
+        if (typeof document !== "undefined") {
           document.cookie = `auth_token=${accessToken}; path=/; max-age=86400; SameSite=Lax`;
-          document.cookie = `better-auth.session_token=; path=/; max-age=0`;
         }
         set({
           user,
@@ -34,9 +33,8 @@ export const useAuthStore = create<AuthState>()(
         });
       },
       logout: () => {
-        if (typeof document !== 'undefined') {
+        if (typeof document !== "undefined") {
           document.cookie = `auth_token=; path=/; max-age=0`;
-          document.cookie = `better-auth.session_token=; path=/; max-age=0`;
         }
         set({
           user: null,
@@ -46,7 +44,7 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: 'super-admin-auth-storage',
+      name: "super-admin-auth-storage",
       storage: createJSONStorage(() => localStorage),
     },
   ),

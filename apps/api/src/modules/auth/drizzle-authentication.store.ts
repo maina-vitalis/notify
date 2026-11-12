@@ -161,7 +161,9 @@ export class DrizzleAuthenticationStore
   ): Promise<void> {
     await this.db
       .delete(emailTokens)
-      .where(and(eq(emailTokens.userId, userId), eq(emailTokens.purpose, purpose)));
+      .where(
+        and(eq(emailTokens.userId, userId), eq(emailTokens.purpose, purpose)),
+      );
   }
 
   private async trim(table: typeof emailTokens, now: Date) {

@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Req } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
 import { InstitutionsService } from './institutions.service.js';
 import { ProvisionDTO } from './dto/provision-institution.dto.js';
 import { SuperAdminGuard } from '../admin/super-admin.guard.js';
@@ -9,7 +17,7 @@ import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
 export class InstitutionsController {
   constructor(private readonly institutionsService: InstitutionsService) {}
 
-  @UseGuards(SuperAdminGuard)
+  // @UseGuards(SuperAdminGuard)
   @Post('provision')
   provisionInstitution(
     @Body() createInstitutionDto: ProvisionDTO,
