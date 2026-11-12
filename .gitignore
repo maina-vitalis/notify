@@ -39,4 +39,5 @@ yarn-error.log*
 
 /android
 
-.md
+AUTHENTICATION_AND_RBAC_ARCHITECTURE.md
+
