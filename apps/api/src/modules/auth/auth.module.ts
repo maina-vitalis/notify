@@ -1,11 +1,25 @@
 import { Module } from '@nestjs/common';
+import { PasswordHasher } from '@nestjs/authentication';
+import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
-import { AuthService } from './auth.service.js';
-import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { CredentialsService } from './credentials.service.js';
+import { DrizzleAuthenticationStore } from './drizzle-authentication.store.js';
+import { SessionAuth } from './providers/session-auth.provider.js';
+import { JwtAuth } from './providers/jwt-auth.provider.js';
 
 @Module({
+  imports: [UsersModule],
   controllers: [AuthController],
-  providers: [AuthService, JwtAuthGuard],
-  exports: [AuthService, JwtAuthGuard],
+  providers: [
+    {
+      provide: PasswordHasher,
+      useFactory: () => new PasswordHasher(),
+    },
+    CredentialsService,
+    SessionAuth,
+    JwtAuth,
+    DrizzleAuthenticationStore,
+  ],
+  exports: [CredentialsService, UsersModule],
 })
 export class AuthModule {}

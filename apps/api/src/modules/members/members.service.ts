@@ -212,7 +212,9 @@ export class MembersService {
     });
 
     if (!adminMember || adminMember.role !== 'admin') {
-      throw new BadRequestException('Only school administrators can view institution members.');
+      throw new BadRequestException(
+        'Only school administrators can view institution members.',
+      );
     }
 
     return this.db.query.member.findMany({
@@ -243,7 +245,9 @@ export class MembersService {
     });
 
     if (!adminMember || adminMember.role !== 'admin') {
-      throw new BadRequestException('Only school administrators can update member roles.');
+      throw new BadRequestException(
+        'Only school administrators can update member roles.',
+      );
     }
 
     const target = await this.db.query.member.findFirst({

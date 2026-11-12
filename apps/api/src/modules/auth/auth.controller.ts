@@ -1,27 +1,215 @@
-import { Body, Controller, Get, Post, Req } from '@nestjs/common';
-import { AuthService } from './auth.service.js';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
+import {
+  CurrentUser,
+  Public,
+  SignInService,
+  TokenService,
+} from '@nestjs/authentication';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import type { Database } from '../../database/relations.js';
+import type { User } from '../users/user.interface.js';
+import { CredentialsService } from './credentials.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
-import { Public } from './decorators/public.decorator.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly credentialsService: CredentialsService,
+    private readonly signInService: SignInService,
+    private readonly tokenService: TokenService,
+    @InjectDrizzle() private readonly db: Database,
+  ) {}
 
+  /**
+   * Registers a new user, automatically attaching them to the specified institution
+   * with the default 'trainee' role, and signs them in.
+   */
+  @Public()
+  @Post('sign-up')
+  async signUp(@Body() body: RegisterDto) {
+    const { user, member, institution } = await this.credentialsService.register(body);
+
+    // Issue tokens for mobile and session for web
+    const issuedTokens = await this.tokenService.issue(user.id, {
+      method: 'password',
+      claims: {
+        email: user.email,
+        platformRole: user.platformRole,
+        institutionId: institution.id,
+        role: member.role,
+      },
+    });
+
+    return {
+      message: 'Registration successful',
+      user,
+      member: {
+        id: member.id,
+        role: member.role,
+      },
+      institution: {
+        id: institution.id,
+        name: institution.name,
+        code: institution.code,
+      },
+      ...issuedTokens,
+    };
+  }
+
+  // Alias for mobile app compatibility
   @Public()
   @Post('register')
-  register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+  register(@Body() body: RegisterDto) {
+    return this.signUp(body);
   }
 
+  /**
+   * Web / Super Admin sign-in: sets an HTTP-only __Host-sid session cookie.
+   */
+  @Public()
+  @Post('sign-in')
+  @HttpCode(200)
+  async signIn(@Body() body: LoginDto) {
+    const user = await this.credentialsService.verify(body.email, body.password);
+    if (!user) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const { session } = await this.signInService.signIn(user.id, {
+      method: 'password',
+    });
+
+    const membership = await this.db.query.member.findFirst({
+      where: { userId: user.id },
+      with: { institution: true },
+    });
+
+    // Also issue access token so clients that prefer bearer tokens can use it
+    const tokenResult = await this.tokenService.issue(user.id, {
+      method: 'password',
+      claims: {
+        email: user.email,
+        platformRole: user.platformRole,
+        institutionId: membership?.institutionId,
+        role: membership?.role,
+      },
+    });
+
+    return {
+      message: 'Sign in successful',
+      user,
+      institution: membership?.institution ?? null,
+      member: membership ? { id: membership.id, role: membership.role } : null,
+      mfaRequired: session.mfa === 'pending',
+      ...tokenResult,
+    };
+  }
+
+  // Alias for client compatibility
   @Public()
   @Post('login')
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  @HttpCode(200)
+  login(@Body() body: LoginDto) {
+    return this.signIn(body);
   }
 
+  /**
+   * Mobile sign-in: returns short-lived access token and rotating refresh token.
+   */
+  @Public()
+  @Post('token')
+  @HttpCode(200)
+  async token(@Body() body: LoginDto) {
+    const user = await this.credentialsService.verify(body.email, body.password);
+    if (!user) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const membership = await this.db.query.member.findFirst({
+      where: { userId: user.id },
+      with: { institution: true },
+    });
+
+    const tokens = await this.tokenService.issue(user.id, {
+      method: 'password',
+      claims: {
+        email: user.email,
+        platformRole: user.platformRole,
+        institutionId: membership?.institutionId,
+        role: membership?.role,
+      },
+    });
+
+    return {
+      user,
+      member: membership ? { id: membership.id, role: membership.role } : null,
+      institution: membership?.institution ?? null,
+      ...tokens,
+    };
+  }
+
+  /**
+   * Spends the given refresh token and returns a new access/refresh token pair.
+   */
+  @Public()
+  @Post('token/refresh')
+  @HttpCode(200)
+  refresh(@Body('refreshToken') refreshToken: string) {
+    return this.tokenService.refresh(refreshToken);
+  }
+
+  /**
+   * Revokes the mobile client's refresh token family on logout.
+   */
+  @Public()
+  @Post('token/revoke')
+  @HttpCode(204)
+  async revokeToken(@Body('refreshToken') refreshToken: string) {
+    await this.tokenService.revoke(refreshToken);
+  }
+
+  /**
+   * Returns current authenticated user profile and their active institution membership.
+   */
   @Get('me')
-  me(@Req() req: any) {
-    return this.authService.me(req.user.id);
+  async me(@CurrentUser() currentUser: User) {
+    const membership = await this.db.query.member.findFirst({
+      where: { userId: currentUser.id },
+      with: { institution: true },
+    });
+
+    return {
+      user: currentUser,
+      institution: membership?.institution ?? null,
+      member: membership ? { id: membership.id, role: membership.role } : null,
+    };
+  }
+
+  /**
+   * Ends this browser's session and clears the session cookie.
+   */
+  @Public()
+  @Post('sign-out')
+  @HttpCode(204)
+  async signOut() {
+    await this.signInService.signOut();
+  }
+
+  /**
+   * Ends every session and refresh token family of the current user.
+   */
+  @Post('sign-out-everywhere')
+  @HttpCode(204)
+  async signOutEverywhere(@CurrentUser('id') userId: string) {
+    await this.signInService.signOutEverywhere(userId);
+    await this.tokenService.revokeAll(userId);
   }
 }

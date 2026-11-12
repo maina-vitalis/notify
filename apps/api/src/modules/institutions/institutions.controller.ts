@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, UseGuards, Req } from '@nestjs/common';
 import { InstitutionsService } from './institutions.service.js';
 import { ProvisionDTO } from './dto/provision-institution.dto.js';
 import { SuperAdminGuard } from '../admin/super-admin.guard.js';
-import { Public } from '../auth/decorators/public.decorator.js';
+import { Public } from '@nestjs/authentication';
 import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
 
 @Controller('institutions')

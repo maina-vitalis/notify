@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { validateEnv } from './config/env.validation.js';
 import { SuperAdminModule } from './modules/admin/super-admin.module.js';
 import { InstitutionsModule } from './modules/institutions/institutions.module.js';
-import { APP_GUARD, APP_PIPE } from '@nestjs/core';
+import { APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { MailerModule } from './modules/mail/mail.module.js';
 import { MembersModule } from './modules/members/members.module.js';
@@ -14,7 +14,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { relations } from './database/relations.js';
-import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
+import { AuthenticationModule } from '@nestjs/authentication';
 
 @Module({
   imports: [
@@ -32,12 +32,37 @@ import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
       },
       relations,
     }),
+    AuthenticationModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        session: {
+          absoluteTtl: '14d',
+          idleTtl: '3d',
+          cookie: {
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+          },
+          metadata: (req) => ({ userAgent: req.headers['user-agent'] }),
+        },
+        accessToken: {
+          key:
+            config.get<string>('JWT_SECRET') ||
+            'super-secret-default-key-at-least-32-chars-long!',
+          issuer: 'notify-api',
+          audience: 'notify',
+          ttl: '15m',
+        },
+        refreshToken: {
+          ttl: '30d',
+        },
+      }),
+    }),
+    UsersModule,
     AuthModule,
     SuperAdminModule,
     InstitutionsModule,
     MailerModule,
     MembersModule,
-    UsersModule,
   ],
   controllers: [AppController],
   providers: [
@@ -45,10 +70,6 @@ import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
     {
       provide: APP_PIPE,
       useClass: ZodValidationPipe,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: JwtAuthGuard,
     },
   ],
 })

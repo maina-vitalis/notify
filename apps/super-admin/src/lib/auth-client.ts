@@ -10,5 +10,17 @@ export const authClient = {
   get user() {
     return useAuthStore.getState().user;
   },
+  useSession: () => {
+    const user = useAuthStore((s) => s.user);
+    const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+    return {
+      data: user ? { user } : null,
+      isPending: false,
+      isAuthenticated,
+    };
+  },
+  signOut: async () => {
+    useAuthStore.getState().logout();
+  },
   logout: () => useAuthStore.getState().logout(),
 };
