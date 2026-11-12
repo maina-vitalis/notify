@@ -1,6 +1,9 @@
 import {
   Body,
   Controller,
+  Get,
+  Param,
+  Patch,
   Post,
   Req,
   UnauthorizedException,
@@ -12,23 +15,26 @@ import { CompleteRegistrationDTO } from './dto/complete-registration.dto.js';
 export class MembersController {
   constructor(private readonly membersService: MembersService) {}
 
+  @Get()
+  listMembers(@Req() req: any) {
+    return this.membersService.listMembers(req.user.id);
+  }
+
+  @Patch(':id/role')
+  updateRole(
+    @Req() req: any,
+    @Param('id') id: string,
+    @Body('role') role: any,
+  ) {
+    return this.membersService.updateMemberRole(req.user.id, id, role);
+  }
+
   @Post('complete-registration')
   async completeRegistration(
     @Req() req: any,
     @Body() dto?: CompleteRegistrationDTO,
   ) {
-    let resolvedUser = req.user;
-
-    // Fallback: If cookie-based session wasn't detected by AuthGuard,
-    // verify the bearer token or sessionToken explicitly from headers or body
-    if (!resolvedUser?.id) {
-      const authHeader =
-        req.headers?.authorization || req.headers?.Authorization;
-      const token = authHeader || dto?.sessionToken;
-      if (token) {
-        resolvedUser = await this.membersService.getUserFromSessionToken(token);
-      }
-    }
+    const resolvedUser = req.user;
 
     if (!resolvedUser?.id || !resolvedUser?.email) {
       throw new UnauthorizedException(

@@ -6,12 +6,12 @@ import {
 } from '@nestjs/common';
 
 @Injectable()
-export class superAdminGuard implements CanActivate {
-  async canActivate(context: ExecutionContext): Promise<boolean> {
+export class SuperAdminGuard implements CanActivate {
+  canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest();
     const user = req.user;
 
-    if (!user || (user.role !== 'admin' && user.role !== 'superadmin')) {
+    if (!user || user.platformRole !== 'super_admin') {
       throw new ForbiddenException('Super admin access required');
     }
 

@@ -1,50 +1,14 @@
-import { expoClient } from "@better-auth/expo/client";
-import { emailOTPClient } from "better-auth/client/plugins";
-import { createAuthClient } from "better-auth/react";
-import * as SecureStore from "expo-secure-store";
-import { Platform } from "react-native";
+import { useMobileAuthStore } from "./stores/auth-store";
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL || "";
+export const API_URL =
+  process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
 
-// SecureStore is only supported on native platforms.
-// On web, fallback to localStorage so the app doesn't crash on Vercel/browsers.
-const webStorage = {
-  getItem: (key: string) => {
-    if (typeof window === "undefined") return null;
-    return window.localStorage.getItem(key);
+export const authClient = {
+  get token() {
+    return useMobileAuthStore.getState().accessToken;
   },
-  setItem: (key: string, value: string) => {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(key, value);
+  get user() {
+    return useMobileAuthStore.getState().user;
   },
-  getItemAsync: async (key: string) => {
-    if (typeof window === "undefined") return null;
-    return window.localStorage.getItem(key);
-  },
-  setItemAsync: async (key: string, value: string) => {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(key, value);
-  },
-  deleteItemAsync: async (key: string) => {
-    if (typeof window === "undefined") return;
-    window.localStorage.removeItem(key);
-  },
-  removeItem: (key: string) => {
-    if (typeof window === "undefined") return;
-    window.localStorage.removeItem(key);
-  },
+  logout: () => useMobileAuthStore.getState().logout(),
 };
-
-const authStorage = Platform.OS === "web" ? webStorage : SecureStore;
-
-export const authClient = createAuthClient({
-  baseURL: API_URL,
-  plugins: [
-    expoClient({
-      scheme: "notify",
-      storage: authStorage,
-      storagePrefix: "notify",
-    }),
-    emailOTPClient(),
-  ],
-});

@@ -1,14 +1,9 @@
 import { SettingsScreen } from "@/features/settings";
-import { authClient } from "@/lib/auth-client";
-import { router } from "expo-router";
+import { useMobileAuthStore } from "@/lib/stores/auth-store";
 
 export default function SettingsTab() {
-  const handleSignOut = async () => {
-    try {
-      await authClient.signOut();
-    } catch (e) {
-      console.error("Sign out error:", e);
-    }
+  const handleSignOut = () => {
+    useMobileAuthStore.getState().logout();
   };
 
   return (

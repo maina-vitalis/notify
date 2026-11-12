@@ -1,27 +1,36 @@
-import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards, Req } from '@nestjs/common';
 import { InstitutionsService } from './institutions.service.js';
 import { ProvisionDTO } from './dto/provision-institution.dto.js';
-import { currentUser } from '../auth/decorators/current-user.decorator.js';
-import { UserAdminGuard } from '../auth/guards/user-admin.guard.js';
+import { SuperAdminGuard } from '../admin/super-admin.guard.js';
+import { Public } from '../auth/decorators/public.decorator.js';
+import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
 
 @Controller('institutions')
 export class InstitutionsController {
   constructor(private readonly institutionsService: InstitutionsService) {}
 
-  @UseGuards(UserAdminGuard)
+  @UseGuards(SuperAdminGuard)
   @Post('provision')
   provisionInstitution(
     @Body() createInstitutionDto: ProvisionDTO,
-    @currentUser('id') userId: string,
+    @Req() req: any,
   ) {
     return this.institutionsService.provisionInstitution(
       createInstitutionDto,
-      userId,
+      req.user.id,
     );
   }
 
-  @Post()
-  findAll() {
-    return this.institutionsService.getInvitationDetails('');
+  @Public()
+  @Post('accept-invitation')
+  acceptInvitation(@Body() dto: AcceptInvitationDTO) {
+    return this.institutionsService.acceptInvitation(dto);
+  }
+
+  @Public()
+  @Get('invitation')
+  getInvitationDetails(@Req() req: any) {
+    const token = req.query.token as string;
+    return this.institutionsService.getInvitationDetails(token);
   }
 }

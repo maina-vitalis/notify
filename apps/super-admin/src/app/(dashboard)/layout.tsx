@@ -3,8 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
-import { isSuperAdmin } from "@/features/auth";
+import { useCurrentUser } from "@/features/auth";
+import { useAuthStore } from "@/lib/stores/auth.store";
 import {
   SidebarInset,
   SidebarProvider,
@@ -36,63 +36,49 @@ export default function DashboardLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { data: session, isPending } = authClient.useSession();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { data: user, isLoading } = useCurrentUser();
 
   React.useEffect(() => {
-    if (!isPending) {
-      if (!session?.user) {
+    if (!isLoading) {
+      if (!isAuthenticated || !user) {
         router.replace("/login");
-      } else if (!isSuperAdmin(session.user.role)) {
-        router.replace("/login?error=unauthorized");
+      } else if (user.platformRole !== "super_admin") {
+        router.replace("/unauthorized");
       }
     }
-  }, [session, isPending, router]);
+  }, [user, isLoading, isAuthenticated, router]);
 
-  const currentTitle =
-    pageTitles[pathname] ||
-    (pathname.startsWith("/invitations")
-      ? "Invitations"
-      : pathname.startsWith("/institutions")
-        ? "Institutions"
-        : "Console");
+  if (isLoading || !isAuthenticated || user?.platformRole !== "super_admin") {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-muted-foreground animate-pulse">Loading dashboard...</div>
+      </div>
+    );
+  }
+
+  const currentTitle = pageTitles[pathname] || "Dashboard";
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen>
       <AppSidebar />
       <SidebarInset>
-        <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/60 px-4 backdrop-blur-sm">
-          <div className="flex items-center gap-2">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink render={<Link href="/dashboard" />}>
-                    Super Admin
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{currentTitle}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          </div>
+        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+          <SidebarTrigger className="-ml-1" />
+          <Separator orientation="vertical" className="mr-2 h-4" />
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem className="hidden md:block">
+                <BreadcrumbLink href="/dashboard">Super Admin</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator className="hidden md:block" />
+              <BreadcrumbItem>
+                <BreadcrumbPage>{currentTitle}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
         </header>
-
-        <main className="flex-1 p-6">
-          {isPending ? (
-            <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">
-              Verifying administrative credentials...
-            </div>
-          ) : !session?.user || !isSuperAdmin(session.user.role) ? (
-            <div className="flex h-32 items-center justify-center text-sm font-medium text-destructive">
-              Access Denied: Super Administrator privileges required.
-            </div>
-          ) : (
-            children
-          )}
-        </main>
+        <main className="flex-1 p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

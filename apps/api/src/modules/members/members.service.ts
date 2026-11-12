@@ -1,11 +1,10 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DB } from '../../database/database.module.js';
-import type { Database } from '../../database/db.js';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import type { Database } from '../../database/relations.js';
 import {
   department,
   institution,
@@ -13,10 +12,8 @@ import {
   invitation,
   member,
   memberDepartments,
-  session,
-  user as userTable,
 } from '../../database/schema/index.js';
-import { and, eq, gt } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import type { CompleteRegistrationDTO } from './dto/complete-registration.dto.js';
 
 interface AuthenticatedUser {
@@ -28,41 +25,9 @@ interface AuthenticatedUser {
 @Injectable()
 export class MembersService {
   constructor(
-    @Inject(DB)
+    @InjectDrizzle()
     private readonly db: Database,
   ) {}
-
-  /**
-   * Resolves a user directly from a session token if the request couldn't
-   * be authenticated through standard cookie headers (e.g. on mobile clients).
-   */
-  async getUserFromSessionToken(token: string): Promise<AuthenticatedUser | null> {
-    const rawToken = token.startsWith('Bearer ')
-      ? token.slice(7).trim()
-      : token.trim();
-    if (!rawToken) return null;
-
-    const sessionRecord = await this.db.query.session.findFirst({
-      where: and(
-        eq(session.token, rawToken),
-        gt(session.expiresAt, new Date()),
-      ),
-    });
-
-    if (!sessionRecord) return null;
-
-    const userRecord = await this.db.query.user.findFirst({
-      where: eq(userTable.id, sessionRecord.userId),
-    });
-
-    if (!userRecord) return null;
-
-    return {
-      id: userRecord.id,
-      email: userRecord.email,
-      name: userRecord.name,
-    };
-  }
 
   /**
    * Completes registration after OTP verification by attaching the user
@@ -80,7 +45,7 @@ export class MembersService {
 
     // 1. Check if user is already a member of an institution
     const existingMembership = await this.db.query.member.findFirst({
-      where: eq(member.userId, userId),
+      where: { userId },
       with: {
         institution: true,
       },
@@ -96,15 +61,19 @@ export class MembersService {
     }
 
     let targetInstitutionId: string | null = null;
-    let targetRole = 'member';
+    let targetRole:
+      | 'admin'
+      | 'principal'
+      | 'deputy_principal'
+      | 'dean'
+      | 'hod'
+      | 'trainer'
+      | 'trainee' = 'trainee';
     let pendingInvitationId: string | null = null;
 
     // 2. Check for an active pending invitation for this email
     const invite = await this.db.query.invitation.findFirst({
-      where: and(
-        eq(invitation.email, userEmail),
-        eq(invitation.status, 'pending'),
-      ),
+      where: { email: userEmail, status: 'pending' },
       with: {
         institution: true,
       },
@@ -122,14 +91,15 @@ export class MembersService {
       }
 
       targetInstitutionId = invite.institutionId;
-      targetRole = invite.role;
+      targetRole = invite.role as any;
       pendingInvitationId = invite.id;
     }
 
     // 3. If no invitation, check if institutionCode was explicitly provided
     if (!targetInstitutionId && dto?.institutionCode) {
+      const code = dto.institutionCode.toUpperCase().trim();
       const instByCode = await this.db.query.institution.findFirst({
-        where: eq(institution.code, dto.institutionCode.toUpperCase().trim()),
+        where: { code },
       });
 
       if (!instByCode) {
@@ -145,7 +115,7 @@ export class MembersService {
       }
 
       targetInstitutionId = instByCode.id;
-      targetRole = 'member';
+      targetRole = 'trainee';
     }
 
     // 4. If still no institution found, attempt domain-based matching
@@ -153,7 +123,7 @@ export class MembersService {
       const domain = userEmail.split('@')[1];
       if (domain) {
         const domainRecord = await this.db.query.institutionDomain.findFirst({
-          where: eq(institutionDomain.domain, domain),
+          where: { domain },
           with: {
             institution: true,
           },
@@ -167,7 +137,7 @@ export class MembersService {
           }
 
           targetInstitutionId = domainRecord.institution.id;
-          targetRole = 'member';
+          targetRole = 'trainee';
         }
       }
     }
@@ -182,10 +152,7 @@ export class MembersService {
     // 6. Validate optional department mapping if provided
     if (dto?.departmentId) {
       const targetDept = await this.db.query.department.findFirst({
-        where: and(
-          eq(department.id, dto.departmentId),
-          eq(department.institutionId, targetInstitutionId),
-        ),
+        where: { id: dto.departmentId, institutionId: targetInstitutionId },
       });
 
       if (!targetDept) {
@@ -200,7 +167,7 @@ export class MembersService {
       const [createdMember] = await tx
         .insert(member)
         .values({
-          institutionId: targetInstitutionId,
+          institutionId: targetInstitutionId!,
           userId,
           role: targetRole,
         })
@@ -210,7 +177,7 @@ export class MembersService {
         await tx
           .update(invitation)
           .set({ status: 'accepted' })
-          .where(eq(invitation.id, pendingInvitationId));
+          .where(eq(invitation.id, pendingInvitationId!));
       }
 
       if (dto?.departmentId) {
@@ -225,7 +192,7 @@ export class MembersService {
 
     // 8. Fetch attached institution details for response
     const attachedInstitution = await this.db.query.institution.findFirst({
-      where: eq(institution.id, targetInstitutionId),
+      where: { id: targetInstitutionId! },
     });
 
     return {
@@ -233,6 +200,70 @@ export class MembersService {
       message: 'Registration completed and institution attached successfully.',
       member: newMember,
       institution: attachedInstitution,
+    };
+  }
+
+  /**
+   * Retrieves all members of the caller's institution (for the School Admin dashboard).
+   */
+  async listMembers(adminUserId: string) {
+    const adminMember = await this.db.query.member.findFirst({
+      where: { userId: adminUserId },
+    });
+
+    if (!adminMember || adminMember.role !== 'admin') {
+      throw new BadRequestException('Only school administrators can view institution members.');
+    }
+
+    return this.db.query.member.findMany({
+      where: { institutionId: adminMember.institutionId },
+      with: {
+        user: true,
+      },
+    });
+  }
+
+  /**
+   * Promotes or changes a member's role within the school admin's institution.
+   */
+  async updateMemberRole(
+    adminUserId: string,
+    targetMemberId: string,
+    newRole:
+      | 'admin'
+      | 'principal'
+      | 'deputy_principal'
+      | 'dean'
+      | 'hod'
+      | 'trainer'
+      | 'trainee',
+  ) {
+    const adminMember = await this.db.query.member.findFirst({
+      where: { userId: adminUserId },
+    });
+
+    if (!adminMember || adminMember.role !== 'admin') {
+      throw new BadRequestException('Only school administrators can update member roles.');
+    }
+
+    const target = await this.db.query.member.findFirst({
+      where: { id: targetMemberId },
+    });
+
+    if (!target || target.institutionId !== adminMember.institutionId) {
+      throw new NotFoundException('Member not found in your institution.');
+    }
+
+    const [updated] = await this.db
+      .update(member)
+      .set({ role: newRole })
+      .where(eq(member.id, targetMemberId))
+      .returning();
+
+    return {
+      success: true,
+      message: `Member role updated to ${newRole}`,
+      member: updated,
     };
   }
 }

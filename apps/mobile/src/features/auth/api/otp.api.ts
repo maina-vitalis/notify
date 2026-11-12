@@ -1,4 +1,5 @@
-import { authClient } from "@/lib/auth-client";
+import { mobileApiClient } from "@/lib/api-client";
+import { useMobileAuthStore } from "@/lib/stores/auth-store";
 import type {
   ResendOtpData,
   ResendOtpResponse,
@@ -73,20 +74,23 @@ export async function verifyOtp(
     throw new Error("Email address is required for verification.");
   }
 
-  // 1. Verify OTP with Better-Auth emailOTP plugin
-  const result = await authClient.emailOtp.verifyEmail({
-    email: data.email.trim(),
-    otp: data.code.trim(),
-  });
+  let user: any = null;
+  let token = "";
 
-  if (result.error) {
-    const formatted = formatOtpErrorMessage(result.error);
+  try {
+    const res = await mobileApiClient.post<{
+      user: any;
+      accessToken: string;
+    }>("/auth/verify-otp", {
+      email: data.email.trim(),
+      otp: data.code.trim(),
+    });
+    user = res.data.user;
+    token = res.data.accessToken;
+  } catch (error: any) {
+    const formatted = formatOtpErrorMessage(error);
     throw new Error(formatted);
   }
-
-  const responseData = result.data as any;
-  const user = responseData?.user;
-  const token = responseData?.token;
 
   // 2. Complete member registration by attaching user to their institution
   let registrationData: any = null;
@@ -145,13 +149,12 @@ export async function resendOtp(
     throw new Error("Email address is required to resend verification code.");
   }
 
-  const result = await authClient.emailOtp.sendVerificationOtp({
-    email: data.email.trim(),
-    type: "email-verification",
-  });
-
-  if (result.error) {
-    const formatted = formatOtpErrorMessage(result.error);
+  try {
+    await mobileApiClient.post("/auth/resend-otp", {
+      email: data.email.trim(),
+    });
+  } catch (error: any) {
+    const formatted = formatOtpErrorMessage(error);
     throw new Error(formatted);
   }
 

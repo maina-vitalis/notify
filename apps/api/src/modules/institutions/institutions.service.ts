@@ -1,23 +1,24 @@
 import {
   BadRequestException,
   ConflictException,
-  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { ProvisionDTO } from './dto/provision-institution.dto.js';
 import crypto from 'node:crypto';
-import { DB } from '../../database/database.module.js';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import type { Database } from '../../database/relations.js';
 import {
   institution,
   invitation,
   institutionDomain,
   member,
+  user,
 } from '../../database/schema/index.js';
 import { MailerService } from '../mail/mail.service.js';
 import { eq, or } from 'drizzle-orm';
 import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
-import { auth } from '../auth/auth.js';
+import { PasswordHasher } from '@nestjs/authentication';
 
 const PUBLIC_EMAIL_DOMAINS = new Set([
   // 'gmail.com',
@@ -31,11 +32,14 @@ const PUBLIC_EMAIL_DOMAINS = new Set([
 
 @Injectable()
 export class InstitutionsService {
+  private readonly hasher = new PasswordHasher();
+
   constructor(
-    @Inject(DB)
-    private readonly db: typeof import('../../database/db.js').db,
+    @InjectDrizzle()
+    private readonly db: Database,
     private readonly mailer: MailerService,
   ) {}
+
   async provisionInstitution(
     { name, slug, adminEmail, domain, code }: ProvisionDTO,
     userId: string,
@@ -44,9 +48,10 @@ export class InstitutionsService {
       .toLowerCase()
       .trim();
 
-    const existing = await this.db.query.institution.findFirst({
-      where: or(eq(institution.slug, slug), eq(institution.code, code)),
-    });
+    const [existing] = await this.db
+      .select()
+      .from(institution)
+      .where(or(eq(institution.slug, slug), eq(institution.code, code)));
 
     if (existing) {
       throw new ConflictException(
@@ -54,21 +59,24 @@ export class InstitutionsService {
       );
     }
 
-    //generate token and expiry time
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    const token = crypto.randomBytes(32).toString('hex');
+    if (PUBLIC_EMAIL_DOMAINS.has(targetDomain)) {
+      throw new BadRequestException(
+        'Public email domains (e.g. gmail.com) cannot be registered as dedicated institutional domains.',
+      );
+    }
 
-    //database transaction
+    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 7); // 7 days
+    const token = crypto.randomUUID();
 
     const { createdInstitution, createdInvite } = await this.db.transaction(
       async (tx) => {
-        //create institution
+        // create institution
         const [inst] = await tx
           .insert(institution)
           .values({
             name,
-            code,
             slug,
+            code,
             status: 'pending',
           })
           .returning();
@@ -98,37 +106,38 @@ export class InstitutionsService {
     await this.mailer.sendAdminInvitation({
       expiresAt,
       to: adminEmail.toLowerCase().trim(),
-      institutionName: createdInstitution.name,
       token,
+      institutionName: createdInstitution.name,
     });
 
     return {
+      message: 'Institution provisioned successfully',
       institutionId: createdInstitution.id,
-      name: createdInstitution.name,
-      slug: createdInstitution.slug,
-      code: createdInstitution.code,
-      status: createdInstitution.status,
-      domain: targetDomain,
-      inviteSentTo: adminEmail,
+      institutionName: createdInstitution.name,
+      adminEmail: createdInvite.email,
     };
   }
 
   async getInvitationDetails(token: string) {
     const invite = await this.db.query.invitation.findFirst({
-      where: eq(invitation.token, token),
+      where: { token },
       with: {
         institution: true,
       },
     });
 
-    if (!invite) {
-      throw new NotFoundException('Invitation not found or invalid.');
+    if (!invite || !invite.institution) {
+      throw new NotFoundException('Invitation not found.');
     }
 
-    if (invite.status !== 'pending' || invite.expiresAt < new Date()) {
+    if (invite.status !== 'pending') {
       throw new BadRequestException(
-        'This invitation has expired or already accepted',
+        `Invitation is no longer active (status: ${invite.status}).`,
       );
+    }
+
+    if (invite.expiresAt < new Date()) {
+      throw new BadRequestException('Invitation has expired.');
     }
 
     return {
@@ -142,7 +151,7 @@ export class InstitutionsService {
 
   async acceptInvitation({ name, password, token }: AcceptInvitationDTO) {
     const invite = await this.db.query.invitation.findFirst({
-      where: eq(invitation.token, token),
+      where: { token },
     });
 
     if (!invite) {
@@ -163,37 +172,35 @@ export class InstitutionsService {
       throw new BadRequestException('Invitation token has expired.');
     }
 
-    // 2. Delegate credential hashing
-    let createdUser;
-    try {
-      createdUser = await auth.api.signUpEmail({
-        body: {
-          email: invite.email,
-          password,
-          name,
-        },
-      });
-    } catch (err: any) {
-      if (err?.status === 400 || err?.code === 'USER_ALREADY_EXISTS') {
-        throw new ConflictException(
-          'A user account with this email address already exists.',
-        );
-      }
+    // Check if user already exists
+    const existing = await this.db.query.user.findFirst({
+      where: { email: invite.email.toLowerCase().trim() },
+    });
 
-      throw new BadRequestException(
-        err?.message || 'Failed to create user credentials.',
+    if (existing) {
+      throw new ConflictException(
+        'A user account with this email address already exists.',
       );
     }
 
-    const userId = createdUser.user.id;
+    const userId = crypto.randomUUID();
+    const passwordHash = await this.hasher.hash(password);
 
-    // 3. Atomically bind member
+    // Atomically create user and bind member
     await this.db.transaction(async (tx) => {
+      await tx.insert(user).values({
+        id: userId,
+        name,
+        email: invite.email.toLowerCase().trim(),
+        passwordHash,
+        platformRole: 'user',
+      });
+
       // Insert membership record with the invited role ('admin')
       await tx.insert(member).values({
         institutionId: invite.institutionId,
         userId,
-        role: invite.role,
+        role: invite.role as any,
       });
 
       // Transition the institution from 'pending' to 'active'
@@ -216,6 +223,4 @@ export class InstitutionsService {
       institutionId: invite.institutionId,
     };
   }
-
-  // Registers users with Better auth and assigns role
 }

@@ -1,7 +1,50 @@
 import { defineRelations } from 'drizzle-orm';
 import * as schema from './schema/index.js';
-import { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
-export const relations = defineRelations(schema, (r) => ({}));
+export const relations = defineRelations(schema, (r) => ({
+  user: {
+    memberships: r.many.member(),
+    sessions: r.many.sessions(),
+  },
+  institution: {
+    members: r.many.member(),
+    domains: r.many.institutionDomain(),
+    invitations: r.many.invitation(),
+    departments: r.many.department(),
+  },
+  institutionDomain: {
+    institution: r.one.institution({
+      from: r.institutionDomain.institutionId,
+      to: r.institution.id,
+    }),
+  },
+  member: {
+    user: r.one.user({
+      from: r.member.userId,
+      to: r.user.id,
+    }),
+    institution: r.one.institution({
+      from: r.member.institutionId,
+      to: r.institution.id,
+    }),
+  },
+  invitation: {
+    institution: r.one.institution({
+      from: r.invitation.institutionId,
+      to: r.institution.id,
+    }),
+    inviter: r.one.user({
+      from: r.invitation.inviterId,
+      to: r.user.id,
+    }),
+  },
+  department: {
+    institution: r.one.institution({
+      from: r.department.institutionId,
+      to: r.institution.id,
+    }),
+  },
+}));
 
 export type Database = NodePgDatabase<typeof relations>;

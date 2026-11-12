@@ -1,11 +1,15 @@
 import { Controller, Get, Req, UseGuards } from '@nestjs/common';
-import { superAdminGuard } from './super-admin.guard.js';
+import { SuperAdminGuard } from './super-admin.guard.js';
 
 @Controller('admin')
-@UseGuards(superAdminGuard)
+@UseGuards(SuperAdminGuard)
 export class SuperAdminController {
   @Get('ping')
   ping(@Req() req: any) {
-    return { ok: true, email: req.platformAdmin.email };
+    return {
+      ok: true,
+      email: req.platformAdmin.email,
+      platformRole: req.platformAdmin.platformRole,
+    };
   }
 }
