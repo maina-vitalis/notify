@@ -1,0 +1,1165 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "71110a6f-e5c3-4fc0-aa92-4ac0d4eb914e",
+  "prevIds": [
+    "e6e516cf-0aec-4f30-9a5e-ef2aef44b3b9"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "memoPriority"
+      ],
+      "writes": [
+        "s|enum|public.memoPriority",
+        "n|enum|public.memoPriority",
+        "e|enum|public.memoPriority",
+        "n|type|public.memoPriority"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "memoStatus"
+      ],
+      "writes": [
+        "s|enum|public.memoStatus",
+        "n|enum|public.memoStatus",
+        "e|enum|public.memoStatus",
+        "n|type|public.memoStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "memo_target_scopr"
+      ],
+      "writes": [
+        "s|enum|public.memo_target_scopr",
+        "n|enum|public.memo_target_scopr",
+        "e|enum|public.memo_target_scopr",
+        "n|type|public.memo_target_scopr"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "department"
+      ],
+      "writes": [
+        "s|tbl|public.department",
+        "n|tbl|public.department",
+        "e|tbl|public.department",
+        "n|rel|public.department",
+        "n|type|public.department",
+        "n|rel|public.department_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_departments"
+      ],
+      "writes": [
+        "s|tbl|public.member_departments",
+        "n|tbl|public.member_departments",
+        "e|tbl|public.member_departments",
+        "n|rel|public.member_departments",
+        "n|type|public.member_departments",
+        "n|rel|public.member_departments_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "memos"
+      ],
+      "writes": [
+        "s|tbl|public.memos",
+        "n|tbl|public.memos",
+        "e|tbl|public.memos",
+        "n|rel|public.memos",
+        "n|type|public.memos",
+        "n|rel|public.memos_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.memoPriority",
+        "n|enum|public.memoStatus",
+        "n|enum|public.memo_target_scopr"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "department",
+        "dept_org_idx"
+      ],
+      "writes": [
+        "s|idx|public.dept_org_idx",
+        "n|idx|public.dept_org_idx",
+        "e|idx|public.dept_org_idx",
+        "n|rel|public.dept_org_idx"
+      ],
+      "reads": [
+        "n|tbl|public.department",
+        "n|sch|public",
+        "n|col|public.department.institution_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "department",
+        "dept_org_code_uniq"
+      ],
+      "writes": [
+        "s|idx|public.dept_org_code_uniq",
+        "n|idx|public.dept_org_code_uniq",
+        "e|idx|public.dept_org_code_uniq",
+        "n|rel|public.dept_org_code_uniq"
+      ],
+      "reads": [
+        "n|tbl|public.department",
+        "n|sch|public",
+        "n|col|public.department.institution_id",
+        "n|col|public.department.code"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_departments",
+        "mem_dept_member_idx"
+      ],
+      "writes": [
+        "s|idx|public.mem_dept_member_idx",
+        "n|idx|public.mem_dept_member_idx",
+        "e|idx|public.mem_dept_member_idx",
+        "n|rel|public.mem_dept_member_idx"
+      ],
+      "reads": [
+        "n|tbl|public.member_departments",
+        "n|sch|public",
+        "n|col|public.member_departments.member_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_departments",
+        "mem_dept_dept_idx"
+      ],
+      "writes": [
+        "s|idx|public.mem_dept_dept_idx",
+        "n|idx|public.mem_dept_dept_idx",
+        "e|idx|public.mem_dept_dept_idx",
+        "n|rel|public.mem_dept_dept_idx"
+      ],
+      "reads": [
+        "n|tbl|public.member_departments",
+        "n|sch|public",
+        "n|col|public.member_departments.department_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_departments",
+        "mem_dept_uniq"
+      ],
+      "writes": [
+        "s|idx|public.mem_dept_uniq",
+        "n|idx|public.mem_dept_uniq",
+        "e|idx|public.mem_dept_uniq",
+        "n|rel|public.mem_dept_uniq"
+      ],
+      "reads": [
+        "n|tbl|public.member_departments",
+        "n|sch|public",
+        "n|col|public.member_departments.department_id",
+        "n|col|public.member_departments.member_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "memos",
+        "memo_inst_idx"
+      ],
+      "writes": [
+        "s|idx|public.memo_inst_idx",
+        "n|idx|public.memo_inst_idx",
+        "e|idx|public.memo_inst_idx",
+        "n|rel|public.memo_inst_idx"
+      ],
+      "reads": [
+        "n|tbl|public.memos",
+        "n|sch|public",
+        "n|col|public.memos.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "memos",
+        "memo_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.memo_status_idx",
+        "n|idx|public.memo_status_idx",
+        "e|idx|public.memo_status_idx",
+        "n|rel|public.memo_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.memos",
+        "n|sch|public",
+        "n|col|public.memos.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "memos",
+        "memo_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.memo_created_at_idx",
+        "n|idx|public.memo_created_at_idx",
+        "e|idx|public.memo_created_at_idx",
+        "n|rel|public.memo_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.memos",
+        "n|sch|public",
+        "n|col|public.memos.created_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "department"
+      ],
+      "writes": [
+        "s|fk|public.department.department_institution_id_institutions_id_fk",
+        "n|fk|public.department.department_institution_id_institutions_id_fk",
+        "e|fk|public.department.department_institution_id_institutions_id_fk",
+        "n|con|public.department.department_institution_id_institutions_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.department",
+        "n|sch|public",
+        "n|tbl|public.institutions",
+        "n|sch|public",
+        "n|col|public.department.institution_id",
+        "n|col|public.institutions.id",
+        "e|uniqueness|public.institutions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_departments"
+      ],
+      "writes": [
+        "s|fk|public.member_departments.member_departments_member_id_member_id_fk",
+        "n|fk|public.member_departments.member_departments_member_id_member_id_fk",
+        "e|fk|public.member_departments.member_departments_member_id_member_id_fk",
+        "n|con|public.member_departments.member_departments_member_id_member_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.member_departments",
+        "n|sch|public",
+        "n|tbl|public.member",
+        "n|sch|public",
+        "n|col|public.member_departments.member_id",
+        "n|col|public.member.id",
+        "e|uniqueness|public.member.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_departments"
+      ],
+      "writes": [
+        "s|fk|public.member_departments.member_departments_department_id_department_id_fk",
+        "n|fk|public.member_departments.member_departments_department_id_department_id_fk",
+        "e|fk|public.member_departments.member_departments_department_id_department_id_fk",
+        "n|con|public.member_departments.member_departments_department_id_department_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.member_departments",
+        "n|sch|public",
+        "n|tbl|public.department",
+        "n|sch|public",
+        "n|col|public.member_departments.department_id",
+        "n|col|public.department.id",
+        "e|uniqueness|public.department.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memos"
+      ],
+      "writes": [
+        "s|fk|public.memos.memos_organization_id_institutions_id_fk",
+        "n|fk|public.memos.memos_organization_id_institutions_id_fk",
+        "e|fk|public.memos.memos_organization_id_institutions_id_fk",
+        "n|con|public.memos.memos_organization_id_institutions_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.memos",
+        "n|sch|public",
+        "n|tbl|public.institutions",
+        "n|sch|public",
+        "n|col|public.memos.organization_id",
+        "n|col|public.institutions.id",
+        "e|uniqueness|public.institutions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memos"
+      ],
+      "writes": [
+        "s|fk|public.memos.memos_author_id_user_id_fk",
+        "n|fk|public.memos.memos_author_id_user_id_fk",
+        "e|fk|public.memos.memos_author_id_user_id_fk",
+        "n|con|public.memos.memos_author_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.memos",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.memos.author_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "department",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "member_departments",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "memos",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "memoPriority",
+        "values": [
+          "low",
+          "standard",
+          "urgent"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "memoStatus",
+        "values": [
+          "draft",
+          "published",
+          "archived"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "memo_target_scopr",
+        "values": [
+          "all",
+          "role",
+          "deparment",
+          "intersection"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "department",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "department",
+        "name": "institution_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "department",
+        "name": "name",
+        "type": "varchar(150)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "department",
+        "name": "code",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "department",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "department",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_departments",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_departments",
+        "name": "member_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_departments",
+        "name": "department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "organization_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "title",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "content",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "priority",
+        "type": "memoPriority",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'standard'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "status",
+        "type": "memoStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'draft'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "author_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "sender_role_snapshot",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "target_scope",
+        "type": "memo_target_scopr",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'all'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "target_role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "target_department_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "department",
+        "name": "dept_org_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "institution_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "department",
+        "name": "dept_org_code_uniq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "institution_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_departments",
+        "name": "mem_dept_member_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_departments",
+        "name": "mem_dept_dept_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "department_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_departments",
+        "name": "mem_dept_uniq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "department_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "memo_inst_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "memo_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "memo_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "department",
+        "name": "department_institution_id_institutions_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "institution_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "institutions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_departments",
+        "name": "member_departments_member_id_member_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_departments",
+        "name": "member_departments_department_id_department_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "department_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "department",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "memos_organization_id_institutions_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "institutions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "memos_author_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "author_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "department",
+        "name": "department_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_departments",
+        "name": "member_departments_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "memos_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

@@ -1,0 +1,418 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d7ae0f5b-7e06-4f97-8fb0-93292eb24391",
+  "prevIds": [
+    "5f21f959-3c7c-4d5d-acf8-5813199eaa78"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "institution_status"
+      ],
+      "writes": [
+        "s|enum|public.institution_status",
+        "n|enum|public.institution_status",
+        "e|enum|public.institution_status",
+        "n|type|public.institution_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "planEnum"
+      ],
+      "writes": [
+        "s|enum|public.planEnum",
+        "n|enum|public.planEnum",
+        "e|enum|public.planEnum",
+        "n|type|public.planEnum"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "institution"
+      ],
+      "writes": [
+        "s|tbl|public.institution",
+        "n|tbl|public.institution",
+        "e|tbl|public.institution",
+        "n|rel|public.institution",
+        "n|type|public.institution",
+        "n|rel|public.institution_pkey",
+        "n|rel|public.institution_organization_id_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.planEnum",
+        "n|enum|public.institution_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "institution_domain"
+      ],
+      "writes": [
+        "s|tbl|public.institution_domain",
+        "n|tbl|public.institution_domain",
+        "e|tbl|public.institution_domain",
+        "n|rel|public.institution_domain",
+        "n|type|public.institution_domain",
+        "n|rel|public.institution_domain_pkey",
+        "n|rel|public.institution_domain_domain_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "institution"
+      ],
+      "writes": [
+        "s|fk|public.institution.institution_organization_id_organization_id_fk",
+        "n|fk|public.institution.institution_organization_id_organization_id_fk",
+        "e|fk|public.institution.institution_organization_id_organization_id_fk",
+        "n|con|public.institution.institution_organization_id_organization_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.institution",
+        "n|sch|public",
+        "n|tbl|public.organization",
+        "n|sch|public",
+        "n|col|public.institution.organization_id",
+        "n|col|public.organization.id",
+        "e|uniqueness|public.organization.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "institution_domain"
+      ],
+      "writes": [
+        "s|fk|public.institution_domain.institution_domain_institution_id_institution_id_fk",
+        "n|fk|public.institution_domain.institution_domain_institution_id_institution_id_fk",
+        "e|fk|public.institution_domain.institution_domain_institution_id_institution_id_fk",
+        "n|con|public.institution_domain.institution_domain_institution_id_institution_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.institution_domain",
+        "n|sch|public",
+        "n|tbl|public.institution",
+        "n|sch|public",
+        "n|col|public.institution_domain.institution_id",
+        "n|col|public.institution.id",
+        "e|uniqueness|public.institution.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "institution",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "institution_domain",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "institution_status",
+        "values": [
+          "pending",
+          "active",
+          "closed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "planEnum",
+        "values": [
+          "free",
+          "standard",
+          "pro",
+          "custom"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution",
+        "name": "organization_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution",
+        "name": "name",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution",
+        "name": "plan",
+        "type": "planEnum",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'free'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution",
+        "name": "status",
+        "type": "institution_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution_domain",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution_domain",
+        "name": "institution_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution_domain",
+        "name": "domain",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution",
+        "name": "institution_organization_id_organization_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organization",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution_domain",
+        "name": "institution_domain_institution_id_institution_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "institution_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "institution",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution",
+        "name": "institution_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution_domain",
+        "name": "institution_domain_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution",
+        "name": "institution_organization_id_unique",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institution_domain",
+        "name": "institution_domain_domain_unique",
+        "nameExplicit": false,
+        "columns": [
+          "domain"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

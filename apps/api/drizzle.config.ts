@@ -13,10 +13,8 @@ export default defineConfig({
   dbCredentials: {
     url: process.env.DATABASE_URL,
   },
-  strict: true,
   verbose: true,
   migrations: {
-    prefix: 'timestamp',
     table: '__drizzle_migrations',
     schema: 'drizzle',
   },
