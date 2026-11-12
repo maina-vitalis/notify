@@ -15,6 +15,7 @@ import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { relations } from './database/relations.js';
 import { AuthenticationModule } from '@nestjs/authentication';
+import { getTrustedOrigins } from './config/cors.js';
 
 @Module({
   imports: [
@@ -32,12 +33,14 @@ import { AuthenticationModule } from '@nestjs/authentication';
       },
       relations,
     }),
+
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         session: {
           absoluteTtl: '14d',
           idleTtl: '3d',
+          trustedOrigins: getTrustedOrigins(),
           cookie: {
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',

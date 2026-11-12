@@ -7,6 +7,9 @@ export function getCorsOrigins(): string[] {
     'http://localhost:3000',
     'http://localhost:3001',
     'http://localhost:3002',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:3001',
+    'http://127.0.0.1:3002',
     'http://localhost:8081',
     'http://localhost:19006',
     'notify://',
@@ -68,4 +71,23 @@ export function isOriginAllowed(
     /^exp:\/\//.test(normalizedOrigin);
 
   return isLocalDevNetwork;
+}
+
+/**
+ * Returns valid HTTP/HTTPS origins suitable for @nestjs/authentication trustedOrigins.
+ * Excludes wildcards and native URL schemes (e.g. notify://) which cannot be parsed by URL.
+ */
+export function getTrustedOrigins(): string[] {
+  return getCorsOrigins().filter((origin) => {
+    try {
+      const url = new URL(origin);
+      return (
+        (url.protocol === 'http:' || url.protocol === 'https:') &&
+        Boolean(url.host) &&
+        !origin.includes('*')
+      );
+    } catch {
+      return false;
+    }
+  });
 }
