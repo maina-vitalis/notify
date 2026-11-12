@@ -8,7 +8,11 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import crypto from 'node:crypto';
 import type { Database } from '../../database/relations.js';
-import { institution, member, user as userTable } from '../../database/schema/index.js';
+import {
+  institution,
+  member,
+  user as userTable,
+} from '../../database/schema/index.js';
 import { UsersRepository } from '../users/users.repository.js';
 import type { User } from '../users/user.interface.js';
 import type { RegisterDto } from './dto/register.dto.js';
@@ -21,7 +25,9 @@ export class CredentialsService {
     @InjectDrizzle() private readonly db: Database,
   ) {}
 
-  async register(dto: RegisterDto): Promise<{ user: User; member: any; institution: any }> {
+  async register(
+    dto: RegisterDto,
+  ): Promise<{ user: User; member: any; institution: any }> {
     const email = dto.email.toLowerCase().trim();
     const code = dto.institutionCode.toUpperCase().trim();
 
@@ -44,7 +50,9 @@ export class CredentialsService {
 
     // 2. Check if user already exists
     if (await this.usersRepository.findByEmail(email)) {
-      throw new ConflictException('A user with this email address already exists.');
+      throw new ConflictException(
+        'A user with this email address already exists.',
+      );
     }
 
     // 3. Hash password

@@ -35,7 +35,8 @@ export class AuthController {
   @Public()
   @Post('sign-up')
   async signUp(@Body() body: RegisterDto) {
-    const { user, member, institution } = await this.credentialsService.register(body);
+    const { user, member, institution } =
+      await this.credentialsService.register(body);
 
     // Issue tokens for mobile and session for web
     const issuedTokens = await this.tokenService.issue(user.id, {
@@ -78,7 +79,10 @@ export class AuthController {
   @Post('sign-in')
   @HttpCode(200)
   async signIn(@Body() body: LoginDto) {
-    const user = await this.credentialsService.verify(body.email, body.password);
+    const user = await this.credentialsService.verify(
+      body.email,
+      body.password,
+    );
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
     }
@@ -128,7 +132,10 @@ export class AuthController {
   @Post('token')
   @HttpCode(200)
   async token(@Body() body: LoginDto) {
-    const user = await this.credentialsService.verify(body.email, body.password);
+    const user = await this.credentialsService.verify(
+      body.email,
+      body.password,
+    );
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
     }

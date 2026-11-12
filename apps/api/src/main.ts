@@ -5,9 +5,7 @@ import morgan from 'morgan';
 import { getCorsOrigins, isOriginAllowed } from './config/cors.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    bodyParser: false,
-  });
+  const app = await NestFactory.create(AppModule);
 
   app.use(morgan('dev'));
 
