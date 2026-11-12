@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { apiClient } from '@/lib/api/axios';
+import { apiClient } from '@/lib/api/client';
 import { useAuthStore, type SuperAdminUser } from '@/lib/stores/auth.store';
 
 interface LoginCredentials {

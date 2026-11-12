@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/axios";
+import { apiClient } from "@/lib/api/client";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import type { SuperAdminLoginCredentials } from "../types/auth.types";
 
@@ -15,7 +15,7 @@ export class AuthError extends Error {
 }
 
 export function isSuperAdmin(role?: string | null): boolean {
-  return role === 'super_admin';
+  return role === "super_admin";
 }
 
 /**
@@ -30,7 +30,7 @@ export async function signInSuperAdmin(
         id: string;
         name: string;
         email: string;
-        platformRole: 'super_admin' | 'user';
+        platformRole: "super_admin" | "user";
       };
       accessToken: string;
     }>("/auth/login", {
@@ -48,6 +48,7 @@ export async function signInSuperAdmin(
 
     useAuthStore.getState().setAuth(user, accessToken);
     return response.data;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     if (error instanceof AuthError) {
       throw error;
@@ -56,7 +57,11 @@ export async function signInSuperAdmin(
       error.response?.data?.message ||
       error.message ||
       "Unable to authenticate. Please check your credentials.";
-    throw new AuthError(message, error.response?.status?.toString(), error.response?.status);
+    throw new AuthError(
+      message,
+      error.response?.status?.toString(),
+      error.response?.status,
+    );
   }
 }
 
