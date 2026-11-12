@@ -9,11 +9,6 @@ export const RegisterSchema = z.object({
     .toLowerCase()
     .trim(),
   password: z.string().min(6, 'Password must be at least 6 characters'),
-  institutionCode: z
-    .string()
-    .min(1, 'Institution code is required')
-    .trim()
-    .toUpperCase(),
 });
 
 export class RegisterDto extends createZodDto(RegisterSchema) {}

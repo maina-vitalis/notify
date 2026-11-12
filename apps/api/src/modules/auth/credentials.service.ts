@@ -7,9 +7,11 @@ import {
 import { PasswordHasher } from '@nestjs/authentication';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import crypto from 'node:crypto';
+import { eq } from 'drizzle-orm';
 import type { Database } from '../../database/relations.js';
 import {
   institution,
+  invitation,
   member,
   user as userTable,
 } from '../../database/schema/index.js';
@@ -29,22 +31,29 @@ export class CredentialsService {
     dto: RegisterDto,
   ): Promise<{ user: User; member: any; institution: any }> {
     const email = dto.email.toLowerCase().trim();
-    const code = dto.institutionCode.toUpperCase().trim();
+    const emailDomain = email.split('@')[1];
 
-    // 1. Verify institution exists
-    const targetInstitution = await this.db.query.institution.findFirst({
-      where: { code },
+    if (!emailDomain) {
+      throw new BadRequestException('Invalid email address.');
+    }
+
+    // 1. Resolve institution via registered domains
+    const domainRecord = await this.db.query.institutionDomain.findFirst({
+      where: { domain: emailDomain },
+      with: { institution: true },
     });
 
-    if (!targetInstitution) {
-      throw new NotFoundException(
-        `Institution with code "${dto.institutionCode}" not found.`,
+    if (!domainRecord || !domainRecord.institution) {
+      throw new BadRequestException(
+        `No registered institution matches the email domain "@${emailDomain}". Please use your institutional email address or contact your administrator.`,
       );
     }
 
+    const targetInstitution = domainRecord.institution;
+
     if (targetInstitution.status !== 'active') {
       throw new BadRequestException(
-        `Institution "${targetInstitution.name}" is not active.`,
+        `Institution "${targetInstitution.name}" is not yet active. Please contact your administrator.`,
       );
     }
 
@@ -55,11 +64,23 @@ export class CredentialsService {
       );
     }
 
-    // 3. Hash password
+    // 3. Check for any pending invitation for this email address at this institution
+    const invite = await this.db.query.invitation.findFirst({
+      where: { email },
+    });
+
+    const assignedRole =
+      invite &&
+      invite.status === 'pending' &&
+      invite.institutionId === targetInstitution.id
+        ? (invite.role as any)
+        : 'trainee';
+
+    // 4. Hash password
     const passwordHash = await this.passwordHasher.hash(dto.password);
     const userId = crypto.randomUUID();
 
-    // 4. Create user and member record with 'trainee' role in a single transaction
+    // 5. Create user and member record in a single transaction
     const { createdUser, createdMember } = await this.db.transaction(
       async (tx) => {
         const [newUser] = await tx
@@ -78,9 +99,16 @@ export class CredentialsService {
           .values({
             userId: newUser.id,
             institutionId: targetInstitution.id,
-            role: 'trainee', // Default role for new registrations
+            role: assignedRole,
           })
           .returning();
+
+        if (invite && invite.status === 'pending') {
+          await tx
+            .update(invitation)
+            .set({ status: 'accepted' })
+            .where(eq(invitation.id, invite.id));
+        }
 
         return { createdUser: newUser, createdMember: newMember };
       },

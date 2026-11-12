@@ -223,4 +223,43 @@ export class InstitutionsService {
       institutionId: invite.institutionId,
     };
   }
+
+  async addDomain(institutionId: string, domainName: string) {
+    const normalizedDomain = domainName.toLowerCase().trim();
+
+    if (PUBLIC_EMAIL_DOMAINS.has(normalizedDomain)) {
+      throw new BadRequestException(
+        'Public email domains (e.g. gmail.com) cannot be added as institutional domains.',
+      );
+    }
+
+    const existing = await this.db.query.institutionDomain.findFirst({
+      where: { domain: normalizedDomain },
+    });
+
+    if (existing) {
+      throw new ConflictException(
+        `Domain "${normalizedDomain}" is already registered.`,
+      );
+    }
+
+    const [created] = await this.db
+      .insert(institutionDomain)
+      .values({
+        institutionId: institutionId as any,
+        domain: normalizedDomain,
+      })
+      .returning();
+
+    return {
+      success: true,
+      domain: created,
+    };
+  }
+
+  async listDomains(institutionId: string) {
+    return this.db.query.institutionDomain.findMany({
+      where: { institutionId: institutionId as any },
+    });
+  }
 }

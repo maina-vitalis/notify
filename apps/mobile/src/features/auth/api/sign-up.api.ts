@@ -7,7 +7,7 @@ import type { SignUpFormData, SignUpResponse } from "../types";
  * Automatically provisions newly registered users with the 'trainee' role.
  */
 export async function signUp(
-  data: SignUpFormData & { institutionCode?: string },
+  data: SignUpFormData,
 ): Promise<SignUpResponse> {
   try {
     const res = await mobileApiClient.post<{
@@ -31,7 +31,6 @@ export async function signUp(
       name: data.fullName.trim(),
       email: data.email.trim(),
       password: data.password,
-      institutionCode: data.institutionCode || 'SCH-101',
     });
 
     const { user, member, institution, accessToken } = res.data;

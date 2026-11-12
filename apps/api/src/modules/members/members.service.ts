@@ -95,30 +95,7 @@ export class MembersService {
       pendingInvitationId = invite.id;
     }
 
-    // 3. If no invitation, check if institutionCode was explicitly provided
-    if (!targetInstitutionId && dto?.institutionCode) {
-      const code = dto.institutionCode.toUpperCase().trim();
-      const instByCode = await this.db.query.institution.findFirst({
-        where: { code },
-      });
-
-      if (!instByCode) {
-        throw new NotFoundException(
-          `Institution with code "${dto.institutionCode}" not found.`,
-        );
-      }
-
-      if (instByCode.status !== 'active') {
-        throw new BadRequestException(
-          `Institution "${instByCode.name}" is not active.`,
-        );
-      }
-
-      targetInstitutionId = instByCode.id;
-      targetRole = 'trainee';
-    }
-
-    // 4. If still no institution found, attempt domain-based matching
+    // 3. If no invitation, attempt domain-based matching
     if (!targetInstitutionId) {
       const domain = userEmail.split('@')[1];
       if (domain) {

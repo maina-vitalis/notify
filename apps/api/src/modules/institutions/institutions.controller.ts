@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, UseGuards, Req } from '@nestjs/common';
 import { InstitutionsService } from './institutions.service.js';
 import { ProvisionDTO } from './dto/provision-institution.dto.js';
 import { SuperAdminGuard } from '../admin/super-admin.guard.js';
@@ -32,5 +32,18 @@ export class InstitutionsController {
   getInvitationDetails(@Req() req: any) {
     const token = req.query.token as string;
     return this.institutionsService.getInvitationDetails(token);
+  }
+
+  @Post(':id/domains')
+  addDomain(
+    @Param('id') institutionId: string,
+    @Body('domain') domain: string,
+  ) {
+    return this.institutionsService.addDomain(institutionId, domain);
+  }
+
+  @Get(':id/domains')
+  listDomains(@Param('id') institutionId: string) {
+    return this.institutionsService.listDomains(institutionId);
   }
 }

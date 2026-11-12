@@ -32,7 +32,7 @@ export const memo = pgTable(
   'memos',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    institutionId: text('organization_id')
+    institutionId: uuid('organization_id')
       .notNull()
       .references(() => institution.id, { onDelete: 'cascade' }),
 
