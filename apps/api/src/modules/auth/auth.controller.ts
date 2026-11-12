@@ -19,7 +19,7 @@ import { CredentialsService } from './credentials.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 
-@Controller('auth')
+@Controller(['auth', 'api/auth'])
 export class AuthController {
   constructor(
     private readonly credentialsService: CredentialsService,
@@ -185,8 +185,9 @@ export class AuthController {
 
   /**
    * Returns current authenticated user profile and their active institution membership.
+   * Supports both /auth/me and legacy /api/auth/get-session.
    */
-  @Get('me')
+  @Get(['me', 'get-session'])
   async me(@CurrentUser() currentUser: User) {
     const membership = await this.db.query.member.findFirst({
       where: { userId: currentUser.id },
