@@ -15,7 +15,7 @@ import {
   member,
   user as userTable,
 } from '../../database/schema/index.js';
-import { UsersRepository } from '../users/users.repository.js';
+import { UsersRepository } from '../users/repository/users.repository.js';
 import type { User } from '../users/user.interface.js';
 import type { RegisterDto } from './dto/register.dto.js';
 

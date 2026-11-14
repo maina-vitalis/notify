@@ -10,8 +10,6 @@ async function bootstrap() {
   app.use(morgan('dev'));
 
   const allowedOrigins = getCorsOrigins();
-  console.log('[CORS] Configured origins:', allowedOrigins);
-
   app.enableCors({
     origin: (
       origin: string | undefined,

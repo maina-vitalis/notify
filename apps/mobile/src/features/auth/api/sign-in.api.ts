@@ -26,19 +26,22 @@ export async function signIn(data: SignInFormData): Promise<SignInResponse> {
         id: string;
         email: string;
         name: string;
-        platformRole: 'user' | 'super_admin';
+        platformRole: "user" | "super_admin";
       };
+
       member: {
         id: string;
         role: string;
       } | null;
+
       institution: {
         id: string;
         name: string;
         code: string;
       } | null;
+
       accessToken: string;
-    }>('/auth/login', {
+    }>("/auth/login", {
       email: data.email.trim(),
       password: data.password,
     });

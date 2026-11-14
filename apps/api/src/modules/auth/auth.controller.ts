@@ -112,7 +112,6 @@ export class AuthController {
       user,
       institution: membership?.institution ?? null,
       member: membership ? { id: membership.id, role: membership.role } : null,
-      mfaRequired: session.mfa === 'pending',
       ...tokenResult,
     };
   }

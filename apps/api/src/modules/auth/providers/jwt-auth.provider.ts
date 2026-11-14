@@ -4,7 +4,7 @@ import {
   JwtBearerProvider,
   type JwtClaims,
 } from '@nestjs/authentication';
-import { UsersRepository } from '../../users/users.repository.js';
+import { UsersRepository } from '../../users/repository/users.repository.js';
 import type { User } from '../../users/user.interface.js';
 
 @Injectable()

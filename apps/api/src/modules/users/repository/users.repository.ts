@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { eq } from 'drizzle-orm';
-import type { Database } from '../../database/relations.js';
-import { user as userTable } from '../../database/schema/index.js';
-import type { User } from './user.interface.js';
+import type { Database } from '../../../database/relations.js';
+import { user as userTable } from '../../../database/schema/index.js';
+import type { User } from '../user.interface.js';
 
 interface UserRow extends User {
   passwordHash: string;
@@ -33,7 +33,9 @@ export class UsersRepository {
     return this.toUser(row);
   }
 
-  async findCredentials(email: string): Promise<{ user: User; passwordHash: string } | null> {
+  async findCredentials(
+    email: string,
+  ): Promise<{ user: User; passwordHash: string } | null> {
     const normalized = email.trim().toLowerCase();
     const row = await this.db.query.user.findFirst({
       where: { email: normalized },
