@@ -1,193 +1,88 @@
-import { authClient } from "@/lib/auth-client";
-import type {
-  AdminLoginCredentials,
-  AcceptInviteValues,
-  InvitationDetails,
-} from "../types/auth.types";
+import { apiClient } from "@/lib/api-client";
+import {
+  AdminInstitution,
+  AdminMember,
+  AdminUser,
+} from "@/lib/stores/auth-store";
 
-export class AuthError extends Error {
-  code?: string;
-  status?: number;
-
-  constructor(message: string, code?: string, status?: number) {
-    super(message);
-    this.name = "AuthError";
-    this.code = code;
-    this.status = status;
-  }
+export interface LoginPayload {
+  email: string;
+  password: string;
 }
 
-/**
- * Formats Better Auth error codes and messages into clean, user-friendly copy.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function formatAuthErrorMessage(error: any): string {
-  if (!error) return "An unexpected error occurred. Please try again.";
-
-  const message = error.message?.toLowerCase?.() || "";
-  const code = error.code?.toUpperCase?.() || "";
-
-  if (
-    code === "INVALID_EMAIL_OR_PASSWORD" ||
-    code === "INVALID_PASSWORD" ||
-    code === "USER_NOT_FOUND" ||
-    message.includes("invalid email or password") ||
-    message.includes("invalid credentials") ||
-    message.includes("user not found")
-  ) {
-    return "Invalid email or password. Please verify and try again.";
-  }
-
-  if (
-    code === "EMAIL_NOT_VERIFIED" ||
-    message.includes("email not verified") ||
-    message.includes("verify your email")
-  ) {
-    return "Please verify your email address before signing in.";
-  }
-
-  if (
-    code === "TOO_MANY_REQUESTS" ||
-    error.status === 429 ||
-    message.includes("too many requests") ||
-    message.includes("rate limit")
-  ) {
-    return "Too many failed attempts. Please wait a few minutes before trying again.";
-  }
-
-  if (
-    code === "NETWORK_ERROR" ||
-    code === "ECONNREFUSED" ||
-    code === "ETIMEDOUT" ||
-    message.includes("network request failed") ||
-    message.includes("failed to fetch") ||
-    message.includes("timeout") ||
-    message.includes("network")
-  ) {
-    return "Unable to connect to the server. Please check your network connection and ensure the backend is running.";
-  }
-
-  if (
-    code === "INVITATION_NOT_FOUND" ||
-    code === "INVITATION_EXPIRED" ||
-    message.includes("invitation not found") ||
-    message.includes("expired")
-  ) {
-    return "This invitation is invalid or has expired. Please contact your administrator for a new invite.";
-  }
-
-  if (
-    code === "USER_ALREADY_EXISTS" ||
-    message.includes("already exists") ||
-    message.includes("already registered")
-  ) {
-    return "An account with this email address already exists. Please sign in to accept the invitation.";
-  }
-
-  return error.message || "Authentication failed. Please try again.";
+export interface LoginResponse {
+  message: string;
+  user: AdminUser;
+  member: AdminMember | null;
+  institution: AdminInstitution | null;
+  accessToken: string;
+  refreshToken?: string;
 }
 
-/**
- * Signs in an Institution Admin using Better Auth.
- */
-export async function signInAdmin(credentials: AdminLoginCredentials) {
-  const result = await authClient.signIn.email({
-    email: credentials.email.trim(),
-    password: credentials.password,
-    rememberMe: credentials.rememberMe,
-  });
-
-  if (result.error) {
-    const formattedMessage = formatAuthErrorMessage(result.error);
-    throw new AuthError(
-      formattedMessage,
-      result.error.code,
-      result.error.status,
-    );
-  }
-
-  return result.data;
+export interface InvitationDetails {
+  email: string;
+  role: string;
+  institutionName: string;
+  institutionSlug: string;
+  expiresAt: string;
 }
 
-/**
- * Fetches invitation details by invitation ID / token from the Better Auth organization plugin.
- */
-export async function getInvitationDetails(
-  invitationId: string,
-): Promise<InvitationDetails | null> {
+export interface AcceptInvitePayload {
+  name: string;
+  password: string;
+  token: string;
+}
+
+//sign in using the school admin using the api
+export async function signInAdmin(
+  payload: LoginPayload,
+): Promise<LoginResponse> {
   try {
-    console.log("fetch details executed");
-    const result = await authClient.organization.getInvitation({
-      query: { id: invitationId },
-    });
+    const response = await apiClient.post<LoginResponse>(
+      "/auth/login",
+      payload,
+    );
+    return response.data;
 
-    if (result.error || !result.data) {
-      return null;
-    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    const message =
+      error.response?.data?.message ||
+      error.message ||
+      "Invalid email or password.";
+    throw new Error(message);
+  }
+}
 
-    return result.data as unknown as InvitationDetails;
+// fetch the invitation details
+export async function getInvitationDetails(token: string) {
+  try {
+    const response = await apiClient.get<InvitationDetails>(
+      "/institutions/invitation",
+      {
+        params: { token },
+      },
+    );
+    return response.data;
   } catch {
     return null;
   }
 }
 
-/**
- * Accepts an invitation:
- * Creates the user's account if not already created, then registers the member into the institution organization.
- */
-export async function acceptInvitation(
-  values: AcceptInviteValues,
-  email: string,
-) {
-  // 1. Attempt to sign up the new administrator
-  const signUpResult = await authClient.signUp.email({
-    email: email.trim(),
-    password: values.password,
-    name: values.name.trim(),
-  });
-
-  if (signUpResult.error) {
-    const errorMsg = signUpResult.error.message?.toLowerCase?.() || "";
-    const isExistingUser =
-      signUpResult.error.code === "USER_ALREADY_EXISTS" ||
-      errorMsg.includes("already exists") ||
-      errorMsg.includes("already registered");
-
-    if (isExistingUser) {
-      // User already exists; attempt to sign in with provided password
-      const signInResult = await authClient.signIn.email({
-        email: email.trim(),
-        password: values.password,
-      });
-
-      if (signInResult.error) {
-        throw new AuthError(
-          "An account with this email already exists. Please sign in with your existing password.",
-          signInResult.error.code,
-          signInResult.error.status,
-        );
-      }
-    } else {
-      throw new AuthError(
-        formatAuthErrorMessage(signUpResult.error),
-        signUpResult.error.code,
-        signUpResult.error.status,
-      );
-    }
-  }
-
-  // 2. Accept the organization invitation
-  const acceptResult = await authClient.organization.acceptInvitation({
-    invitationId: values.token,
-  });
-
-  if (acceptResult.error) {
-    throw new AuthError(
-      formatAuthErrorMessage(acceptResult.error),
-      acceptResult.error.code,
-      acceptResult.error.status,
+// accept invitation
+export async function acceptInvitation(payload: AcceptInvitePayload) {
+  try {
+    const response = await apiClient.post(
+      "/institutions/accept-invitation",
+      payload,
     );
+    return response.data;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    const message =
+      error.response?.data?.message ||
+      error.message ||
+      "Failed to accept invitation.";
+    throw new Error(message);
   }
-
-  return acceptResult.data;
 }

@@ -25,10 +25,12 @@ import {
   acceptInviteSchema,
   type AcceptInviteSchemaType,
 } from "../schemas/accept-invite.schema";
-import { acceptInvitation, getInvitationDetails } from "../api/auth.api";
-import type { InvitationDetails } from "../types/auth.types";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import {
+  useAcceptInvitation,
+  useInvitationDetails,
+} from "@/features/hooks/use-auth";
 
 interface AcceptInviteFormProps {
   token: string | null;
@@ -36,23 +38,25 @@ interface AcceptInviteFormProps {
 
 export function AcceptInviteForm({ token }: AcceptInviteFormProps) {
   const router = useRouter();
+
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
-  const [isLoadingDetails, setIsLoadingDetails] = React.useState(!!token);
-  const [invitation, setInvitation] = React.useState<InvitationDetails | null>(
-    null,
-  );
-  const [invitationError, setInvitationError] = React.useState<string | null>(
-    null,
-  );
-  const [serverError, setServerError] = React.useState<string | null>(null);
-  const [isSuccess, setIsSuccess] = React.useState(false);
+  const {
+    mutate: acceptInvitation,
+    isPending: acceptIspending,
+    error: acceptError,
+  } = useAcceptInvitation();
+
+  const {
+    data: inviteData,
+    isPending: getInvitePending,
+    error: getInviteError,
+  } = useInvitationDetails(token);
 
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<AcceptInviteSchemaType>({
     resolver: zodResolver(acceptInviteSchema),
@@ -64,67 +68,12 @@ export function AcceptInviteForm({ token }: AcceptInviteFormProps) {
     },
   });
 
-  // Fetch invitation details if token is present
-  React.useEffect(() => {
-    if (!token) return;
-
-    setValue("token", token);
-    let isMounted = true;
-
-    async function fetchDetails() {
-      setIsLoadingDetails(true);
-      setInvitationError(null);
-
-      const details = await getInvitationDetails(token!);
-      console.log(details, "hello maina");
-
-      if (!isMounted) return;
-
-      if (!details) {
-        // Even if getInvitation is unauthenticated on some backends, token may still be valid on submit
-        // Don't fully block unless expired/rejected
-        setIsLoadingDetails(false);
-        return;
-      }
-
-      if (details.status !== "pending") {
-        setInvitationError(
-          `This invitation has already been ${details.status}. Please log in or request a new invite.`,
-        );
-      } else if (new Date(details.expiresAt) < new Date()) {
-        setInvitationError(
-          "This invitation link has expired. Please contact your administrator for a new invite.",
-        );
-      } else {
-        setInvitation(details);
-      }
-
-      setIsLoadingDetails(false);
-    }
-
-    void fetchDetails();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [token, setValue]);
-
-  const handleFormSubmit = async (values: AcceptInviteSchemaType) => {
-    setServerError(null);
-    try {
-      console.log(invitation);
-      const email = invitation?.email || "";
-      await acceptInvitation(values, email);
-      setIsSuccess(true);
-      setTimeout(() => {
-        router.push("/dashboard");
-        router.refresh();
-      }, 1500);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to accept invitation.";
-      setServerError(message);
-    }
+  const handleFormSubmit = async ({
+    name,
+    password,
+    token,
+  }: AcceptInviteSchemaType) => {
+    acceptInvitation({ name, password, token });
   };
 
   // Missing token state
@@ -163,7 +112,7 @@ export function AcceptInviteForm({ token }: AcceptInviteFormProps) {
   }
 
   // Loading state
-  if (isLoadingDetails) {
+  if (getInvitePending) {
     return (
       <Card className="w-full max-w-md border-border/80 shadow-sm bg-card">
         <CardContent className="py-12 flex flex-col items-center justify-center space-y-3">
@@ -177,7 +126,7 @@ export function AcceptInviteForm({ token }: AcceptInviteFormProps) {
   }
 
   // Expired / Invalid invitation error
-  if (invitationError) {
+  if (getInviteError) {
     return (
       <Card className="w-full max-w-md border-border/80 shadow-sm bg-card">
         <CardHeader className="space-y-1">
@@ -192,7 +141,7 @@ export function AcceptInviteForm({ token }: AcceptInviteFormProps) {
         <CardContent>
           <Alert variant="destructive">
             <AlertDescription className="text-sm">
-              {invitationError}
+              {getInviteError.message}
             </AlertDescription>
           </Alert>
         </CardContent>
@@ -212,24 +161,24 @@ export function AcceptInviteForm({ token }: AcceptInviteFormProps) {
   }
 
   // Success state
-  if (isSuccess) {
-    return (
-      <Card className="w-full max-w-md border-border/80 shadow-sm bg-card">
-        <CardContent className="py-10 flex flex-col items-center justify-center space-y-3 text-center">
-          <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-            <CheckCircle2 className="h-6 w-6" />
-          </div>
-          <div className="space-y-1">
-            <h2 className="text-lg font-bold">Account Activated</h2>
-            <p className="text-sm text-muted-foreground">
-              Your administrative credentials have been configured. Redirecting
-              to your dashboard...
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
+  // if (isSuccess) {
+  //   return (
+  //     <Card className="w-full max-w-md border-border/80 shadow-sm bg-card">
+  //       <CardContent className="py-10 flex flex-col items-center justify-center space-y-3 text-center">
+  //         <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+  //           <CheckCircle2 className="h-6 w-6" />
+  //         </div>
+  //         <div className="space-y-1">
+  //           <h2 className="text-lg font-bold">Account Activated</h2>
+  //           <p className="text-sm text-muted-foreground">
+  //             Your administrative credentials have been configured. Redirecting
+  //             to your dashboard...
+  //           </p>
+  //         </div>
+  //       </CardContent>
+  //     </Card>
+  //   );
+  // }
 
   return (
     <Card className="w-full max-w-md border-border/80 shadow-sm bg-card">
@@ -242,19 +191,19 @@ export function AcceptInviteForm({ token }: AcceptInviteFormProps) {
 
       <form onSubmit={handleSubmit(handleFormSubmit)}>
         <CardContent className="space-y-4">
-          {invitation?.email ? (
+          {inviteData?.email ? (
             <div className="p-3 rounded-lg bg-muted/50 border border-border/60 text-xs space-y-1">
               <span className="text-muted-foreground">Invited Email:</span>
               <p className="font-semibold text-foreground text-sm truncate">
-                {invitation.email}
+                {inviteData.email}
               </p>
             </div>
           ) : null}
 
-          {serverError ? (
+          {acceptError ? (
             <Alert variant="destructive">
               <AlertDescription className="text-sm">
-                {serverError}
+                {acceptError.message}
               </AlertDescription>
             </Alert>
           ) : null}

@@ -2,18 +2,16 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
 import { LoginForm } from "../components/login-form";
+import { useAdminAuthStore } from "@/lib/stores/auth-store";
 
 export function LoginScreen() {
   const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const { isAuthenticated, user } = useAdminAuthStore();
 
-  React.useEffect(() => {
-    if (!isPending && session?.user) {
-      router.replace("/dashboard");
-    }
-  }, [session, isPending, router]);
+  if (isAuthenticated && user) {
+    router.push("/dashboard");
+  }
 
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 bg-background text-foreground">
@@ -24,7 +22,8 @@ export function LoginScreen() {
             Institution Portal
           </h1>
           <p className="text-sm text-muted-foreground">
-            Sign in with your administrative credentials to manage your institution
+            Sign in with your administrative credentials to manage your
+            institution
           </p>
         </div>
 
@@ -33,7 +32,8 @@ export function LoginScreen() {
 
         {/* Quiet Footer */}
         <p className="text-xs text-muted-foreground text-center">
-          Invited to join an institution? Use the activation link sent to your email.
+          Invited to join an institution? Use the activation link sent to your
+          email.
         </p>
       </div>
     </div>
