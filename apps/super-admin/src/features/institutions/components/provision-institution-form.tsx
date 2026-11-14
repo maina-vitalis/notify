@@ -88,6 +88,7 @@ export function ProvisionInstitutionForm({
       slug: "",
       code: "",
       adminEmail: "",
+      domain: "",
     },
   });
 
@@ -124,6 +125,7 @@ export function ProvisionInstitutionForm({
         slug: values.slug,
         code: values.code,
         adminEmail: values.adminEmail,
+        domain: values.adminEmail.split("@")[0],
       });
 
       setSubmittedEmail(values.adminEmail);

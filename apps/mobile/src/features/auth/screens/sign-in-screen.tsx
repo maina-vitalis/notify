@@ -79,7 +79,6 @@ export function SignInScreen({
 
   const handleSignIn = () => {
     setErrors({});
-
     const result = signInSchema.safeParse({
       email,
       password,

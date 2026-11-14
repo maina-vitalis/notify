@@ -7,6 +7,7 @@ export interface ProvisionInstitutionPayload {
   slug: string;
   code: string;
   adminEmail: string;
+  domain: string;
 }
 
 export interface ProvisionInstitutionResponse {

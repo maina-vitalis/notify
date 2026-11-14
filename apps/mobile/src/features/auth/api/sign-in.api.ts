@@ -68,6 +68,7 @@ export async function signIn(data: SignInFormData): Promise<SignInResponse> {
       error.response?.data?.message ||
       error.message ||
       "Invalid email or password. Please try again.";
+
     throw new AuthError(
       message,
       error.response?.status?.toString(),

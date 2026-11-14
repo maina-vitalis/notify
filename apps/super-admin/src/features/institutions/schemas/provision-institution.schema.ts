@@ -33,6 +33,8 @@ export const provisionInstitutionSchema = z.object({
     .email("Please provide a valid administrative email address")
     .toLowerCase()
     .trim(),
+
+  domain: z.string(),
 });
 
 export type ProvisionInstitutionSchemaType = z.infer<
