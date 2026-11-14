@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCurrentUser } from "@/features/auth";
 import { useAuthStore } from "@/lib/stores/auth.store";
@@ -52,7 +51,9 @@ export default function DashboardLayout({
   if (isLoading || !isAuthenticated || user?.platformRole !== "super_admin") {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="text-muted-foreground animate-pulse">Loading dashboard...</div>
+        <div className="text-muted-foreground animate-pulse">
+          Loading dashboard...
+        </div>
       </div>
     );
   }
