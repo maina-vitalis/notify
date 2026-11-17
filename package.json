@@ -10,6 +10,7 @@
     "build:mobile": "turbo run build --filter=mobile"
   },
   "devDependencies": {
+    "eslint": "10.15.0",
     "prettier": "3.9.6",
     "turbo": "^2.11.10",
     "typescript": "7.0.2"

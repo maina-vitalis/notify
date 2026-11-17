@@ -103,6 +103,7 @@ export class InstitutionsService {
       },
     );
 
+    //send email
     await this.mailer.sendAdminInvitation({
       expiresAt,
       to: adminEmail.toLowerCase().trim(),
@@ -118,6 +119,7 @@ export class InstitutionsService {
     };
   }
 
+  // get the invitation details to verify that its authentic
   async getInvitationDetails(token: string) {
     const invite = await this.db.query.invitation.findFirst({
       where: { token },
@@ -149,6 +151,7 @@ export class InstitutionsService {
     };
   }
 
+  //admin accept invitation endpoint
   async acceptInvitation({ name, password, token }: AcceptInvitationDTO) {
     const invite = await this.db.query.invitation.findFirst({
       where: { token },
@@ -224,6 +227,7 @@ export class InstitutionsService {
     };
   }
 
+  //add an extra domain end point
   async addDomain(institutionId: string, domainName: string) {
     const normalizedDomain = domainName.toLowerCase().trim();
 

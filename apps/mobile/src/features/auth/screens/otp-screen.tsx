@@ -20,7 +20,6 @@ import {
 import { Text } from "@/components/ui/text";
 import { ArrowLeft, KeyRound, RotateCw, ShieldCheck } from "@/components/icons";
 import { otpSchema } from "../schemas";
-import { useResendOtp, useVerifyOtp } from "../hooks";
 import type { OtpFormErrors, VerifyOtpResponse } from "../types";
 import { cn } from "@/lib/utils";
 
@@ -249,7 +248,8 @@ export function OtpScreen({
                       const digit = code[index] || "";
                       const isCurrentIndex =
                         index === code.length ||
-                        (code.length === OTP_LENGTH && index === OTP_LENGTH - 1);
+                        (code.length === OTP_LENGTH &&
+                          index === OTP_LENGTH - 1);
                       const isBoxActive = isFocused && isCurrentIndex;
                       const isFilled = Boolean(digit);
                       const hasError = Boolean(errors.code);
@@ -272,7 +272,9 @@ export function OtpScreen({
                             <Text
                               className={cn(
                                 "text-2xl font-black text-center leading-none",
-                                hasError ? "text-destructive" : "text-foreground",
+                                hasError
+                                  ? "text-destructive"
+                                  : "text-foreground",
                               )}
                             >
                               {digit}

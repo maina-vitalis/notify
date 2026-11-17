@@ -5,7 +5,7 @@ export default function SignInRoute() {
   return (
     <SignInScreen
       onSuccess={() => {
-        // router.replace("/(tabs)/memo");
+        router.replace("/(tabs)/memo");
       }}
 
       onForgotPassword={() => {

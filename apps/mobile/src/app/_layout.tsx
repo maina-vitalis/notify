@@ -15,6 +15,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const isAuthenticated = useMobileAuthStore((s) => s.isAuthenticated);
+  const isEmailVerified = useMobileAuthStore((s) => s);
 
   useEffect(() => {
     SplashScreen.hideAsync();
