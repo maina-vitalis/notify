@@ -231,13 +231,13 @@ export class AuthController {
   @Post(['send-otp', 'resend-otp'])
   @HttpCode(200)
   async sendOtp(@Body() dto: SendOtpDto) {
-    await this.otpService.sendOtp(dto.email);
+    return await this.otpService.sendOtp(dto.email);
   }
 
   //verify otp
   @Public()
   @Post('verify-otp')
   async verifyOtp(@Body() dto: VerifyOtpDto) {
-    await this.otpService.verifyOtp(dto.email, dto.code);
+    return await this.otpService.verifyOtp(dto.email, dto.code);
   }
 }

@@ -10,7 +10,7 @@ export const otpTokens = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     userId: text('user_id')
       .notNull()
-      .references(() => user.id),
+      .references(() => user.id, { onDelete: 'cascade' }),
     email: text('email').notNull(),
     code: text('code').notNull(),
     usedAt: at('used_at'),
@@ -20,6 +20,7 @@ export const otpTokens = pgTable(
   (table) => [
     index('otp_tokens_email_idx').on(table.email),
     index('otp_tokens_code_idx').on(table.code),
+    index('otp_tokens_user_id_idx').on(table.userId), // indexes the user_id
   ],
 );
 
