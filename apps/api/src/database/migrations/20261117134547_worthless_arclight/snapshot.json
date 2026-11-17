@@ -1,0 +1,119 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4cfabcac-893c-4b0b-8db4-3eac7d940160",
+  "prevIds": [
+    "e1c26948-87fa-4f71-8455-1b0febc0fb7e"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "otp_tokens",
+        "otp_tokens_email_code"
+      ],
+      "writes": [
+        "s|idx|public.otp_tokens_email_code",
+        "n|idx|public.otp_tokens_email_code",
+        "n|rel|public.otp_tokens_email_code",
+        "s|idx|public.otp_tokens_code_idx",
+        "n|idx|public.otp_tokens_code_idx",
+        "n|rel|public.otp_tokens_code_idx"
+      ],
+      "reads": [
+        "e|tbl|public.otp_tokens",
+        "n|sch|public",
+        "e|col|public.otp_tokens.code"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "otp_tokens",
+        "user_id"
+      ],
+      "writes": [
+        "s|col|public.otp_tokens.user_id",
+        "n|col|public.otp_tokens.user_id",
+        "e|col|public.otp_tokens.user_id"
+      ],
+      "reads": [
+        "n|tbl|public.otp_tokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "otp_tokens"
+      ],
+      "writes": [
+        "s|fk|public.otp_tokens.otp_tokens_user_id_users_id_fkey",
+        "n|fk|public.otp_tokens.otp_tokens_user_id_users_id_fkey",
+        "e|fk|public.otp_tokens.otp_tokens_user_id_users_id_fkey",
+        "n|con|public.otp_tokens.otp_tokens_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.otp_tokens",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.otp_tokens.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"otp_tokens_email_code\"]",
+      "set": {
+        "name": "otp_tokens_code_idx"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "otp_tokens_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

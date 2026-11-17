@@ -1,0 +1,264 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e1c26948-87fa-4f71-8455-1b0febc0fb7e",
+  "prevIds": [
+    "e1c092e8-aad4-48ee-a2db-c643d21292e1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "otp_tokens"
+      ],
+      "writes": [
+        "s|tbl|public.otp_tokens",
+        "n|tbl|public.otp_tokens",
+        "e|tbl|public.otp_tokens",
+        "n|rel|public.otp_tokens",
+        "n|type|public.otp_tokens",
+        "n|rel|public.otp_tokens_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "memos",
+        "organization_id"
+      ],
+      "writes": [
+        "s|colprop|public.memos.organization_id.type",
+        "s|colprop|public.memos.organization_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.memos",
+        "n|sch|public",
+        "n|col|public.memos.organization_id"
+      ],
+      "sqlHash": "ffcf45939fb2f256"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "otp_tokens",
+        "otp_tokens_email_idx"
+      ],
+      "writes": [
+        "s|idx|public.otp_tokens_email_idx",
+        "n|idx|public.otp_tokens_email_idx",
+        "e|idx|public.otp_tokens_email_idx",
+        "n|rel|public.otp_tokens_email_idx"
+      ],
+      "reads": [
+        "n|tbl|public.otp_tokens",
+        "n|sch|public",
+        "n|col|public.otp_tokens.email"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "otp_tokens",
+        "otp_tokens_email_code"
+      ],
+      "writes": [
+        "s|idx|public.otp_tokens_email_code",
+        "n|idx|public.otp_tokens_email_code",
+        "e|idx|public.otp_tokens_email_code",
+        "n|rel|public.otp_tokens_email_code"
+      ],
+      "reads": [
+        "n|tbl|public.otp_tokens",
+        "n|sch|public",
+        "n|col|public.otp_tokens.code"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "otp_tokens",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "email",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "expire_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "otp_tokens_email_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "email",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "otp_tokens_email_code",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "otp_tokens_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"memos\",\"organization_id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    }
+  ]
+}

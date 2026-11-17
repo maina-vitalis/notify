@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  NotFoundException,
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -18,6 +19,10 @@ import type { User } from '../users/user.interface.js';
 import { CredentialsService } from './credentials.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { sendOtpEmail } from '../../lib/mail.js';
+import { OtpService } from './otp.service.js';
+import { SendOtpDto } from './dto/send-otp.dto.js';
+import { VerifyOtpDto } from './dto/verify-otp.dto.js';
 
 @Controller(['auth', 'api/auth'])
 export class AuthController {
@@ -25,6 +30,7 @@ export class AuthController {
     private readonly credentialsService: CredentialsService,
     private readonly signInService: SignInService,
     private readonly tokenService: TokenService,
+    private readonly otpService: OtpService,
     @InjectDrizzle() private readonly db: Database,
   ) {}
 
@@ -218,5 +224,20 @@ export class AuthController {
   async signOutEverywhere(@CurrentUser('id') userId: string) {
     await this.signInService.signOutEverywhere(userId);
     await this.tokenService.revokeAll(userId);
+  }
+
+  //send otp
+  @Public()
+  @Post(['send-otp', 'resend-otp'])
+  @HttpCode(200)
+  async sendOtp(@Body() dto: SendOtpDto) {
+    await this.otpService.sendOtp(dto.email);
+  }
+
+  //verify otp
+  @Public()
+  @Post('verify-otp')
+  async verifyOtp(@Body() dto: VerifyOtpDto) {
+    await this.otpService.verifyOtp(dto.email, dto.code);
   }
 }

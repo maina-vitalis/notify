@@ -7,6 +7,7 @@ export const relations = defineRelations(schema, (r) => ({
     memberships: r.many.member(),
     sessions: r.many.sessions(),
     refreshTokens: r.many.refreshTokens(),
+    otpTokens: r.many.otpTokens(),
   },
   sessions: {
     user: r.one.user({
@@ -56,6 +57,13 @@ export const relations = defineRelations(schema, (r) => ({
     institution: r.one.institution({
       from: r.department.institutionId,
       to: r.institution.id,
+    }),
+  },
+
+  otpTokens: {
+    user: r.one.user({
+      from: r.otpTokens.userId,
+      to: r.user.id,
     }),
   },
 }));

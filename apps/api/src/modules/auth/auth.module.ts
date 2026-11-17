@@ -6,6 +6,7 @@ import { CredentialsService } from './credentials.service.js';
 import { DrizzleAuthenticationStore } from './drizzle-authentication.store.js';
 import { SessionAuth } from './providers/session-auth.provider.js';
 import { JwtAuth } from './providers/jwt-auth.provider.js';
+import { OtpService } from './otp.service.js';
 
 @Module({
   imports: [UsersModule],
@@ -19,7 +20,8 @@ import { JwtAuth } from './providers/jwt-auth.provider.js';
     SessionAuth,
     JwtAuth,
     DrizzleAuthenticationStore,
+    OtpService,
   ],
-  exports: [CredentialsService, UsersModule],
+  exports: [CredentialsService, UsersModule, OtpService],
 })
 export class AuthModule {}
