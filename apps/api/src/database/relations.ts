@@ -8,7 +8,9 @@ export const relations = defineRelations(schema, (r) => ({
     sessions: r.many.sessions(),
     refreshTokens: r.many.refreshTokens(),
     otpTokens: r.many.otpTokens(),
+    memo: r.many.memo(),
   },
+
   sessions: {
     user: r.one.user({
       from: r.sessions.userId,
@@ -26,13 +28,16 @@ export const relations = defineRelations(schema, (r) => ({
     domains: r.many.institutionDomain(),
     invitations: r.many.invitation(),
     departments: r.many.department(),
+    memos: r.many.memo(),
   },
+
   institutionDomain: {
     institution: r.one.institution({
       from: r.institutionDomain.institutionId,
       to: r.institution.id,
     }),
   },
+
   member: {
     user: r.one.user({
       from: r.member.userId,
@@ -63,6 +68,18 @@ export const relations = defineRelations(schema, (r) => ({
   otpTokens: {
     user: r.one.user({
       from: r.otpTokens.userId,
+      to: r.user.id,
+    }),
+  },
+
+  memo: {
+    institution: r.one.institution({
+      from: r.memo.institutionId,
+      to: r.institution.id,
+    }),
+
+    user: r.one.user({
+      from: r.memo.authorId,
       to: r.user.id,
     }),
   },

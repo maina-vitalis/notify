@@ -16,6 +16,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { relations } from './database/relations.js';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { getTrustedOrigins } from './config/cors.js';
+import { MemosModule } from './modules/memos/memos.module.js';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { getTrustedOrigins } from './config/cors.js';
     InstitutionsModule,
     MailerModule,
     MembersModule,
+    MemosModule,
   ],
   controllers: [AppController],
   providers: [

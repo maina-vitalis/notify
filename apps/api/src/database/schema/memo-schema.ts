@@ -8,6 +8,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import { institution } from './institution-schema.js';
+import { user } from './user-schema.js';
 
 export const memoPriorityEnum = pgEnum('memoPriority', [
   'low',
@@ -41,9 +42,9 @@ export const memo = pgTable(
     priority: memoPriorityEnum('priority').default('standard').notNull(),
     status: memoStatusEnum('status').default('draft').notNull(),
 
-    // authorId: text('author_id')
-    //   .notNull()
-    //   .references(() => user.id),
+    authorId: text('author_id')
+      .notNull()
+      .references(() => user.id),
 
     // role of the sender when he/she was sending the memo
     senderRoleSnapShot: varchar('sender_role_snapshot', {

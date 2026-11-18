@@ -85,8 +85,6 @@ export class OtpService {
         orderBy: { createdAt: 'desc' },
       });
 
-      console.log(record);
-
       if (!record) {
         throw new BadRequestException('invalid or expired verification code');
       }
