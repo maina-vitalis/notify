@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { OtpScreen } from "@/features/auth";
-import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 export default function OtpRoute() {
   const { email, returnTo } = useLocalSearchParams<{
@@ -7,7 +8,13 @@ export default function OtpRoute() {
     returnTo?: string;
   }>();
 
-  if (!email) return <Redirect href="/(auth)/sign-in" />;
+  useEffect(() => {
+    if (!email) {
+      router.replace("/(auth)/sign-in");
+    }
+  }, [email]);
+
+  if (!email) return null;
 
   return (
     <OtpScreen

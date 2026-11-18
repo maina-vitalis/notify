@@ -22,7 +22,7 @@ export function MemoCard({ memo, onPress, onSign }: MemoCardProps) {
   return (
     <View
       className={cn(
-        "rounded-3xl border bg-card p-4 sm:p-5 shadow-sm shadow-black/5 gap-3.5 transition-all",
+        "rounded-3xl border bg-card p-4 sm:p-5 shadow-sm shadow-black/5 gap-3.5",
         memo.isUnread
           ? "border-border border-l-4 border-l-blue-600 dark:border-l-blue-400"
           : "border-border/80",

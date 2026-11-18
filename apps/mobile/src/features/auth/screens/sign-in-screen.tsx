@@ -22,7 +22,7 @@ import { Check, Eye, EyeOff, Mail } from "@/components/icons";
 import { signInSchema } from "../schemas";
 import { useSignIn } from "../hooks";
 import type { SignInFormData, SignInFormErrors } from "../types";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 
 interface SignInScreenProps {
@@ -197,7 +197,7 @@ export function SignInScreen({
                       hitSlop={8}
                       role="button"
                     >
-                      <Text className="text-foreground text-xs font-semibold underline-offset-4 hover:underline">
+                      <Text className="text-foreground text-xs font-semibold">
                         Forgot password?
                       </Text>
                     </Pressable>
@@ -256,7 +256,7 @@ export function SignInScreen({
                   accessibilityState={{ checked: rememberMe }}
                 >
                   <View
-                    className={`h-5 w-5 rounded-md border items-center justify-center transition-colors ${
+                    className={`h-5 w-5 rounded-md border items-center justify-center ${
                       rememberMe
                         ? "bg-primary border-primary"
                         : "border-border bg-card"
@@ -295,9 +295,12 @@ export function SignInScreen({
               <Text className="text-muted-foreground text-xs text-center">
                 Need an account?
               </Text>
-              <Pressable hitSlop={8}>
-                <Text>
-                  <Link href={"/(auth)/sign-up"}>Create Account</Link>
+              <Pressable
+                hitSlop={8}
+                onPress={() => router.push("/(auth)/sign-up")}
+              >
+                <Text className="text-primary font-semibold">
+                  Create Account
                 </Text>
               </Pressable>
             </View>

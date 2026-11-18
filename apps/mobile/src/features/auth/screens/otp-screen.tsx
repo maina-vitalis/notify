@@ -221,7 +221,6 @@ export function OtpScreen({
                   <Pressable
                     onPress={() => inputRef.current?.focus()}
                     className="relative flex-row justify-center items-center gap-2 sm:gap-2.5 py-3"
-                    accessibilityRole="text"
                     accessibilityLabel="Enter six digit verification code"
                   >
                     {/* Hidden accessible TextInput covering entire touch target */}
@@ -256,13 +255,13 @@ export function OtpScreen({
 
                       return (
                         <View
-                          key={index}
+                          key={`otp-box-${index}`}
                           className={cn(
-                            "flex-1 max-w-[48px] h-13 sm:h-14 rounded-xl border-2 items-center justify-center transition-all",
+                            "flex-1 max-w-[48px] h-14 rounded-xl border-2 items-center justify-center",
                             hasError
-                              ? "border-destructive bg-destructive/5"
+                              ? "border-destructive bg-destructive/10"
                               : isBoxActive
-                                ? "border-foreground bg-background shadow-sm"
+                                ? "border-foreground bg-background"
                                 : isFilled
                                   ? "border-foreground/40 bg-card"
                                   : "border-border/80 bg-secondary/50",
@@ -280,7 +279,7 @@ export function OtpScreen({
                               {digit}
                             </Text>
                           ) : isBoxActive ? (
-                            <View className="w-0.5 h-6 bg-foreground rounded-full animate-pulse" />
+                            <View className="w-0.5 h-6 bg-foreground rounded-full" />
                           ) : (
                             <View className="w-1.5 h-1.5 rounded-full bg-muted-foreground/30" />
                           )}
@@ -305,10 +304,7 @@ export function OtpScreen({
 
                   {cooldown > 0 ? (
                     <View className="flex-row items-center gap-1.5">
-                      <RotateCw
-                        size={12}
-                        className="text-muted-foreground animate-spin"
-                      />
+                      <RotateCw size={12} className="text-muted-foreground" />
                       <Text className="text-muted-foreground text-xs font-medium">
                         Resend in {formatTimer(cooldown)}
                       </Text>
@@ -320,7 +316,7 @@ export function OtpScreen({
                       hitSlop={8}
                       role="button"
                     >
-                      <Text className="text-foreground text-xs font-semibold hover:underline">
+                      <Text className="text-foreground text-xs font-semibold">
                         {isResending ? "Sending..." : "Resend code"}
                       </Text>
                     </Pressable>
@@ -352,7 +348,7 @@ export function OtpScreen({
                 onPress={onBack || onNavigateToSignIn}
                 role="button"
               >
-                <Text className="text-foreground text-xs font-semibold hover:underline">
+                <Text className="text-foreground text-xs font-semibold">
                   Change email address
                 </Text>
               </Pressable>
@@ -364,7 +360,7 @@ export function OtpScreen({
                   role="button"
                   className="mt-1"
                 >
-                  <Text className="text-muted-foreground text-xs hover:underline">
+                  <Text className="text-muted-foreground text-xs">
                     Back to sign in
                   </Text>
                 </Pressable>

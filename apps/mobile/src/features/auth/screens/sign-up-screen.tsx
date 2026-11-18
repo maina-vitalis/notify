@@ -22,7 +22,7 @@ import { Check, Eye, EyeOff, Mail, Shield, User } from "@/components/icons";
 import { signUpSchema } from "../schemas";
 import { useSignUp } from "../hooks";
 import type { SignUpFormData, SignUpFormErrors } from "../types";
-import { Link } from "expo-router";
+import { router } from "expo-router";
 
 interface SignUpScreenProps {
   onSuccess?: (data: SignUpFormData) => void;
@@ -311,7 +311,7 @@ export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
                   accessibilityState={{ checked: acceptTerms }}
                 >
                   <View
-                    className={`mt-0.5 h-5 w-5 rounded-md border items-center justify-center transition-colors ${
+                    className={`mt-0.5 h-5 w-5 rounded-md border items-center justify-center ${
                       acceptTerms
                         ? "bg-primary border-primary"
                         : "border-border bg-card"
@@ -362,9 +362,13 @@ export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
               <Text className="text-muted-foreground text-xs text-center">
                 Already have an account?
               </Text>
-              <Pressable hitSlop={8} className="text-white">
-                <Text>
-                  <Link href={"/(auth)/sign-in"}>Sign in instead</Link>
+              <Pressable
+                hitSlop={8}
+                onPress={() => router.push("/(auth)/sign-in")}
+                role="button"
+              >
+                <Text className="text-primary font-semibold text-sm">
+                  Sign in instead
                 </Text>
               </Pressable>
             </View>
