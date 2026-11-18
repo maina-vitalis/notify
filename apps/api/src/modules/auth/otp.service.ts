@@ -68,10 +68,10 @@ export class OtpService {
 
   //verify OTP
   async verifyOtp(email: string, rawCode: string) {
-    const code = rawCode.trim();
+    const code = rawCode.trim().toLowerCase();
     const now = new Date();
 
-    console.log();
+    console.log(code, email);
 
     await this.db.transaction(async (tx) => {
       // const get the code from the database
@@ -84,6 +84,8 @@ export class OtpService {
         },
         orderBy: { createdAt: 'desc' },
       });
+
+      console.log(record);
 
       if (!record) {
         throw new BadRequestException('invalid or expired verification code');

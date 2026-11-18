@@ -18,7 +18,7 @@ export default function OtpRoute() {
 
   return (
     <OtpScreen
-      email={email}
+      email={email.toLowerCase()}
       onSuccess={() => {
         if (returnTo) {
           router.replace(returnTo as any);
