@@ -6,13 +6,10 @@ export const otpSchema = z.object({
     .trim()
     .min(1, { message: "Verification code is required" })
     .length(6, { message: "Verification code must be exactly 6 digits" })
-    .regex(/^\d{6}$/, { message: "Verification code must contain only numbers" }),
-  email: z
-    .string()
-    .trim()
-    .email({ message: "Invalid email address" })
-    .optional(),
+    .regex(/^\d{6}$/, {
+      message: "Verification code must contain only numbers",
+    }),
+  email: z.email({ message: "Invalid email address" }).optional(),
 });
 
 export type OtpSchema = z.infer<typeof otpSchema>;
-

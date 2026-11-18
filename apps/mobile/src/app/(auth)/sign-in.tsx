@@ -5,6 +5,7 @@ export default function SignInRoute() {
   return (
     <SignInScreen
       onSuccess={() => {
+        //replace this with memo success screen
         router.replace("/(tabs)/memo");
       }}
 

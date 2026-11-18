@@ -71,6 +71,8 @@ export class OtpService {
     const code = rawCode.trim();
     const now = new Date();
 
+    console.log();
+
     await this.db.transaction(async (tx) => {
       // const get the code from the database
       const record = await tx.query.otpTokens.findFirst({
@@ -84,7 +86,7 @@ export class OtpService {
       });
 
       if (!record) {
-        throw new BadRequestException('invalid or expired vrification code');
+        throw new BadRequestException('invalid or expired verification code');
       }
 
       //Burn the code

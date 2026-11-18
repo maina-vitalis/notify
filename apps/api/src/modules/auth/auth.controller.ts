@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpCode,
   NotFoundException,
@@ -44,17 +45,6 @@ export class AuthController {
     const { user, member, institution } =
       await this.credentialsService.register(body);
 
-    // Issue tokens for mobile and session for web
-    const issuedTokens = await this.tokenService.issue(user.id, {
-      method: 'password',
-      claims: {
-        email: user.email,
-        platformRole: user.platformRole,
-        institutionId: institution.id,
-        role: member.role,
-      },
-    });
-
     return {
       message: 'Registration successful',
       user,
@@ -62,12 +52,12 @@ export class AuthController {
         id: member.id,
         role: member.role,
       },
+
       institution: {
         id: institution.id,
         name: institution.name,
         code: institution.code,
       },
-      ...issuedTokens,
     };
   }
 
@@ -89,11 +79,17 @@ export class AuthController {
       body.email,
       body.password,
     );
+
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    const { session } = await this.signInService.signIn(user.id, {
+    if (!user.emailVerified) {
+      this.otpService.sendOtp(user.email);
+      throw new ForbiddenException('please verify your email');
+    }
+
+    await this.signInService.signIn(user.id, {
       method: 'password',
     });
 
@@ -130,6 +126,7 @@ export class AuthController {
     return this.signIn(body);
   }
 
+  // todo  check whelther its being used somewhere else
   /**
    * Mobile sign-in: returns short-lived access token and rotating refresh token.
    */

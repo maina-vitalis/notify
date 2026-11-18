@@ -1,11 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { mobileApiClient } from '../../../lib/api-client';
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { mobileApiClient } from "../../../lib/api-client";
 import {
   useMobileAuthStore,
   type MobileUser,
   type MobileMember,
   type MobileInstitution,
-} from '../../../lib/stores/auth-store';
+} from "../../../lib/stores/auth-store";
 
 interface RegisterPayload {
   name: string;
@@ -33,7 +33,7 @@ export function useRegister() {
   return useMutation({
     mutationFn: async (payload: RegisterPayload) => {
       const response = await mobileApiClient.post<AuthResponse>(
-        '/auth/register',
+        "/auth/register",
         payload,
       );
       return response.data;
@@ -45,7 +45,7 @@ export function useRegister() {
         institution: data.institution,
         accessToken: data.accessToken,
       });
-      queryClient.setQueryData(['currentUser'], data.user);
+      queryClient.setQueryData(["currentUser"], data.user);
     },
   });
 }
@@ -57,7 +57,7 @@ export function useLogin() {
   return useMutation({
     mutationFn: async (payload: LoginPayload) => {
       const response = await mobileApiClient.post<AuthResponse>(
-        '/auth/login',
+        "/auth/login",
         payload,
       );
       return response.data;
@@ -69,7 +69,7 @@ export function useLogin() {
         institution: data.institution,
         accessToken: data.accessToken,
       });
-      queryClient.setQueryData(['currentUser'], data.user);
+      queryClient.setQueryData(["currentUser"], data.user);
     },
   });
 }
@@ -79,13 +79,13 @@ export function useCurrentUser() {
   const user = useMobileAuthStore((s) => s.user);
 
   return useQuery({
-    queryKey: ['currentUser'],
+    queryKey: ["currentUser"],
     queryFn: async () => {
       const response = await mobileApiClient.get<{
         user: MobileUser;
         institution: MobileInstitution | null;
         member: MobileMember | null;
-      }>('/auth/me');
+      }>("/auth/me");
       return response.data;
     },
     enabled: isAuthenticated,

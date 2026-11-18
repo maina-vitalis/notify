@@ -48,6 +48,7 @@ export async function signInSuperAdmin(
 
     useAuthStore.getState().setAuth(user, accessToken);
     return response.data;
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     if (error instanceof AuthError) {
@@ -63,8 +64,4 @@ export async function signInSuperAdmin(
       error.response?.status,
     );
   }
-}
-
-export async function signOutSuperAdmin() {
-  useAuthStore.getState().logout();
 }

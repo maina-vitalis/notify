@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import {
@@ -20,56 +20,33 @@ import {
   FieldGroup,
 } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { loginSchema, type LoginSchemaType } from "../schemas/login.schema";
-import { signInSuperAdmin } from "../api/auth.api";
-import { useRouter } from "next/navigation";
 
-interface LoginFormProps {
-  isLoading?: boolean;
-  errorMessage?: string | null;
-  onForgotPassword?: () => void;
-}
+import { useLogin } from "../hooks/use-auth";
 
-export function LoginForm({
-  isLoading = false,
-  errorMessage = null,
-  onForgotPassword,
-}: LoginFormProps) {
+export function LoginForm() {
   const [showPassword, setShowPassword] = React.useState(false);
-  const [serverError, setServerError] = React.useState<string | null>(null);
-  const router = useRouter();
+
+  const { isPending, error, mutate: signInMutation } = useLogin();
 
   const {
     register,
     handleSubmit,
-    control,
     formState: { errors, isSubmitting },
   } = useForm<LoginSchemaType>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
-      rememberMe: false,
     },
   });
 
   const handleFormSubmit = async (values: LoginSchemaType) => {
-    setServerError(null);
-    try {
-      await signInSuperAdmin(values);
-      router.push("/dashboard");
-      router.refresh();
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Authentication failed.";
-      setServerError(message);
-    }
+    signInMutation({ email: values.email, password: values.password });
   };
 
-  const activeLoading = isLoading || isSubmitting;
-  const activeError = errorMessage || serverError;
+  const activeLoading = isPending || isSubmitting;
 
   return (
     <Card className="w-full max-w-md border-border/80 shadow-sm bg-card">
@@ -82,10 +59,10 @@ export function LoginForm({
 
       <form onSubmit={handleSubmit(handleFormSubmit)}>
         <CardContent className="space-y-4">
-          {activeError ? (
+          {error ? (
             <Alert variant="destructive">
               <AlertDescription className="text-sm">
-                {activeError}
+                {error.message}
               </AlertDescription>
             </Alert>
           ) : null}
@@ -119,15 +96,6 @@ export function LoginForm({
                 >
                   Password
                 </FieldLabel>
-                {onForgotPassword ? (
-                  <button
-                    type="button"
-                    onClick={onForgotPassword}
-                    className="text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
-                  >
-                    Forgot password?
-                  </button>
-                ) : null}
               </div>
               <div className="relative">
                 <Input
@@ -154,28 +122,6 @@ export function LoginForm({
                 </button>
               </div>
               <FieldError>{errors.password?.message}</FieldError>
-            </Field>
-
-            {/* Remember Device Toggle */}
-            <Field orientation="horizontal" className="items-center">
-              <Controller
-                control={control}
-                name="rememberMe"
-                render={({ field }) => (
-                  <Checkbox
-                    id="remember"
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    disabled={activeLoading}
-                  />
-                )}
-              />
-              <FieldLabel
-                htmlFor="remember"
-                className="text-sm font-medium text-muted-foreground cursor-pointer select-none leading-none"
-              >
-                Remember this device
-              </FieldLabel>
             </Field>
           </FieldGroup>
         </CardContent>

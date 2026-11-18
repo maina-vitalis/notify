@@ -23,6 +23,7 @@ import { signInSchema } from "../schemas";
 import { useSignIn } from "../hooks";
 import type { SignInFormData, SignInFormErrors } from "../types";
 import { Link } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface SignInScreenProps {
   onSuccess?: (data: SignInFormData) => void;
@@ -40,6 +41,7 @@ export function SignInScreen({
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [errors, setErrors] = useState<SignInFormErrors>({});
+  const queryClient = useQueryClient();
 
   const { mutate: performSignIn, isPending } = useSignIn({
     onSuccess: (data) => {
@@ -49,20 +51,22 @@ export function SignInScreen({
         password,
         rememberMe,
       });
+      queryClient.setQueryData(["currentUser"], data.user);
     },
 
     onError: (error: any) => {
       const isForbidden =
         error?.status === 403 ||
-        error?.code === "EMAIL_NOT_VERIFIED" ||
-        error?.message?.toLowerCase?.().includes("verify your email") ||
-        error?.message?.toLowerCase?.().includes("email not verified");
+        error.error === "Forbidden" ||
+        error?.message?.toLowerCase?.().includes("please verify your email");
 
       if (isForbidden) {
         const targetEmail = error?.email || email.trim();
         onRequireOtp?.(targetEmail);
         return;
       }
+
+      console.log(error);
 
       const msg =
         error.message || "Unable to sign in. Please verify your credentials.";
@@ -82,7 +86,6 @@ export function SignInScreen({
     const result = signInSchema.safeParse({
       email,
       password,
-      rememberMe,
     });
 
     if (!result.success) {
