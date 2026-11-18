@@ -23,6 +23,7 @@ import { otpSchema } from "../schemas";
 import type { OtpFormErrors, VerifyOtpResponse } from "../types";
 import { cn } from "@/lib/utils";
 import { useVerifyOtp } from "../hooks";
+import { useResendOtp } from "../hooks/use-send-otp";
 
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -33,7 +34,6 @@ interface OtpScreenProps {
   onSuccess?: (data: VerifyOtpResponse) => void;
   onBack?: () => void;
   onNavigateToSignIn?: () => void;
-  onResendSuccess?: (message: string) => void;
 }
 
 export function OtpScreen({
@@ -42,7 +42,6 @@ export function OtpScreen({
   onSuccess,
   onBack,
   onNavigateToSignIn,
-  onResendSuccess,
 }: OtpScreenProps) {
   const [code, setCode] = useState("");
   const [isFocused, setIsFocused] = useState(false);
@@ -78,22 +77,22 @@ export function OtpScreen({
     },
   });
 
-  //fucntion to resend the OTP
-  // const { mutate: performResend, isPending: isResending } = useResendOtp({
-  //   onSuccess: (data) => {
-  //     setCooldown(RESEND_COOLDOWN_SECONDS);
-  //     setResendFeedback(data.message);
-  //     onResendSuccess?.(data.message);
-  //     setErrors({});
-  //   },
+  // fucntion to resend the OTP
+  const { mutate: performResend, isPending: isResending } = useResendOtp({
+    onSuccess: (data) => {
+      console.log(data);
+      setCooldown(RESEND_COOLDOWN_SECONDS);
+      setResendFeedback(data.message);
+      setErrors({});
+    },
 
-  //   onError: (error) => {
-  //     setErrors({
-  //       general:
-  //         error.message || "Unable to resend code. Please try again later.",
-  //     });
-  //   },
-  // });
+    onError: (error) => {
+      setErrors({
+        general:
+          error.message || "Unable to resend code. Please try again later.",
+      });
+    },
+  });
 
   //function to verify the OTP
   const handleVerify = (codeToVerify: string = code) => {
@@ -134,10 +133,10 @@ export function OtpScreen({
     }
   };
 
-  // const handleResend = () => {
-  //   if (cooldown > 0 || isResending) return;
-  //   performResend({ email });
-  // };
+  const handleResend = () => {
+    if (cooldown > 0 || isResending) return;
+    performResend(email);
+  };
 
   const formatTimer = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -304,7 +303,7 @@ export function OtpScreen({
                     Didn't receive the code?
                   </Text>
 
-                  {/* {cooldown > 0 ? (
+                  {cooldown > 0 ? (
                     <View className="flex-row items-center gap-1.5">
                       <RotateCw
                         size={12}
@@ -325,7 +324,7 @@ export function OtpScreen({
                         {isResending ? "Sending..." : "Resend code"}
                       </Text>
                     </Pressable>
-                  )} */}
+                  )}
                 </View>
 
                 {/* Primary Pill Verify Button */}

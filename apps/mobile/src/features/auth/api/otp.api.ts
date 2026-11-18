@@ -11,6 +11,8 @@ export async function resendOTP(email: string) {
     }>("/auth/send-otp", {
       email,
     });
+
+    console.log(res);
     return res.data;
   } catch (error: any) {
     if (isAxiosError(error) && error.response?.data) {

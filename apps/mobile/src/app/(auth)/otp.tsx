@@ -16,7 +16,10 @@ export default function OtpRoute() {
         if (returnTo) {
           router.replace(returnTo as any);
         } else {
-          router.replace("/(tabs)");
+          router.replace({
+            pathname: "/(auth)/success",
+            params: { email },
+          });
         }
       }}
 
