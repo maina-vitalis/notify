@@ -1,0 +1,165 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "65ee20a4-22cf-44dc-8188-c814ff6f2b44",
+  "prevIds": [
+    "4cfabcac-893c-4b0b-8db4-3eac7d940160"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "memos",
+        "author_id"
+      ],
+      "writes": [
+        "s|col|public.memos.author_id",
+        "n|col|public.memos.author_id",
+        "e|col|public.memos.author_id"
+      ],
+      "reads": [
+        "n|tbl|public.memos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "otp_tokens",
+        "otp_tokens_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.otp_tokens_user_id_idx",
+        "n|idx|public.otp_tokens_user_id_idx",
+        "e|idx|public.otp_tokens_user_id_idx",
+        "n|rel|public.otp_tokens_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.otp_tokens",
+        "n|sch|public",
+        "n|col|public.otp_tokens.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memos"
+      ],
+      "writes": [
+        "s|fk|public.memos.memos_author_id_users_id_fkey",
+        "n|fk|public.memos.memos_author_id_users_id_fkey",
+        "e|fk|public.memos.memos_author_id_users_id_fkey",
+        "n|con|public.memos.memos_author_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.memos",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.memos.author_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "otp_tokens"
+      ],
+      "writes": [
+        "s|fk|public.otp_tokens.otp_tokens_user_id_users_id_fkey",
+        "n|fk|public.otp_tokens.otp_tokens_user_id_users_id_fkey",
+        "e|fk|public.otp_tokens.otp_tokens_user_id_users_id_fkey",
+        "n|con|public.otp_tokens.otp_tokens_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.otp_tokens",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.otp_tokens.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ],
+      "sqlHash": "ca3c2a5052a68d14"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "author_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "otp_tokens_user_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "memos_author_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "author_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"otp_tokens\",\"otp_tokens_user_id_users_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    }
+  ]
+}
