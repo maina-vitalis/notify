@@ -1,6 +1,13 @@
 // apps/mobile/src/features/memos/screens/create-memo-screen.tsx
 import React, { useState } from "react";
-import { View, ScrollView, Pressable, TextInput } from "react-native";
+import {
+  View,
+  ScrollView,
+  Pressable,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import { Button } from "@/components/ui/button";
@@ -81,115 +88,142 @@ export function CreateMemoScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerClassName="p-5 max-w-md w-full mx-auto pb-10">
-        {/* Header */}
-        <View className="flex-row items-center gap-3 mb-6">
-          <Pressable onPress={() => router.back()} className="p-2 -ml-2">
-            <ArrowLeft size={20} className="text-foreground" />
-          </Pressable>
-          <View>
-            <Text className="text-xl font-bold text-foreground">
-              New Directive
-            </Text>
-            <Text className="text-xs text-muted-foreground capitalize">
-              Originating Rank: {currentRole.replace("_", " ")}
-            </Text>
-          </View>
-        </View>
-
-        {error && (
-          <View className="p-3 mb-4 rounded-xl bg-destructive/10 border border-destructive/20">
-            <Text className="text-destructive text-xs">{error}</Text>
-          </View>
-        )}
-
-        {/* Card Form */}
-        <Card className="border border-border/80 bg-card p-4 gap-4">
-          <CardHeader className="p-0">
-            <CardTitle className="text-sm font-semibold">
-              Memo Content
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 gap-3">
-            <TextInput
-              placeholder="Directive Title"
-              value={title}
-              onChangeText={setTitle}
-              placeholderTextColor="#888"
-              className="h-11 px-3 rounded-lg border border-border bg-secondary/50 text-foreground text-sm font-medium"
-            />
-
-            <TextInput
-              placeholder="Detailed instructions or memo contents..."
-              value={content}
-              onChangeText={setContent}
-              placeholderTextColor="#888"
-              multiline
-              numberOfLines={4}
-              textAlignVertical="top"
-              className="min-h-[110px] p-3 rounded-lg border border-border bg-secondary/50 text-foreground text-sm"
-            />
-          </CardContent>
-        </Card>
-
-        {/* Target Roles (Filtered downwards-only) */}
-        <View className="mt-5 gap-2">
-          <Text className="text-sm font-bold text-foreground">
-            Target Recipients (Downwards Only)
-          </Text>
-          <Text className="text-xs text-muted-foreground">
-            As a {currentRole.replace("_", " ")}, you can only dispatch
-            directives to:
-          </Text>
-
-          <View className="flex-row flex-wrap gap-2 mt-1">
-            {availableTargetRoles.map((role) => {
-              const isSelected = selectedRoles.includes(role.value);
-              return (
-                <Pressable
-                  key={role.value}
-                  onPress={() => toggleRole(role.value)}
-                  className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border ${
-                    isSelected
-                      ? "bg-primary border-primary"
-                      : "bg-card border-border/80"
-                  }`}
-                >
-                  <View
-                    className={`size-4 rounded border items-center justify-center ${
-                      isSelected
-                        ? "bg-primary-foreground border-primary-foreground"
-                        : "border-muted-foreground"
-                    }`}
-                  >
-                    {isSelected && <Check size={11} className="text-primary" />}
-                  </View>
-                  <Text
-                    className={`text-xs font-semibold ${
-                      isSelected ? "text-primary-foreground" : "text-foreground"
-                    }`}
-                  >
-                    {role.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* Submit Button */}
-        <Button
-          size="pill"
-          onPress={handlePublish}
-          disabled={loading}
-          className="w-full mt-6"
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="flex-1"
+      >
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
+          keyboardShouldPersistTaps="handled"
+          className="px-5 pt-3"
+          showsVerticalScrollIndicator={false}
         >
-          <Text className="text-primary-foreground font-semibold">
-            {loading ? "Dispatching..." : "Dispatch Memo"}
-          </Text>
-        </Button>
-      </ScrollView>
+          <View className="max-w-md w-full mx-auto gap-4">
+            {/* Header */}
+            <View className="flex-row items-center gap-3 mb-2">
+              <Pressable
+                onPress={() => router.back()}
+                className="p-2 -ml-2 rounded-full active:bg-secondary"
+                hitSlop={8}
+                role="button"
+                accessibilityLabel="Go back"
+              >
+                <ArrowLeft size={20} className="text-foreground" />
+              </Pressable>
+              <View>
+                <Text className="text-xl font-bold text-foreground">
+                  New Directive
+                </Text>
+                <Text className="text-xs text-muted-foreground capitalize">
+                  Originating Rank: {currentRole.replace("_", " ")}
+                </Text>
+              </View>
+            </View>
+
+            {error && (
+              <View className="p-3 rounded-xl bg-destructive/10 border border-destructive/20">
+                <Text className="text-destructive text-xs">{error}</Text>
+              </View>
+            )}
+
+            {/* Card Form */}
+            <Card className="border border-border/80 bg-card p-4 gap-4">
+              <CardHeader className="p-0">
+                <CardTitle className="text-sm font-semibold">
+                  Memo Content
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0 gap-3">
+                <TextInput
+                  placeholder="Directive Title"
+                  value={title}
+                  onChangeText={setTitle}
+                  placeholderTextColor="#888"
+                  className="h-11 px-3 rounded-lg border border-border bg-secondary/50 text-foreground text-sm font-medium"
+                />
+
+                <TextInput
+                  placeholder="Detailed instructions or memo contents..."
+                  value={content}
+                  onChangeText={setContent}
+                  placeholderTextColor="#888"
+                  multiline
+                  numberOfLines={4}
+                  textAlignVertical="top"
+                  className="min-h-[110px] p-3 rounded-lg border border-border bg-secondary/50 text-foreground text-sm"
+                />
+              </CardContent>
+            </Card>
+
+            {/* Target Roles (Filtered downwards-only) */}
+            <View className="mt-2 gap-2">
+              <Text className="text-sm font-bold text-foreground">
+                Target Recipients (Downwards Only)
+              </Text>
+              <Text className="text-xs text-muted-foreground">
+                As a {currentRole.replace("_", " ")}, you can only dispatch
+                directives to:
+              </Text>
+
+              <View className="flex-row flex-wrap gap-2 mt-1">
+                {availableTargetRoles.map((role) => {
+                  const isSelected = selectedRoles.includes(role.value);
+                  return (
+                    <Pressable
+                      key={role.value}
+                      onPress={() => toggleRole(role.value)}
+                      className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border ${
+                        isSelected
+                          ? "bg-primary border-primary"
+                          : "bg-card border-border/80"
+                      }`}
+                    >
+                      <View
+                        className={`w-4 h-4 rounded border items-center justify-center ${
+                          isSelected
+                            ? "bg-primary-foreground border-primary-foreground"
+                            : "border-muted-foreground"
+                        }`}
+                      >
+                        {isSelected && (
+                          <Check size={11} className="text-primary" />
+                        )}
+                      </View>
+                      <Text
+                        className={`text-xs font-semibold ${
+                          isSelected
+                            ? "text-primary-foreground"
+                            : "text-foreground"
+                        }`}
+                      >
+                        {role.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+                {availableTargetRoles.length === 0 && (
+                  <Text className="text-xs text-muted-foreground italic">
+                    No lower roles available to target.
+                  </Text>
+                )}
+              </View>
+            </View>
+
+            {/* Submit Button */}
+            <Button
+              size="pill"
+              onPress={handlePublish}
+              disabled={loading}
+              className="w-full mt-4"
+            >
+              <Text className="text-primary-foreground font-semibold">
+                {loading ? "Dispatching..." : "Dispatch Memo"}
+              </Text>
+            </Button>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

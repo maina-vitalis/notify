@@ -38,6 +38,13 @@ export default function RootLayout() {
           >
             <Stack.Protected guard={isAuthenticated}>
               <Stack.Screen name="(tabs)" />
+              <Stack.Screen
+                name="create-memo"
+                options={{
+                  presentation: "card",
+                  animation: "slide_from_bottom",
+                }}
+              />
             </Stack.Protected>
 
             <Stack.Screen name="(auth)" />

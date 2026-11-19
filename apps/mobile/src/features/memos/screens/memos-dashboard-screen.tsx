@@ -201,7 +201,7 @@ export function MemosDashboardScreen({
         {/* Floating Action Button (FAB) */}
         {canCreateMemo && (
           <Pressable
-            onPress={() => router.push("/(tabs)/create-memo")}
+            onPress={() => router.push("/create-memo")}
             className="absolute bottom-6 right-6 h-14 px-5 rounded-full bg-primary flex-row items-center gap-2 shadow-lg active:scale-95 z-50"
             role="button"
             accessibilityLabel="Create New Memo"
