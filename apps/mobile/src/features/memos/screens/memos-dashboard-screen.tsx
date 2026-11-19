@@ -184,18 +184,6 @@ export function MemosDashboardScreen({
                 />
               ))}
 
-              {canCreateMemo && (
-                <Pressable
-                  onPress={() => router.push("/(tabs)/create-memo")}
-                  className="absolute bottom-6 right-6 h-14 px-5 rounded-full bg-primary flex-row items-center gap-2 shadow-lg active:scale-95"
-                >
-                  <PenLine size={18} className="text-primary-foreground" />
-                  <Text className="text-primary-foreground font-bold text-sm">
-                    New Memo
-                  </Text>
-                </Pressable>
-              )}
-
               {filteredMemos.length === 0 ? (
                 <View className="rounded-3xl border border-dashed border-border p-8 items-center justify-center my-4">
                   <Text className="text-sm font-semibold text-foreground">
@@ -209,6 +197,21 @@ export function MemosDashboardScreen({
             </View>
           </View>
         </ScrollView>
+
+        {/* Floating Action Button (FAB) */}
+        {canCreateMemo && (
+          <Pressable
+            onPress={() => router.push("/(tabs)/create-memo")}
+            className="absolute bottom-6 right-6 h-14 px-5 rounded-full bg-primary flex-row items-center gap-2 shadow-lg active:scale-95 z-50"
+            role="button"
+            accessibilityLabel="Create New Memo"
+          >
+            <PenLine size={18} className="text-primary-foreground" />
+            <Text className="text-primary-foreground font-bold text-sm">
+              New Memo
+            </Text>
+          </Pressable>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

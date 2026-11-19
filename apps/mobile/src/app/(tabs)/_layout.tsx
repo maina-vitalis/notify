@@ -62,7 +62,13 @@ export default function TabsLayout() {
         }}
       />
 
-      <Tabs.Screen name="create-memo" options={{ href: null }} />
+      <Tabs.Screen
+        name="create-memo"
+        options={{
+          href: null,
+          tabBarStyle: { display: "none" },
+        }}
+      />
     </Tabs>
   );
 }
