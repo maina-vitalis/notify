@@ -1,0 +1,195 @@
+// apps/mobile/src/features/memos/screens/create-memo-screen.tsx
+import React, { useState } from "react";
+import { View, ScrollView, Pressable, TextInput } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Text } from "@/components/ui/text";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Check, ShieldAlert, ArrowLeft } from "@/components/icons";
+import { useMemoPermissions } from "../hooks/use-memo-permissions";
+import { mobileApiClient } from "@/lib/api-client";
+import { router } from "expo-router";
+
+export function CreateMemoScreen() {
+  const { currentRole, canCreateMemo, availableTargetRoles } =
+    useMemoPermissions();
+
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [priority, setPriority] = useState<"standard" | "urgent">("standard");
+  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Security guard for direct URL/route access
+  if (!canCreateMemo) {
+    return (
+      <SafeAreaView className="flex-1 bg-background justify-center items-center p-6">
+        <ShieldAlert size={48} className="text-destructive mb-3" />
+        <Text className="text-foreground text-lg font-bold text-center">
+          Access Restricted
+        </Text>
+        <Text className="text-muted-foreground text-sm text-center mt-1">
+          Only Department Heads, Deans, and Principals can create memos.
+        </Text>
+        <Button
+          variant="outline"
+          className="mt-4"
+          onPress={() => router.back()}
+        >
+          <Text>Go Back</Text>
+        </Button>
+      </SafeAreaView>
+    );
+  }
+
+  const toggleRole = (roleValue: string) => {
+    setSelectedRoles((prev) =>
+      prev.includes(roleValue)
+        ? prev.filter((r) => r !== roleValue)
+        : [...prev, roleValue],
+    );
+  };
+
+  const handlePublish = async () => {
+    if (!title.trim() || !content.trim()) {
+      setError("Please provide both a title and message content.");
+      return;
+    }
+    if (selectedRoles.length === 0) {
+      setError("Please select at least one recipient role.");
+      return;
+    }
+
+    setError(null);
+    setLoading(true);
+
+    try {
+      await mobileApiClient.post("/memos", {
+        title: title.trim(),
+        content: content.trim(),
+        priority,
+        targetRoles: selectedRoles,
+      });
+
+      router.replace("/(tabs)/memo");
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to dispatch memo.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-background">
+      <ScrollView contentContainerClassName="p-5 max-w-md w-full mx-auto pb-10">
+        {/* Header */}
+        <View className="flex-row items-center gap-3 mb-6">
+          <Pressable onPress={() => router.back()} className="p-2 -ml-2">
+            <ArrowLeft size={20} className="text-foreground" />
+          </Pressable>
+          <View>
+            <Text className="text-xl font-bold text-foreground">
+              New Directive
+            </Text>
+            <Text className="text-xs text-muted-foreground capitalize">
+              Originating Rank: {currentRole.replace("_", " ")}
+            </Text>
+          </View>
+        </View>
+
+        {error && (
+          <View className="p-3 mb-4 rounded-xl bg-destructive/10 border border-destructive/20">
+            <Text className="text-destructive text-xs">{error}</Text>
+          </View>
+        )}
+
+        {/* Card Form */}
+        <Card className="border border-border/80 bg-card p-4 gap-4">
+          <CardHeader className="p-0">
+            <CardTitle className="text-sm font-semibold">
+              Memo Content
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0 gap-3">
+            <TextInput
+              placeholder="Directive Title"
+              value={title}
+              onChangeText={setTitle}
+              placeholderTextColor="#888"
+              className="h-11 px-3 rounded-lg border border-border bg-secondary/50 text-foreground text-sm font-medium"
+            />
+
+            <TextInput
+              placeholder="Detailed instructions or memo contents..."
+              value={content}
+              onChangeText={setContent}
+              placeholderTextColor="#888"
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+              className="min-h-[110px] p-3 rounded-lg border border-border bg-secondary/50 text-foreground text-sm"
+            />
+          </CardContent>
+        </Card>
+
+        {/* Target Roles (Filtered downwards-only) */}
+        <View className="mt-5 gap-2">
+          <Text className="text-sm font-bold text-foreground">
+            Target Recipients (Downwards Only)
+          </Text>
+          <Text className="text-xs text-muted-foreground">
+            As a {currentRole.replace("_", " ")}, you can only dispatch
+            directives to:
+          </Text>
+
+          <View className="flex-row flex-wrap gap-2 mt-1">
+            {availableTargetRoles.map((role) => {
+              const isSelected = selectedRoles.includes(role.value);
+              return (
+                <Pressable
+                  key={role.value}
+                  onPress={() => toggleRole(role.value)}
+                  className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border ${
+                    isSelected
+                      ? "bg-primary border-primary"
+                      : "bg-card border-border/80"
+                  }`}
+                >
+                  <View
+                    className={`size-4 rounded border items-center justify-center ${
+                      isSelected
+                        ? "bg-primary-foreground border-primary-foreground"
+                        : "border-muted-foreground"
+                    }`}
+                  >
+                    {isSelected && <Check size={11} className="text-primary" />}
+                  </View>
+                  <Text
+                    className={`text-xs font-semibold ${
+                      isSelected ? "text-primary-foreground" : "text-foreground"
+                    }`}
+                  >
+                    {role.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Submit Button */}
+        <Button
+          size="pill"
+          onPress={handlePublish}
+          disabled={loading}
+          className="w-full mt-6"
+        >
+          <Text className="text-primary-foreground font-semibold">
+            {loading ? "Dispatching..." : "Dispatch Memo"}
+          </Text>
+        </Button>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

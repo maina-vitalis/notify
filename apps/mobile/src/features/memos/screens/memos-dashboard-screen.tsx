@@ -9,13 +9,20 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
-import { ListFilter, Search, SlidersHorizontal } from "@/components/icons";
+import {
+  ListFilter,
+  PenLine,
+  Search,
+  SlidersHorizontal,
+} from "@/components/icons";
 import { MemosHeader } from "../components/memos-header";
 import { OfflineBanner } from "../components/offline-banner";
 import { StatCards } from "../components/stat-cards";
 import { MemoCard } from "../components/memo-card";
 import { INITIAL_MEMOS, INITIAL_WORKSPACE_STATS } from "../data/mock-memos";
 import type { Memo } from "../types";
+import { router } from "expo-router";
+import { useMemoPermissions } from "../hooks/use-memo-permissions";
 
 interface MemosDashboardScreenProps {
   onMemoPress?: (memo: Memo) => void;
@@ -30,8 +37,9 @@ export function MemosDashboardScreen({
 }: MemosDashboardScreenProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterMode, setFilterMode] = useState<"all" | "unread" | "needSign">(
-    "all"
+    "all",
   );
+  const { canCreateMemo } = useMemoPermissions();
   const [memos, setMemos] = useState<Memo[]>(INITIAL_MEMOS);
   const [stats, setStats] = useState(INITIAL_WORKSPACE_STATS);
 
@@ -62,8 +70,8 @@ export function MemosDashboardScreen({
   const handleSign = (targetMemo: Memo) => {
     setMemos((prev) =>
       prev.map((m) =>
-        m.id === targetMemo.id ? { ...m, isSigned: true, isUnread: false } : m
-      )
+        m.id === targetMemo.id ? { ...m, isSigned: true, isUnread: false } : m,
+      ),
     );
     setStats((prev) => ({
       ...prev,
@@ -88,7 +96,7 @@ export function MemosDashboardScreen({
             {/* 1. Header (Avatar AK, Workspace Name, Search Action) */}
             <MemosHeader
               initials="AK"
-              workspaceName="TVET MEMO"
+              workspaceName="Notify"
               onProfilePress={onProfilePress}
               onSearchPress={() => {}}
             />
@@ -118,7 +126,10 @@ export function MemosDashboardScreen({
                 role="button"
                 accessibilityLabel="Search filters"
               >
-                <SlidersHorizontal size={16} className="text-muted-foreground" />
+                <SlidersHorizontal
+                  size={16}
+                  className="text-muted-foreground"
+                />
               </Pressable>
             </View>
 
@@ -148,7 +159,7 @@ export function MemosDashboardScreen({
               <Pressable
                 onPress={() => {
                   setFilterMode((prev) =>
-                    prev === "all" ? "needSign" : "all"
+                    prev === "all" ? "needSign" : "all",
                   );
                 }}
                 className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/80 bg-card shadow-sm shadow-black/5 active:bg-secondary"
@@ -172,6 +183,18 @@ export function MemosDashboardScreen({
                   onSign={handleSign}
                 />
               ))}
+
+              {canCreateMemo && (
+                <Pressable
+                  onPress={() => router.push("/(tabs)/create-memo")}
+                  className="absolute bottom-6 right-6 h-14 px-5 rounded-full bg-primary flex-row items-center gap-2 shadow-lg active:scale-95"
+                >
+                  <PenLine size={18} className="text-primary-foreground" />
+                  <Text className="text-primary-foreground font-bold text-sm">
+                    New Memo
+                  </Text>
+                </Pressable>
+              )}
 
               {filteredMemos.length === 0 ? (
                 <View className="rounded-3xl border border-dashed border-border p-8 items-center justify-center my-4">
