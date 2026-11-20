@@ -19,3 +19,5 @@ minimumReleaseAgeExclude:
 permissions:
   drizzle-kit:
     skills: false
+  msgpackr-extract:
+    build: true
