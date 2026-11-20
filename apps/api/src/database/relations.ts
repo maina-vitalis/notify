@@ -7,8 +7,9 @@ export const relations = defineRelations(schema, (r) => ({
     memberships: r.many.member(),
     sessions: r.many.sessions(),
     refreshTokens: r.many.refreshTokens(),
+    emailTokens: r.many.emailTokens(),
     otpTokens: r.many.otpTokens(),
-    memo: r.many.memo(),
+    memos: r.many.memo(),
   },
 
   sessions: {
@@ -23,12 +24,20 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.user.id,
     }),
   },
+  emailTokens: {
+    user: r.one.user({
+      from: r.emailTokens.userId,
+      to: r.user.id,
+    }),
+  },
   institution: {
     members: r.many.member(),
     domains: r.many.institutionDomain(),
     invitations: r.many.invitation(),
     departments: r.many.department(),
     memos: r.many.memo(),
+    pushTokens: r.many.pushTokens(),
+    deliveries: r.many.notificationDeliveries(),
   },
 
   institutionDomain: {
@@ -47,6 +56,9 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.member.institutionId,
       to: r.institution.id,
     }),
+    departments: r.many.department(),
+    pushTokens: r.many.pushTokens(),
+    deliveries: r.many.notificationDeliveries(),
   },
   invitation: {
     institution: r.one.institution({
@@ -63,6 +75,17 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.department.institutionId,
       to: r.institution.id,
     }),
+    members: r.many.member(),
+  },
+  memberDepartments: {
+    member: r.one.member({
+      from: r.memberDepartments.memberId,
+      to: r.member.id,
+    }),
+    department: r.one.department({
+      from: r.memberDepartments.departmentId,
+      to: r.department.id,
+    }),
   },
 
   otpTokens: {
@@ -78,9 +101,41 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.institution.id,
     }),
 
-    user: r.one.user({
+    author: r.one.user({
       from: r.memo.authorId,
       to: r.user.id,
+    }),
+
+    deliveries: r.many.notificationDeliveries(),
+  },
+
+  pushTokens: {
+    institution: r.one.institution({
+      from: r.pushTokens.institutionId,
+      to: r.institution.id,
+    }),
+    member: r.one.member({
+      from: r.pushTokens.memberId,
+      to: r.member.id,
+    }),
+  },
+
+  notificationDeliveries: {
+    institution: r.one.institution({
+      from: r.notificationDeliveries.institutionId,
+      to: r.institution.id,
+    }),
+    memo: r.one.memo({
+      from: r.notificationDeliveries.memoId,
+      to: r.memo.id,
+    }),
+    member: r.one.member({
+      from: r.notificationDeliveries.memberId,
+      to: r.member.id,
+    }),
+    pushToken: r.one.pushTokens({
+      from: r.notificationDeliveries.pushTokenId,
+      to: r.pushTokens.id,
     }),
   },
 }));
