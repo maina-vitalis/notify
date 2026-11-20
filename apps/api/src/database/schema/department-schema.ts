@@ -1,6 +1,7 @@
 import {
   index,
   pgTable,
+  primaryKey,
   timestamp,
   uniqueIndex,
   uuid,
@@ -33,7 +34,6 @@ export const department = pgTable(
 export const memberDepartments = pgTable(
   'member_departments',
   {
-    id: uuid('id').primaryKey().defaultRandom(),
     memberId: uuid('member_id')
       .notNull()
       .references(() => member.id, { onDelete: 'cascade' }),
@@ -44,7 +44,7 @@ export const memberDepartments = pgTable(
   (table) => [
     index('mem_dept_member_idx').on(table.memberId),
     index('mem_dept_dept_idx').on(table.departmentId),
-    uniqueIndex('mem_dept_uniq').on(table.departmentId, table.memberId),
+    primaryKey({ columns: [table.departmentId, table.memberId] }),
   ],
 );
 

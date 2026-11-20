@@ -18,18 +18,21 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.user.id,
     }),
   },
+
   refreshTokens: {
     user: r.one.user({
       from: r.refreshTokens.userId,
       to: r.user.id,
     }),
   },
+
   emailTokens: {
     user: r.one.user({
       from: r.emailTokens.userId,
       to: r.user.id,
     }),
   },
+
   institution: {
     members: r.many.member(),
     domains: r.many.institutionDomain(),
@@ -56,10 +59,16 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.member.institutionId,
       to: r.institution.id,
     }),
-    departments: r.many.department(),
+
+    departments: r.many.department({
+      from: r.member.id.through(r.memberDepartments.memberId),
+      to: r.department.id.through(r.memberDepartments.departmentId),
+    }),
+
     pushTokens: r.many.pushTokens(),
     deliveries: r.many.notificationDeliveries(),
   },
+
   invitation: {
     institution: r.one.institution({
       from: r.invitation.institutionId,
@@ -70,6 +79,7 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.user.id,
     }),
   },
+
   department: {
     institution: r.one.institution({
       from: r.department.institutionId,
@@ -77,11 +87,13 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     members: r.many.member(),
   },
+
   memberDepartments: {
     member: r.one.member({
       from: r.memberDepartments.memberId,
       to: r.member.id,
     }),
+
     department: r.one.department({
       from: r.memberDepartments.departmentId,
       to: r.department.id,

@@ -17,6 +17,7 @@ import { relations } from './database/relations.js';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { getTrustedOrigins } from './config/cors.js';
 import { MemosModule } from './modules/memos/memos.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -68,6 +69,7 @@ import { MemosModule } from './modules/memos/memos.module.js';
     MailerModule,
     MembersModule,
     MemosModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [
