@@ -1,0 +1,1 @@
+ALTER TABLE "push_tokens" ADD CONSTRAINT "push_tokens_token_key" UNIQUE("token");
