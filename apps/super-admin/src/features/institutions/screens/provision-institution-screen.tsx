@@ -15,6 +15,7 @@ export function ProvisionInstitutionScreen() {
           variant="ghost"
           size="sm"
           className="w-fit -ml-2 h-8 text-xs text-muted-foreground gap-1.5"
+          nativeButton={false}
           render={<Link href="/institutions" />}
         >
           <ArrowLeft className="size-3.5" />

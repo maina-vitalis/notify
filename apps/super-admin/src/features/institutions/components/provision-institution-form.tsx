@@ -175,7 +175,7 @@ export function ProvisionInstitutionForm({
                 variant="outline"
                 className="font-semibold text-emerald-600"
               >
-                {successResult.status.toUpperCase()}
+                {successResult.status}
               </Badge>
             </div>
             <div className="flex items-center justify-between text-sm">
@@ -218,6 +218,7 @@ export function ProvisionInstitutionForm({
           <Button
             className="w-full sm:w-auto h-9 text-xs font-semibold"
             render={<Link href="/institutions" />}
+            nativeButton={false}
           >
             Back to Institutions
           </Button>
@@ -384,6 +385,7 @@ export function ProvisionInstitutionForm({
             type="button"
             variant="ghost"
             disabled={isSubmitting}
+            nativeButton={false}
             className="w-full sm:w-auto h-10 text-sm"
             render={<Link href="/institutions" />}
           >

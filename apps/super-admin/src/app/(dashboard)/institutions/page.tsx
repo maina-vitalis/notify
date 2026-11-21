@@ -25,13 +25,15 @@ export default function InstitutionsPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Institutions</h1>
           <p className="text-sm text-muted-foreground">
-            View, provision, and configure participating TVET institutions and colleges.
+            View, provision, and configure participating TVET institutions and
+            colleges.
           </p>
         </div>
 
         <Button
           className="gap-2 h-9 text-xs font-semibold"
           render={<Link href="/institutions/provision" />}
+          nativeButton={false}
         >
           <Plus className="size-4" />
           <span>Provision Institution</span>
@@ -57,8 +59,8 @@ export default function InstitutionsPage() {
                 No institutions provisioned yet
               </p>
               <p className="text-xs text-muted-foreground max-w-sm">
-                Get started by provisioning your first TVET institution and dispatching
-                the founding administrator invitation.
+                Get started by provisioning your first TVET institution and
+                dispatching the founding administrator invitation.
               </p>
             </div>
             <Button
@@ -66,6 +68,7 @@ export default function InstitutionsPage() {
               size="sm"
               className="gap-1.5 text-xs font-semibold"
               render={<Link href="/institutions/provision" />}
+              nativeButton={false}
             >
               <Plus className="size-3.5" />
               <span>Provision Institution</span>
