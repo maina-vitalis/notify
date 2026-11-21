@@ -103,8 +103,11 @@ export default function AdminDashboardPage() {
 
   // Search and filter state
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [selectedRoleFilter, setSelectedRoleFilter] = React.useState<string>("all");
-  const [updatingMemberId, setUpdatingMemberId] = React.useState<string | null>(null);
+  const [selectedRoleFilter, setSelectedRoleFilter] =
+    React.useState<string>("all");
+  const [updatingMemberId, setUpdatingMemberId] = React.useState<string | null>(
+    null,
+  );
   const [notification, setNotification] = React.useState<{
     type: "success" | "error";
     message: string;
@@ -136,7 +139,10 @@ export default function AdminDashboardPage() {
     });
   }, [members, searchQuery, selectedRoleFilter]);
 
-  const handleRoleChange = async (memberId: string, newRole: InstitutionRole) => {
+  const handleRoleChange = async (
+    memberId: string,
+    newRole: InstitutionRole,
+  ) => {
     setUpdatingMemberId(memberId);
     setNotification(null);
     try {
@@ -146,6 +152,7 @@ export default function AdminDashboardPage() {
         message: `Member role updated to ${newRole.replace("_", " ").toUpperCase()}`,
       });
       setTimeout(() => setNotification(null), 4000);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setNotification({
         type: "error",
@@ -169,13 +176,17 @@ export default function AdminDashboardPage() {
               Institution Overview
             </h1>
             {currentInstitution?.code && (
-              <Badge variant="outline" className="font-mono text-xs uppercase px-2 py-0.5">
+              <Badge
+                variant="outline"
+                className="font-mono text-xs uppercase px-2 py-0.5"
+              >
                 {currentInstitution.code}
               </Badge>
             )}
           </div>
           <p className="text-sm text-muted-foreground">
-            Manage your institution's members, role delegations, and email domains for{" "}
+            Manage your institution&apos;s members, role delegations, and email
+            domains for{" "}
             <span className="font-medium text-foreground">
               {currentInstitution?.name || "your institution"}
             </span>
@@ -327,7 +338,8 @@ export default function AdminDashboardPage() {
           </div>
           <CardDescription>
             Users with email addresses ending in these domains are automatically
-            assigned to {currentInstitution?.name || "your institution"} as Trainees upon registration.
+            assigned to {currentInstitution?.name || "your institution"} as
+            Trainees upon registration.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -344,14 +356,14 @@ export default function AdminDashboardPage() {
                   variant="outline"
                   className="px-3 py-1 text-xs font-mono font-medium bg-background gap-1.5 shadow-2xs"
                 >
-                  <Mail className="size-3 text-muted-foreground" />
-                  @{dom.domain}
+                  <Mail className="size-3 text-muted-foreground" />@{dom.domain}
                 </Badge>
               ))}
             </div>
           ) : (
             <p className="text-xs text-muted-foreground italic">
-              No domains configured yet. Contact the Super Administrator to associate your institutional email domain.
+              No domains configured yet. Contact the Super Administrator to
+              associate your institutional email domain.
             </p>
           )}
         </CardContent>
@@ -412,7 +424,10 @@ export default function AdminDashboardPage() {
           {isLoadingMembers ? (
             <div className="p-6 space-y-3">
               {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="flex items-center justify-between py-2 border-b">
+                <div
+                  key={i}
+                  className="flex items-center justify-between py-2 border-b"
+                >
                   <div className="space-y-1">
                     <Skeleton className="h-4 w-40" />
                     <Skeleton className="h-3 w-56" />
@@ -507,7 +522,7 @@ export default function AdminDashboardPage() {
                         <td className="px-6 py-4">
                           <span
                             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border capitalize ${getRoleColorClass(
-                              m.role
+                              m.role,
                             )}`}
                           >
                             {m.role.replace("_", " ")}
@@ -517,11 +532,14 @@ export default function AdminDashboardPage() {
                         {/* Joined Date */}
                         <td className="px-6 py-4 text-xs text-muted-foreground">
                           {m.createdAt
-                            ? new Date(m.createdAt).toLocaleDateString(undefined, {
-                                year: "numeric",
-                                month: "short",
-                                day: "numeric",
-                              })
+                            ? new Date(m.createdAt).toLocaleDateString(
+                                undefined,
+                                {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                },
+                              )
                             : "—"}
                         </td>
 
@@ -534,7 +552,7 @@ export default function AdminDashboardPage() {
                               onChange={(e) =>
                                 handleRoleChange(
                                   m.id,
-                                  e.target.value as InstitutionRole
+                                  e.target.value as InstitutionRole,
                                 )
                               }
                               className={`h-8 rounded-lg border border-input bg-background px-2.5 text-xs font-medium text-foreground transition-all focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer ${
