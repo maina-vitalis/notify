@@ -1,26 +1,92 @@
 import { Injectable } from '@nestjs/common';
-import { CreateNotificationDto } from './dto/create-notification.dto.js';
-import { UpdateNotificationDto } from './dto/update-notification.dto.js';
+import type { Database } from '../../database/relations.js';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { Queue } from 'bullmq';
+import { InjectQueue } from '@nestjs/bullmq';
+import {
+  DispatchMemoJobData,
+  NOTIFICATION_JOBS,
+  NOTIFICATIONS_QUEUE,
+} from './constants/notification.constants.js';
+import { pushTokens } from '../../database/schema/index.js';
+import { and, eq } from 'drizzle-orm';
 
 @Injectable()
 export class NotificationsService {
-  create(createNotificationDto: CreateNotificationDto) {
-    return 'This action adds a new notification';
+  constructor(
+    @InjectDrizzle()
+    private readonly db: Database,
+    @InjectQueue(NOTIFICATIONS_QUEUE)
+    private readonly notificationsQueue: Queue,
+  ) {}
+  //TODO  inject the authentication context and use that
+  async registerToken(
+    institutionId: string,
+    memberId: string,
+    token: string,
+    platform: 'ios' | 'android',
+  ) {
+    //reclaim the token if the device was being used by another account
+    await this.db
+      .update(pushTokens)
+      .set({ isActive: false })
+      .where(and(eq(pushTokens.token, token), eq(pushTokens.isActive, true)));
+
+    //update the token
+    await this.db
+      .insert(pushTokens)
+      .values({
+        institutionId,
+        memberId,
+        platform,
+        token,
+        isActive: true,
+        lastUsedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: pushTokens.token,
+        set: {
+          institutionId,
+          platform,
+          memberId,
+          isActive: true,
+          lastUsedAt: new Date(),
+        },
+      });
   }
 
-  findAll() {
-    return `This action returns all notifications`;
+  //deactivate token by id
+  async deactivateTokenByid(pushTokenId: string) {
+    await this.db
+      .update(pushTokens)
+      .set({ isActive: false })
+      .where(eq(pushTokens.id, pushTokenId));
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} notification`;
+  //deactivate member tokens
+  async deactivateMemberToken(memberId: string, token: string) {
+    await this.db
+      .update(pushTokens)
+      .set({ isActive: false })
+      .where(
+        and(eq(pushTokens.memberId, memberId), eq(pushTokens.token, token)),
+      );
   }
 
-  update(id: number, updateNotificationDto: UpdateNotificationDto) {
-    return `This action updates a #${id} notification`;
-  }
+  /**
+   * Enqueues an idempotent background job to fan out push notifications.
+   * Must ONLY be called after `canTargetRoles` passes and the memo is persisted.
+   */
 
-  remove(id: number) {
-    return `This action removes a #${id} notification`;
+  async enqueueMemoNotification(payload: DispatchMemoJobData) {
+    if (!payload.targetRoles.length) return;
+
+    await this.notificationsQueue.add(
+      NOTIFICATION_JOBS.DISPATCH_MEMO,
+      payload,
+      {
+        jobId: `memo-dispatch-${payload.memoId}`, // Prevents duplicate jobs for the same memo
+      },
+    );
   }
 }

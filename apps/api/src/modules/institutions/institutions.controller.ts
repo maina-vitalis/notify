@@ -17,7 +17,7 @@ import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
 export class InstitutionsController {
   constructor(private readonly institutionsService: InstitutionsService) {}
 
-  // @UseGuards(SuperAdminGuard)
+  @UseGuards(SuperAdminGuard)
   @Post('provision')
   provisionInstitution(
     @Body() createInstitutionDto: ProvisionDTO,

@@ -1,0 +1,93 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "09e81ff5-bcb1-4980-8f80-7ac8bac1dd7d",
+  "prevIds": [
+    "eab632e7-c436-4dac-9308-20459537a799"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_departments",
+        "mem_dept_uniq"
+      ],
+      "writes": [
+        "s|idx|public.mem_dept_uniq",
+        "n|idx|public.mem_dept_uniq",
+        "e|idx|public.mem_dept_uniq",
+        "n|rel|public.mem_dept_uniq"
+      ],
+      "reads": [
+        "n|tbl|public.member_departments",
+        "n|sch|public",
+        "e|col|public.member_departments.department_id",
+        "e|col|public.member_departments.member_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.member_departments.department_id.member_id"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member_departments",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.member_departments.id",
+        "n|col|public.member_departments.id",
+        "e|col|public.member_departments.id"
+      ],
+      "reads": [
+        "n|tbl|public.member_departments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_departments"
+      ],
+      "writes": [
+        "s|pk|public.member_departments"
+      ],
+      "reads": [
+        "n|tbl|public.member_departments",
+        "n|sch|public",
+        "n|col|public.member_departments.department_id",
+        "n|col|public.member_departments.member_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.member_departments.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"member_departments\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"mem_dept_uniq\"]"
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"member_departments\",\"member_departments_pkey\"]",
+      "set": {
+        "columns": [
+          "department_id",
+          "member_id"
+        ]
+      }
+    }
+  ]
+}

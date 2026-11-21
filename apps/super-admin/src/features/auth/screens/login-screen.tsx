@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { LoginForm } from "../components/login-form";
+import { LoginForm } from "@/features/auth";
 
 export function LoginScreen() {
   const router = useRouter();

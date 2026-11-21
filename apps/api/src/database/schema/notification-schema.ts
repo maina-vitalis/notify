@@ -23,7 +23,7 @@ export const pushTokens = pgTable(
       .notNull()
       .references(() => member.id),
 
-    token: text('token').notNull(),
+    token: text('token').notNull().unique(),
     platform: text('platform').notNull(),
     isActive: boolean('is_active').default(true).notNull(),
     lastUsedAt: timestamp('last_used_at').defaultNow().notNull(),
