@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "aede1c03-5c0e-49d3-9acd-3f17bde4fc69",
+  "prevIds": [
+    "4ee76266-8509-4e76-a98a-c4afb2d6ee6b"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "members"
+      ],
+      "writes": [
+        "s|uq|public.members.members_user_id_key",
+        "n|uq|public.members.members_user_id_key",
+        "e|uq|public.members.members_user_id_key",
+        "n|con|public.members.members_user_id_key",
+        "n|rel|public.members_user_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.members",
+        "n|sch|public",
+        "n|col|public.members.user_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "members",
+        "name": "members_user_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

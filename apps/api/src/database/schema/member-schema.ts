@@ -36,7 +36,8 @@ export const member = pgTable(
       .references(() => institution.id, { onDelete: 'cascade' }),
     userId: text('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => user.id, { onDelete: 'cascade' })
+      .unique(),
     role: institutionRoleEnum('role').default('trainee').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at')

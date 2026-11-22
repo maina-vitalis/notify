@@ -4,7 +4,10 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 export const relations = defineRelations(schema, (r) => ({
   user: {
-    memberships: r.many.member(),
+    memberships: r.one.member({
+      from: r.user.id,
+      to: r.member.userId,
+    }),
     sessions: r.many.sessions(),
     refreshTokens: r.many.refreshTokens(),
     emailTokens: r.many.emailTokens(),
@@ -55,6 +58,7 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.member.userId,
       to: r.user.id,
     }),
+
     institution: r.one.institution({
       from: r.member.institutionId,
       to: r.institution.id,

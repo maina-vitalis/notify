@@ -19,7 +19,9 @@ export class UsersRepository {
   async findById(id: string): Promise<AuthenticatedUser | null> {
     const row = await this.db.query.user.findFirst({
       where: { id },
-      with: { memberships: true },
+      with: {
+        memberships: true,
+      },
     });
 
     if (!row) return null;
@@ -72,14 +74,17 @@ export class UsersRepository {
     return !!updated;
   }
 
-  private toUser(row: User & { memberships: Member[] }): AuthenticatedUser {
+  private toUser(
+    row: User & { memberships: Member | null },
+  ): AuthenticatedUser {
     return {
       id: row.id,
       name: row.name,
       email: row.email,
       emailVerified: row.emailVerified,
       platformRole: row.platformRole,
-      institutionId: row.memberships[0].institutionId,
+      institutionId: row.memberships?.institutionId,
+      memberId: row.memberships?.id,
     };
   }
 }

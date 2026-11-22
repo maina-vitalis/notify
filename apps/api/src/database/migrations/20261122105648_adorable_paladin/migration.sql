@@ -1,0 +1,1 @@
+ALTER TABLE "members" ADD CONSTRAINT "members_user_id_key" UNIQUE("user_id");
