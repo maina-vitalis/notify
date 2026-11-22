@@ -121,6 +121,7 @@ export class CredentialsService {
         email: createdUser.email,
         emailVerified: createdUser.emailVerified,
         platformRole: createdUser.platformRole,
+        institutionId: targetInstitution.id,
       },
       member: createdMember,
       institution: targetInstitution,

@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { eq } from 'drizzle-orm';
 import type { Database } from '../../../database/relations.js';
-import { user as userTable } from '../../../database/schema/index.js';
-import type { User } from '../user.interface.js';
-
-interface UserRow extends User {
-  passwordHash: string;
-}
+import {
+  user as userTable,
+  User,
+  Member,
+} from '../../../database/schema/index.js';
+import type { User as AuthenticatedUser } from '../user.interface.js';
 
 @Injectable()
 export class UsersRepository {
@@ -16,18 +16,23 @@ export class UsersRepository {
     private readonly db: Database,
   ) {}
 
-  async findById(id: string): Promise<User | null> {
+  async findById(id: string): Promise<AuthenticatedUser | null> {
     const row = await this.db.query.user.findFirst({
       where: { id },
+      with: { memberships: true },
     });
+
     if (!row) return null;
     return this.toUser(row);
   }
 
-  async findByEmail(email: string): Promise<User | null> {
+  async findByEmail(email: string): Promise<AuthenticatedUser | null> {
     const normalized = email.trim().toLowerCase();
     const row = await this.db.query.user.findFirst({
       where: { email: normalized },
+      with: {
+        memberships: true,
+      },
     });
     if (!row) return null;
     return this.toUser(row);
@@ -35,10 +40,13 @@ export class UsersRepository {
 
   async findCredentials(
     email: string,
-  ): Promise<{ user: User; passwordHash: string } | null> {
+  ): Promise<{ user: AuthenticatedUser; passwordHash: string } | null> {
     const normalized = email.trim().toLowerCase();
     const row = await this.db.query.user.findFirst({
       where: { email: normalized },
+      with: {
+        memberships: true,
+      },
     });
     if (!row) return null;
     return {
@@ -64,13 +72,14 @@ export class UsersRepository {
     return !!updated;
   }
 
-  private toUser(row: typeof userTable.$inferSelect): User {
+  private toUser(row: User & { memberships: Member[] }): AuthenticatedUser {
     return {
       id: row.id,
       name: row.name,
       email: row.email,
       emailVerified: row.emailVerified,
       platformRole: row.platformRole,
+      institutionId: row.memberships[0].institutionId,
     };
   }
 }

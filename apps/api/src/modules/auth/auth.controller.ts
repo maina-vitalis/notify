@@ -191,6 +191,7 @@ export class AuthController {
    */
   @Get(['me', 'get-session'])
   async me(@CurrentUser() currentUser: User) {
+    console.log(currentUser, 'me');
     const membership = await this.db.query.member.findFirst({
       where: { userId: currentUser.id },
       with: { institution: true },

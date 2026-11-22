@@ -4,6 +4,7 @@ export interface User {
   email: string;
   emailVerified: boolean;
   platformRole: 'user' | 'super_admin';
+  institutionId: string;
 }
 
 declare module '@nestjs/authentication' {

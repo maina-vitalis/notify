@@ -44,3 +44,6 @@ export const institutionDomain = pgTable('institution_domains', {
   domain: varchar('domain', { length: 255 }).notNull().unique(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+export type Institution = typeof institution.$inferSelect;
+export type NewInstitution = typeof institution.$inferInsert;
