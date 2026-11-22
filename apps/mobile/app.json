@@ -35,6 +35,13 @@
           "imageWidth": 150
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/foreground.png",
+          "color": "#1E40AF"
+        }
+      ],
       "expo-web-browser",
       "expo-image",
       "expo-font",
