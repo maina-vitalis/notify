@@ -9,12 +9,14 @@ import { queryClient } from "@/lib/query-client";
 import { NAV_THEME } from "@/lib/theme";
 import "../global.css";
 import { useMobileAuthStore } from "@/lib/stores/auth-store";
+import { usePushNotification } from "@/features/notifications/hooks/usePushNotication";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const isAuthenticated = useMobileAuthStore((s) => s.isAuthenticated);
+  usePushNotification();
 
   useEffect(() => {
     SplashScreen.hideAsync();

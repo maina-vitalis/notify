@@ -22,7 +22,7 @@ import {
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
-  @Post('tokens')
+  @Post('token')
   @HttpCode(HttpStatus.NO_CONTENT)
   async registerToken(
     @CurrentUser() user: User,
