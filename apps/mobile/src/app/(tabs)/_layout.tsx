@@ -1,8 +1,11 @@
 import { Tabs } from "expo-router";
 import { Platform } from "react-native";
 import { CreditCard, Clock, Settings } from "@/components/icons";
+import { usePushNotification } from "@/features/notifications/hooks/usePushNotication";
 
 export default function TabsLayout() {
+  usePushNotification();
+
   return (
     <Tabs
       screenOptions={{

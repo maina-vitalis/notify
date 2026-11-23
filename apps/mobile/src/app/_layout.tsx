@@ -16,7 +16,6 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const isAuthenticated = useMobileAuthStore((s) => s.isAuthenticated);
-  usePushNotification();
 
   useEffect(() => {
     SplashScreen.hideAsync();
