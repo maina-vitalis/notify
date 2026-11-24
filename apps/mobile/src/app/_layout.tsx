@@ -10,6 +10,7 @@ import { NAV_THEME } from "@/lib/theme";
 import "../global.css";
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 import { Text } from "@/components/ui/text";
+import { StatusBar } from "expo-status-bar";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -28,13 +29,7 @@ export default function RootLayout() {
 
   // Do not mount the navigator until SecureStore hydration completes
   if (!hasHydrated) {
-    return (
-      <SafeAreaView>
-        <View>
-          <Text>Hello world</Text>
-        </View>
-      </SafeAreaView>
-    );
+    return null;
   }
 
   return (
@@ -48,6 +43,7 @@ export default function RootLayout() {
         <ThemeProvider
           value={NAV_THEME[colorScheme === "dark" ? "dark" : "light"]}
         >
+          <StatusBar />
           <Stack
             screenOptions={{
               headerShown: false,
@@ -76,7 +72,6 @@ export default function RootLayout() {
               <Stack.Screen name="(auth)" />
             </Stack.Protected>
           </Stack>
-
           <PortalHost />
         </ThemeProvider>
       </SafeAreaProvider>

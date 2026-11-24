@@ -48,7 +48,7 @@
       "expo-image",
       "expo-font",
       "expo-secure-store",
-      "expo-status-bar"
+      ["expo-status-bar", { "hidden": false }]
     ],
     "experiments": {
       "typedRoutes": true,
