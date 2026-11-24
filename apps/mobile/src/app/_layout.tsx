@@ -46,6 +46,15 @@ export default function RootLayout() {
                   animation: "slide_from_bottom",
                 }}
               />
+
+              <Stack.Screen
+                name="memo/[id]"
+                options={{
+                  headerShown: true,
+                  title: "Memo Details",
+                  headerBackTitle: "Back",
+                }}
+              />
             </Stack.Protected>
 
             <Stack.Screen name="(auth)" />
