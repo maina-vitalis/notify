@@ -4,12 +4,12 @@ import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { Storage } from "@/lib/storage/storage";
-import { useMobileAuthStore } from "@/lib/stores/auth-store";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { registerToken } from "../api/notification.api";
 import { MemoNotificationData } from "../types/notification";
+import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 
 export const ANDROID_NOTIFICATION_CHANNEL_ID = "default";
 

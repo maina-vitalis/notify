@@ -1,21 +1,19 @@
 import { mobileApiClient } from "@/lib/api-client";
-import { useMobileAuthStore } from "@/lib/stores/auth-store";
 import type { SignUpFormData, SignUpResponse } from "../types";
+import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 
 /**
  * Sign up request handler using Axios & Zustand.
  * Automatically provisions newly registered users with the 'trainee' role.
  */
-export async function signUp(
-  data: SignUpFormData,
-): Promise<SignUpResponse> {
+export async function signUp(data: SignUpFormData): Promise<SignUpResponse> {
   try {
     const res = await mobileApiClient.post<{
       user: {
         id: string;
         email: string;
         name: string;
-        platformRole: 'user' | 'super_admin';
+        platformRole: "user" | "super_admin";
       };
       member: {
         id: string;
@@ -27,7 +25,7 @@ export async function signUp(
         code: string;
       };
       accessToken: string;
-    }>('/auth/register', {
+    }>("/auth/register", {
       name: data.fullName.trim(),
       email: data.email.trim(),
       password: data.password,

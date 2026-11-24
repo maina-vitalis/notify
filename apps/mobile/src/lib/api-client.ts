@@ -1,13 +1,13 @@
-import axios from 'axios';
-import { useMobileAuthStore } from './stores/auth-store';
+import axios from "axios";
+import { useMobileAuthStore } from "./zustand-store/auth-store";
 
 export const API_URL =
-  process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000';
+  process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
 
 export const mobileApiClient = axios.create({
   baseURL: API_URL,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 

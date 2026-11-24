@@ -1,5 +1,5 @@
 import { SettingsScreen } from "@/features/settings";
-import { useMobileAuthStore } from "@/lib/stores/auth-store";
+import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 
 export default function SettingsTab() {
   const handleSignOut = () => {

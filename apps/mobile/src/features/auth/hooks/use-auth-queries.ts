@@ -5,7 +5,7 @@ import {
   type MobileUser,
   type MobileMember,
   type MobileInstitution,
-} from "../../../lib/stores/auth-store";
+} from "@/lib/zustand-store/auth-store";
 
 interface RegisterPayload {
   name: string;

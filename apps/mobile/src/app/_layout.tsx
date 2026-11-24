@@ -8,8 +8,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 import { NAV_THEME } from "@/lib/theme";
 import "../global.css";
-import { useMobileAuthStore } from "@/lib/stores/auth-store";
 import { usePushNotification } from "@/features/notifications/hooks/usePushNotication";
+import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 
 SplashScreen.preventAutoHideAsync();
 

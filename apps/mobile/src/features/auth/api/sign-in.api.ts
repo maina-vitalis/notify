@@ -1,6 +1,6 @@
 import { mobileApiClient } from "@/lib/api-client";
-import { useMobileAuthStore } from "@/lib/stores/auth-store";
 import type { SignInFormData, SignInResponse } from "../types";
+import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 
 export class AuthError extends Error {
   email?: string;

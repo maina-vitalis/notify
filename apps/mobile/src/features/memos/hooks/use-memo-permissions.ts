@@ -1,4 +1,4 @@
-import { useMobileAuthStore } from "@/lib/stores/auth-store";
+import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 
 const ROLE_RANK: Record<string, number> = {
   admin: 7,
