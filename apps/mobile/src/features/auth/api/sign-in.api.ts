@@ -41,18 +41,20 @@ export async function signIn(data: SignInFormData): Promise<SignInResponse> {
       } | null;
 
       accessToken: string;
+      refreshToken: string;
     }>("/auth/login", {
       email: data.email.trim(),
       password: data.password,
     });
 
-    const { user, member, institution, accessToken } = res.data;
+    const { user, member, institution, accessToken, refreshToken } = res.data;
 
     useMobileAuthStore.getState().setAuth({
       user,
       member,
       institution,
       accessToken,
+      refreshToken,
     });
 
     return {

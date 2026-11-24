@@ -6,16 +6,15 @@ import {
 } from "zustand/middleware";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
+import { tokenStorage } from "../token-storage/token-storage";
 
 const secureStorageAdapter: StateStorage = {
   getItem: async (name) => {
     if (Platform.OS === "web") {
       return typeof window !== "undefined" ? localStorage.getItem(name) : null;
     }
-
     return SecureStore.getItemAsync(name);
   },
-
   setItem: async (name, value) => {
     if (Platform.OS === "web") {
       if (typeof window !== "undefined") {
@@ -23,10 +22,8 @@ const secureStorageAdapter: StateStorage = {
       }
       return;
     }
-
     await SecureStore.setItemAsync(name, value);
   },
-
   removeItem: async (name) => {
     if (Platform.OS === "web") {
       if (typeof window !== "undefined") {
@@ -34,7 +31,6 @@ const secureStorageAdapter: StateStorage = {
       }
       return;
     }
-
     await SecureStore.deleteItemAsync(name);
   },
 };
@@ -62,6 +58,7 @@ interface AuthState {
   member: MobileMember | null;
   institution: MobileInstitution | null;
   accessToken: string | null;
+  refreshToken: string | null;
   isAuthenticated: boolean;
   pushToken: string | null;
   hasHydrated: boolean;
@@ -71,11 +68,14 @@ interface AuthState {
     member: MobileMember | null;
     institution: MobileInstitution | null;
     accessToken: string;
-  }) => void;
+    refreshToken: string;
+  }) => Promise<void>;
 
+  setTokens: (accessToken: string, refreshToken: string) => Promise<void>;
+  hydrateTokens: () => Promise<void>;
   setPushToken: (token: string | null) => void;
   setHasHydrated: (state: boolean) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 export const useMobileAuthStore = create<AuthState>()(
@@ -85,39 +85,84 @@ export const useMobileAuthStore = create<AuthState>()(
       member: null,
       institution: null,
       accessToken: null,
+      refreshToken: null,
       isAuthenticated: false,
       pushToken: null,
       hasHydrated: false,
 
-      setAuth: ({ user, member, institution, accessToken }) =>
+      setAuth: async ({
+        user,
+        member,
+        institution,
+        accessToken,
+        refreshToken,
+      }) => {
+        await tokenStorage.setTokens(accessToken, refreshToken);
         set({
           user,
           member,
           institution,
           accessToken,
+          refreshToken,
           isAuthenticated: true,
-        }),
+        });
+      },
+
+      setTokens: async (accessToken, refreshToken) => {
+        await tokenStorage.setTokens(accessToken, refreshToken);
+        set({ accessToken, refreshToken, isAuthenticated: true });
+      },
+
+      hydrateTokens: async () => {
+        try {
+          const { accessToken, refreshToken } = await tokenStorage.getTokens();
+          set((state) => ({
+            accessToken,
+            refreshToken,
+            isAuthenticated: Boolean(accessToken && refreshToken && state.user),
+          }));
+        } catch {
+          set({
+            accessToken: null,
+            refreshToken: null,
+            isAuthenticated: false,
+          });
+        }
+      },
 
       setPushToken: (pushToken) => set({ pushToken }),
-
       setHasHydrated: (hasHydrated) => set({ hasHydrated }),
 
-      logout: () =>
+      logout: async () => {
+        await tokenStorage.clearTokens();
         set({
           user: null,
           member: null,
           institution: null,
           accessToken: null,
+          refreshToken: null,
           isAuthenticated: false,
           pushToken: null,
-        }),
+        });
+      },
     }),
     {
       name: "notify-mobile-auth",
       storage: createJSONStorage(() => secureStorageAdapter),
 
-      onRehydrateStorage: () => (state) => {
-        state?.setHasHydrated(true);
+      // Keep JWTs out of the combined JSON blob so Android SecureStore never hits the 2KB limit
+      partialize: (state) => ({
+        user: state.user,
+        member: state.member,
+        institution: state.institution,
+        pushToken: state.pushToken,
+      }),
+
+      onRehydrateStorage: () => async (state) => {
+        if (state) {
+          await state.hydrateTokens();
+          state.setHasHydrated(true);
+        }
       },
     },
   ),

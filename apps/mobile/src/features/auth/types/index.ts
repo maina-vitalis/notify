@@ -28,7 +28,6 @@ export interface SignInResponse {
 
 export interface SignUpResponse {
   user: AuthUser;
-  token: string;
 }
 
 export * from "./otp.types";

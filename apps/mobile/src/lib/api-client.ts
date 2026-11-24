@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { useMobileAuthStore } from "./zustand-store/auth-store";
 
 export const API_URL =
@@ -10,6 +10,19 @@ export const mobileApiClient = axios.create({
     "Content-Type": "application/json",
   },
 });
+
+// Separate bare Axios instance for refresh calls so interceptors don't loop
+const refreshClient = axios.create({
+  baseURL: API_URL,
+  headers: { "Content-Type": "application/json" },
+});
+
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
+
+// Single-flight lock so parallel 401s only trigger ONE refresh request
+let refreshPromise: Promise<string> | null = null;
 
 // Request interceptor: attach Bearer token from Zustand store
 mobileApiClient.interceptors.request.use(
@@ -26,10 +39,58 @@ mobileApiClient.interceptors.request.use(
 // Response interceptor: automatically logout on 401
 mobileApiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      useMobileAuthStore.getState().logout();
+  async (error: AxiosError) => {
+    const originalRequest = error.config as RetryableRequestConfig | undefined;
+
+    if (
+      !originalRequest ||
+      error.response?.status !== 401 ||
+      originalRequest._retry
+    ) {
+      return Promise.reject(error);
     }
-    return Promise.reject(error);
+
+    // do not refresh if the login or refresh endpoint returned error 401
+    if (
+      originalRequest.url?.includes("/auth/login") ||
+      originalRequest.url?.includes("/auth/refresh")
+    ) {
+      return Promise.reject("error");
+    }
+
+    try {
+      if (!refreshPromise) {
+        refreshPromise = (async () => {
+          const { refreshToken, setTokens, logout } =
+            useMobileAuthStore.getState();
+
+          if (!refreshToken) {
+            await logout();
+            throw new Error("No refresh token available");
+          }
+
+          try {
+            const { data } = await refreshClient.post<{
+              accessToken: string;
+              refreshToken: string;
+            }>("/auth/refresh", { refreshToken });
+
+            await setTokens(data.accessToken, data.refreshToken);
+            return data.accessToken;
+          } catch (refreshError) {
+            await logout();
+            throw refreshError;
+          } finally {
+            refreshPromise = null;
+          }
+        })();
+      }
+
+      const newAccessToken = await refreshPromise;
+      originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+      return mobileApiClient(originalRequest);
+    } catch (error) {
+      return Promise.reject(error);
+    }
   },
 );
