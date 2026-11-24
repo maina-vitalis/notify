@@ -49,7 +49,7 @@ export async function signIn(data: SignInFormData): Promise<SignInResponse> {
 
     const { user, member, institution, accessToken, refreshToken } = res.data;
 
-    useMobileAuthStore.getState().setAuth({
+    await useMobileAuthStore.getState().setAuth({
       user,
       member,
       institution,

@@ -1,25 +1,41 @@
 import { useEffect } from "react";
 import { Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useColorScheme } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useColorScheme, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { PortalHost } from "@rn-primitives/portal";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 import { NAV_THEME } from "@/lib/theme";
 import "../global.css";
-import { usePushNotification } from "@/features/notifications/hooks/usePushNotication";
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
+import { Text } from "@/components/ui/text";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  const isAuthenticated = useMobileAuthStore((s) => s.isAuthenticated);
+  const { isAuthenticated, hasHydrated } = useMobileAuthStore();
+
+  console.log(hasHydrated, "hydration");
+  console.log(isAuthenticated, "authentication");
 
   useEffect(() => {
-    SplashScreen.hideAsync();
-  }, []);
+    if (hasHydrated) {
+      SplashScreen.hideAsync();
+    }
+  }, [hasHydrated]);
+
+  // Do not mount the navigator until SecureStore hydration completes
+  if (!hasHydrated) {
+    return (
+      <SafeAreaView>
+        <View>
+          <Text>Hello world</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -46,7 +62,6 @@ export default function RootLayout() {
                   animation: "slide_from_bottom",
                 }}
               />
-
               <Stack.Screen
                 name="memo/[id]"
                 options={{
@@ -57,7 +72,9 @@ export default function RootLayout() {
               />
             </Stack.Protected>
 
-            <Stack.Screen name="(auth)" />
+            <Stack.Protected guard={!isAuthenticated}>
+              <Stack.Screen name="(auth)" />
+            </Stack.Protected>
           </Stack>
 
           <PortalHost />

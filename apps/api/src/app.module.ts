@@ -55,7 +55,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
             'super-secret-default-key-at-least-32-chars-long!',
           issuer: 'notify-api',
           audience: 'notify',
-          ttl: '15m',
+          ttl: '15s',
         },
         refreshToken: {
           ttl: '30d',

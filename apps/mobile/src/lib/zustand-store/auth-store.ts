@@ -159,9 +159,10 @@ export const useMobileAuthStore = create<AuthState>()(
       }),
 
       onRehydrateStorage: () => async (state) => {
-        if (state) {
-          await state.hydrateTokens();
-          state.setHasHydrated(true);
+        try {
+          await state?.hydrateTokens();
+        } finally {
+          state?.setHasHydrated(true);
         }
       },
     },

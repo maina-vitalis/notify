@@ -9,6 +9,7 @@ export const pushTokenSchema = z.object({
       'Invalid Expo push token format',
     ),
   platform: z.enum(['ios', 'android']),
+  deviceId: z.string().min(1),
 });
 
 export const deactivateTokenSchema = z.object({

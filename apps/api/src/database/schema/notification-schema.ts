@@ -23,6 +23,7 @@ export const pushTokens = pgTable(
       .notNull()
       .references(() => member.id),
 
+    deviceId: text('device_id').notNull(),
     token: text('token').notNull().unique(),
     platform: text('platform').notNull(),
     isActive: boolean('is_active').default(true).notNull(),
@@ -30,7 +31,10 @@ export const pushTokens = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (table) => [
-    uniqueIndex('push_tokens_member_token_idx').on(table.memberId, table.token),
+    uniqueIndex('push_tokens_member_token_idx').on(
+      table.memberId,
+      table.deviceId,
+    ),
     index('push_tokens_institution_active_idx').on(
       table.institutionId,
       table.isActive,
