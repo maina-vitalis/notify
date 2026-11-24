@@ -14,6 +14,7 @@ export const pushTokenSchema = z.object({
 
 export const deactivateTokenSchema = z.object({
   token: z.string().min(1),
+  deviceId: z.string().min(1),
 });
 
 export class RegisterPushTokenDto extends createZodDto(pushTokenSchema) {}

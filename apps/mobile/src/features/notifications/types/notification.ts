@@ -3,6 +3,7 @@ export type PushPlatform = "ios" | "android";
 export interface RegisterPushToken {
   token: string;
   platform: PushPlatform;
+  deviceId: string;
 }
 
 export interface DeactivatePushToken {

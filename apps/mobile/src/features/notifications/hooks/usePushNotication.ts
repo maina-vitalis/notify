@@ -127,7 +127,7 @@ export function usePushNotification() {
       await registerToken({
         token,
         platform: Platform.OS === "ios" ? "ios" : "android",
-        // deviceId: resolveDeviceId(),
+        deviceId: resolveDeviceId(),
       });
 
       syncedTokenRef.current = token;

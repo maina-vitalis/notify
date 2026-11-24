@@ -25,12 +25,19 @@ export class NotificationsService {
     memberId: string,
     token: string,
     platform: 'ios' | 'android',
+    deviceId: string,
   ) {
     //reclaim the token if the device was being used by another account
     await this.db
       .update(pushTokens)
       .set({ isActive: false })
-      .where(and(eq(pushTokens.token, token), eq(pushTokens.isActive, true)));
+      .where(
+        and(
+          eq(pushTokens.token, token),
+          eq(pushTokens.isActive, true),
+          eq(pushTokens.deviceId, deviceId),
+        ),
+      );
 
     //update the token
     await this.db
@@ -40,6 +47,7 @@ export class NotificationsService {
         memberId,
         platform,
         token,
+        deviceId,
         isActive: true,
         lastUsedAt: new Date(),
       })
@@ -49,6 +57,7 @@ export class NotificationsService {
           institutionId,
           platform,
           memberId,
+          deviceId,
           isActive: true,
           lastUsedAt: new Date(),
         },
@@ -64,12 +73,20 @@ export class NotificationsService {
   }
 
   //deactivate member tokens
-  async deactivateMemberToken(memberId: string, token: string) {
+  async deactivateMemberToken(
+    memberId: string,
+    token: string,
+    deviceId: string,
+  ) {
     await this.db
       .update(pushTokens)
       .set({ isActive: false })
       .where(
-        and(eq(pushTokens.memberId, memberId), eq(pushTokens.token, token)),
+        and(
+          eq(pushTokens.memberId, memberId),
+          eq(pushTokens.token, token),
+          eq(pushTokens.deviceId, deviceId),
+        ),
       );
   }
 

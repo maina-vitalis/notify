@@ -39,6 +39,7 @@ export class NotificationsController {
       user.memberId,
       dto.token,
       dto.platform,
+      dto.deviceId,
     );
   }
 
@@ -56,6 +57,7 @@ export class NotificationsController {
     await this.notificationsService.deactivateMemberToken(
       user.memberId,
       dto.token,
+      dto.deviceId,
     );
   }
 }

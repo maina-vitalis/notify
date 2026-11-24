@@ -1,0 +1,94 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "eedcba2b-9d25-4d96-815f-2042e232b25b",
+  "prevIds": [
+    "aede1c03-5c0e-49d3-9acd-3f17bde4fc69"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "push_tokens",
+        "device_id"
+      ],
+      "writes": [
+        "s|col|public.push_tokens.device_id",
+        "n|col|public.push_tokens.device_id",
+        "e|col|public.push_tokens.device_id"
+      ],
+      "reads": [
+        "n|tbl|public.push_tokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "push_tokens",
+        "push_tokens_member_token_idx"
+      ],
+      "writes": [
+        "s|idx|public.push_tokens_member_token_idx",
+        "n|idx|public.push_tokens_member_token_idx",
+        "e|idx|public.push_tokens_member_token_idx",
+        "n|rel|public.push_tokens_member_token_idx"
+      ],
+      "reads": [
+        "n|tbl|public.push_tokens",
+        "n|sch|public",
+        "n|col|public.push_tokens.member_id",
+        "n|col|public.push_tokens.device_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.push_tokens.member_id.token"
+      ],
+      "sqlHash": "a7dfba8c3f3e6449"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "push_tokens",
+        "name": "device_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"push_tokens_member_token_idx\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "device_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ]
+      }
+    }
+  ]
+}
