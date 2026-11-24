@@ -1,16 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useColorScheme, View } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PortalHost } from "@rn-primitives/portal";
 import { QueryClientProvider } from "@tanstack/react-query";
+
 import { queryClient } from "@/lib/query-client";
 import { NAV_THEME } from "@/lib/theme";
-import "../global.css";
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
-import { Text } from "@/components/ui/text";
 import { StatusBar } from "expo-status-bar";
+
+import "../global.css";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -18,63 +19,67 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
   const { isAuthenticated, hasHydrated } = useMobileAuthStore();
 
-  console.log(hasHydrated, "hydration");
-  console.log(isAuthenticated, "authentication");
+  const [rootViewLaidOut, setRootViewLaidOut] = useState(false);
+  const splashHidden = useRef(false);
+
+  const onLayoutRootView = useCallback(() => {
+    setRootViewLaidOut(true);
+  }, []);
 
   useEffect(() => {
-    if (hasHydrated) {
+    if (hasHydrated && rootViewLaidOut && !splashHidden.current) {
+      splashHidden.current = true;
       SplashScreen.hideAsync();
     }
-  }, [hasHydrated]);
+  }, [hasHydrated, rootViewLaidOut]);
 
-  // Do not mount the navigator until SecureStore hydration completes
   if (!hasHydrated) {
     return null;
   }
 
-  return (
-    <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider
-        style={{
-          flex: 1,
-          backgroundColor: "#09090b",
-        }}
-      >
-        <ThemeProvider
-          value={NAV_THEME[colorScheme === "dark" ? "dark" : "light"]}
-        >
-          <StatusBar />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-            }}
-          >
-            <Stack.Protected guard={isAuthenticated}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen
-                name="create-memo"
-                options={{
-                  presentation: "card",
-                  animation: "slide_from_bottom",
-                }}
-              />
-              <Stack.Screen
-                name="memo/[id]"
-                options={{
-                  headerShown: true,
-                  title: "Memo Details",
-                  headerBackTitle: "Back",
-                }}
-              />
-            </Stack.Protected>
+  const theme = NAV_THEME[colorScheme === "dark" ? "dark" : "light"];
 
-            <Stack.Protected guard={!isAuthenticated}>
-              <Stack.Screen name="(auth)" />
-            </Stack.Protected>
-          </Stack>
-          <PortalHost />
-        </ThemeProvider>
-      </SafeAreaProvider>
-    </QueryClientProvider>
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: `${theme.dark ? "#09090b" : "#f9f9fb"}`,
+      }}
+      onLayout={onLayoutRootView}
+    >
+      <QueryClientProvider client={queryClient}>
+        <SafeAreaProvider>
+          <ThemeProvider value={theme}>
+            <StatusBar />
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Protected guard={isAuthenticated}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen
+                  name="create-memo"
+                  options={{
+                    presentation: "card",
+                    animation: "slide_from_bottom",
+                  }}
+                />
+                <Stack.Screen
+                  name="memo/[id]"
+                  options={{
+                    headerShown: true,
+                    title: "Memo Details",
+                    headerBackTitle: "Back",
+                  }}
+                />
+              </Stack.Protected>
+
+              <Stack.Protected guard={!isAuthenticated}>
+                <Stack.Screen name="(auth)" />
+              </Stack.Protected>
+            </Stack>
+
+            <PortalHost />
+          </ThemeProvider>
+        </SafeAreaProvider>
+      </QueryClientProvider>
+    </View>
   );
 }

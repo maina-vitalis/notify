@@ -2,9 +2,11 @@ import { Tabs } from "expo-router";
 import { Platform } from "react-native";
 import { CreditCard, Clock, Settings } from "@/components/icons";
 import { usePushNotification } from "@/features/notifications/hooks/usePushNotication";
+import { useColorScheme } from "nativewind";
 
 export default function TabsLayout() {
   usePushNotification();
+  const { colorScheme } = useColorScheme();
 
   return (
     <Tabs
@@ -18,9 +20,9 @@ export default function TabsLayout() {
             default: "#09090b",
           }),
           backgroundColor: Platform.select({
-            ios: "#09090b",
-            android: "#09090b",
-            default: "#09090b",
+            ios: `${colorScheme === "dark" ? "#09090b" : "#fff"}`,
+            android: `${colorScheme === "dark" ? "#09090b" : "#fff"}`,
+            default: `${colorScheme === "dark" ? "#09090b" : "#fff"}`,
           }),
           height: Platform.select({ ios: 88, android: 68, default: 68 }),
           paddingBottom: Platform.select({ ios: 28, android: 10, default: 10 }),
@@ -28,13 +30,14 @@ export default function TabsLayout() {
           elevation: 0,
           shadowOpacity: 0,
         },
-        tabBarActiveTintColor: "#f4f4f4",
+        tabBarActiveTintColor: `${colorScheme === "dark" ? "#f4f4f4" : "#000"}`,
         tabBarInactiveTintColor: "hsl(252 2% 47%)",
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: "600",
           marginTop: 2,
         },
+        animation: "fade",
       }}
     >
       <Tabs.Screen
