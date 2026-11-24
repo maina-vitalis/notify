@@ -18,7 +18,7 @@ import {
   RegisterPushTokenDto,
 } from './dto/push-token.dto.js';
 
-@Controller('notifications')
+@Controller('notification')
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 

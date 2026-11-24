@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "251435670111",
+    "project_id": "notify-fabec",
+    "storage_bucket": "notify-fabec.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:251435670111:android:0b200cd51cb458608b59ea",
+        "android_client_info": {
+          "package_name": "com.vitalis.notify"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCy0BGYJIEglCFN5nlvusdx8TbXxBV1YCg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
