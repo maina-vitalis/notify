@@ -76,8 +76,9 @@ import { BullModule } from '@nestjs/bullmq';
             port: Number(parsed.port || 6379),
             username: parsed.username || undefined,
             password: parsed.password || undefined,
-            // Enable TLS automatically when using rediss:// (e.g., Upstash / Railway / AWS)
-            tls: parsed.protocol === 'rediss:' ? {} : undefined,
+            ...(parsed.protocol === 'rediss:' && {
+              tls: { rejectUnauthorized: false }, // Heroku Redis uses a self-signed cert
+            }),
             maxRetriesPerRequest: null,
             enableReadyCheck: false,
           },
