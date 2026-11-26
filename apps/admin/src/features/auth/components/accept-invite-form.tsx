@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
 import {
   Card,
   CardHeader,
@@ -26,27 +26,20 @@ import {
   type AcceptInviteSchemaType,
 } from "../schemas/accept-invite.schema";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import {
+import Link from "next/link";import {
   useAcceptInvitation,
   useInvitationDetails,
-} from "@/features/hooks/use-auth";
+} from "../hooks/use-auth";
 
 interface AcceptInviteFormProps {
   token: string | null;
 }
 
 export function AcceptInviteForm({ token }: AcceptInviteFormProps) {
-  const router = useRouter();
-
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
-  const {
-    mutate: acceptInvitation,
-    isPending: acceptIspending,
-    error: acceptError,
-  } = useAcceptInvitation();
+  const { mutate: acceptInvitation, error: acceptError } = useAcceptInvitation();
 
   const {
     data: inviteData,

@@ -22,7 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { loginSchema, type LoginSchemaType } from "../schemas/login.schema";
-import { useAdminLogin } from "@/features/hooks/use-auth";
+import { useAdminLogin } from "../hooks/use-auth";
 
 interface LoginFormProps {
   isLoading?: boolean;

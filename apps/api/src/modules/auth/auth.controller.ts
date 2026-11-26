@@ -4,7 +4,6 @@ import {
   ForbiddenException,
   Get,
   HttpCode,
-  NotFoundException,
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -20,7 +19,6 @@ import type { User } from '../users/user.interface.js';
 import { CredentialsService } from './credentials.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
-import { sendOtpEmail } from '../../lib/mail.js';
 import { OtpService } from './otp.service.js';
 import { SendOtpDto } from './dto/send-otp.dto.js';
 import { VerifyOtpDto } from './dto/verify-otp.dto.js';

@@ -9,9 +9,11 @@ export function LoginScreen() {
   const router = useRouter();
   const { isAuthenticated, user } = useAdminAuthStore();
 
-  if (isAuthenticated && user) {
-    router.push("/dashboard");
-  }
+  React.useEffect(() => {
+    if (isAuthenticated && user) {
+      router.push("/dashboard");
+    }
+  }, [isAuthenticated, user, router]);
 
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 bg-background text-foreground">

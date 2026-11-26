@@ -28,8 +28,8 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useAdminAuthStore } from "@/lib/stores/auth-store";
-import { useAdminLogout, useCurrentUser } from "@/features/hooks/use-auth";
-import logo from "../../../public/logo.png";
+import { useAdminLogout, useCurrentUser } from "@/features/auth";
+import logo from "@/assets/logo.png";
 
 const navigationItems = [
   {

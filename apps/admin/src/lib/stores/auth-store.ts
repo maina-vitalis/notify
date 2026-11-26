@@ -32,12 +32,14 @@ interface AdminAuthState {
   member: AdminMember | null;
   institution: AdminInstitution | null;
   isAuthenticated: boolean;
+  _hasHydrated: boolean;
 
   setAuth: (payload: {
     user: AdminUser;
     member: AdminMember | null;
     institution: AdminInstitution | null;
   }) => void;
+  setHasHydrated: (state: boolean) => void;
 
   logout: () => void;
 }
@@ -49,6 +51,7 @@ export const useAdminAuthStore = create<AdminAuthState>()(
       member: null,
       institution: null,
       isAuthenticated: false,
+      _hasHydrated: false,
 
       setAuth: ({ institution, member, user }) => {
         set({
@@ -57,6 +60,10 @@ export const useAdminAuthStore = create<AdminAuthState>()(
           institution,
           isAuthenticated: true,
         });
+      },
+
+      setHasHydrated: (hydrated) => {
+        set({ _hasHydrated: hydrated });
       },
 
       logout: () => {
@@ -76,6 +83,9 @@ export const useAdminAuthStore = create<AdminAuthState>()(
         member: state.member,
         institution: state.institution,
       }),
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
     },
   ),
 );

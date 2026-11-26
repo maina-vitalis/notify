@@ -1,3 +1,5 @@
+"use client";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAdminAuthStore } from "@/lib/stores/auth-store";
 import { useRouter } from "next/navigation";
@@ -7,7 +9,7 @@ import {
   getInvitationDetails,
   LoginPayload,
   signInAdmin,
-} from "../auth";
+} from "../api/auth.api";
 import { apiClient } from "@/lib/api-client";
 
 export function useAdminLogin() {
@@ -35,7 +37,11 @@ export function useAdminLogin() {
         institution: data.institution,
       });
 
-      queryClient.setQueryData(["currentUser"], data.user);
+      queryClient.setQueryData(["currentUser"], {
+        user: data.user,
+        member: data.member,
+        institution: data.institution,
+      });
       router.push("/dashboard");
     },
   });
