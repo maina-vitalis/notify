@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { apiClient } from "@/lib/api/client";
-import { useAuthStore, type SuperAdminUser } from "@/lib/stores/auth.store";
+import { apiClient } from "@/lib/api-client";
+import { useAuthStore, type SuperAdminUser } from "@/lib/stores/auth-store";
 import { signInSuperAdmin } from "../api/auth.api";
 
 export function useLogin() {

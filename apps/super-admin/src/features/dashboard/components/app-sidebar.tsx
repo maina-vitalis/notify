@@ -25,9 +25,9 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/features/auth";
 import Image from "next/image";
-import logo from "../../../public/logo.png";
+import logo from "@/assets/logo.png";
 
 const navigationItems = [
   {

@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/features/auth";
 import {
   provisionInstitutionSchema,
   type ProvisionInstitutionSchemaType,

@@ -1,5 +1,5 @@
-import { apiClient } from "@/lib/api/client";
-import { useAuthStore } from "@/lib/stores/auth.store";
+import { apiClient } from "@/lib/api-client";
+import { useAuthStore } from "@/lib/stores/auth-store";
 import type { SuperAdminLoginCredentials } from "../types/auth.types";
 
 export class AuthError extends Error {

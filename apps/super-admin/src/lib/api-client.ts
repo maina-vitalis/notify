@@ -1,6 +1,6 @@
 import axios from "axios";
 import { redirect } from "next/navigation";
-import { useAuthStore } from "../stores/auth.store";
+import { useAuthStore } from "./stores/auth-store";
 
 /**
  * Simple, centralized Axios API client for the Super Admin application.

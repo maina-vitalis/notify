@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { ShieldAlert } from "lucide-react";
 
-export default function UnauthorizedPage() {
+export function UnauthorizedScreen() {
   return (
     <div className="flex h-[70vh] w-full items-center justify-center p-4">
       <Card className="max-w-md w-full border-destructive/30 shadow-sm text-center">

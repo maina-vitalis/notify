@@ -21,6 +21,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AppSidebar } from "./app-sidebar";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useAdminAuthStore } from "@/lib/stores/auth-store";
 import { useAdminLogout, useCurrentUser } from "@/features/auth";
 
@@ -75,6 +76,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
+
             {institution?.code && (
               <Badge
                 variant="outline"
