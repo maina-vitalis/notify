@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { NotificationsService } from './notifications.service.js';
 import { NotificationsController } from './notifications.controller.js';
 import { BullModule } from '@nestjs/bullmq';
-import { NOTFOUND } from 'node:dns/promises';
 import { NOTIFICATIONS_QUEUE } from './constants/notification.constants.js';
+import { NotificationProcessor } from './notification.processor.js';
 
 @Module({
   imports: [
@@ -21,6 +21,6 @@ import { NOTIFICATIONS_QUEUE } from './constants/notification.constants.js';
     }),
   ],
   controllers: [NotificationsController],
-  providers: [NotificationsService],
+  providers: [NotificationsService, NotificationProcessor],
 })
 export class NotificationsModule {}

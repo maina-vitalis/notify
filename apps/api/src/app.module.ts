@@ -18,6 +18,7 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { getTrustedOrigins } from './config/cors.js';
 import { MemosModule } from './modules/memos/memos.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { BullModule } from '@nestjs/bullmq';
 
 @Module({
   imports: [
@@ -61,6 +62,29 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
           ttl: '30d',
         },
       }),
+    }),
+
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const redisUrl = configService.getOrThrow<string>('REDIS_URL');
+        const parsed = new URL(redisUrl);
+        return {
+          connection: {
+            host: parsed.hostname,
+            port: Number(parsed.port || 6379),
+            username: parsed.username || undefined,
+            password: parsed.password || undefined,
+            // Enable TLS automatically when using rediss:// (e.g., Upstash / Railway / AWS)
+            tls: parsed.protocol === 'rediss:' ? {} : undefined,
+            maxRetriesPerRequest: null,
+            enableReadyCheck: false,
+          },
+
+          prefix: 'notify:bull',
+        };
+      },
     }),
     UsersModule,
     AuthModule,

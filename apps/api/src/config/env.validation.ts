@@ -4,6 +4,7 @@ export const envSchema = z.object({
   DATABASE_URL: z.string(),
   RESEND_API_KEY: z.string(),
   CORS_ORIGINS: z.string().optional(),
+  REDIS_URL: z.string(),
 });
 
 export type envTypes = z.infer<typeof envSchema>;

@@ -1,159 +1,311 @@
-# Turborepo starter
+# Notify
 
-This Turborepo starter is maintained by the Turborepo core team.
+Notify is a multi-tenant institutional communication platform. Members use the mobile app to read memos and receive push notifications, institution administrators manage members, and platform administrators provision and oversee institutions.
 
-## Using this example
+The repository is a [pnpm workspace](https://pnpm.io/workspaces) managed with [Turborepo](https://turborepo.dev/).
 
-Run the following command:
+## Workspace
 
-```sh
-npx create-turbo@latest
+| Path                         | Application                                | Responsibility                                                                                  |
+| ---------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `apps/api`                   | NestJS 12, Drizzle ORM, PostgreSQL, BullMQ | Authentication, RBAC, institutions, members, memos, email, device tokens, and notification jobs |
+| `apps/mobile`                | Expo 58, React Native, Expo Router         | Cross-platform mobile experience for authentication, memos, history, and notifications          |
+| `apps/admin`                 | Next.js 16, React 19                       | Institution administration dashboard                                                            |
+| `apps/super-admin`           | Next.js 16, React 19                       | Platform administration for users and institutions                                              |
+| `packages/ui`                | React                                      | Shared UI components                                                                            |
+| `packages/typescript-config` | TypeScript                                 | Shared TypeScript configuration                                                                 |
+| `packages/eslint-config`     | ESLint                                     | Shared linting configuration                                                                    |
+
+## Features
+
+- Institution provisioning, domains, invitations, and member registration
+- Role-based access control for institution members
+- Memo publishing and inbox retrieval
+- Email OTP and password-based authentication
+- Session, refresh-token, and email-token persistence in PostgreSQL
+- Push-token registration and deactivation
+- BullMQ jobs for memo dispatch and Expo receipt checks
+- Resend-backed email delivery
+- Separate administrator and platform-super-administrator dashboards
+
+## Requirements
+
+- [Node.js](https://nodejs.org/) 24 or newer
+- [pnpm](https://pnpm.io/installation) 12.23.0 through Corepack
+- [Docker](https://docs.docker.com/get-docker/) with Docker Compose
+- [Bun](https://bun.sh/) for the super-administrator seed script
+- Expo development tooling for iOS/Android native development
+
+Enable Corepack and install dependencies:
+
+```bash
+corepack enable
+pnpm install
 ```
 
-## What's inside?
+## Quick start
 
-This Turborepo includes the following packages/apps:
+### 1. Configure environment variables
 
-### Apps and Packages
+Create the root environment file used by Docker Compose:
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+cp .env.example .env
 ```
 
-Without global `turbo`, use your package manager:
+Create the API environment file:
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+```bash
+cp apps/api/.env.example apps/api/.env
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+Update `apps/api/.env` with working values. A typical local configuration is:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+```env
+DATABASE_URL="postgresql://notify_user:change_me@localhost:5432/notify_db"
+REDIS_URL="redis://localhost:6379"
+PORT="5000"
 
-```sh
-turbo build --filter=docs
+CORS_ORIGINS="http://localhost:3000"
+
+RESEND_API_KEY=""
+EMAIL_FROM="Notify <no-reply@example.com>"
+ADMIN_APP_URL="http://localhost:3001"
+
+SUPER_ADMIN_NAME="Super Administrator"
+SUPER_ADMIN_EMAIL="superadmin@example.com"
+SUPER_ADMIN_PASSWORD="replace-with-a-strong-password"
 ```
 
-Without global `turbo`:
+The database URL must match `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` from the root `.env` file. Make sure `REDIS_URL` is present in `apps/api/.env`; the API validates it during startup.
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+### 2. Start local infrastructure
+
+The Compose file provides PostgreSQL and Redis:
+
+```bash
+docker compose up -d postgres redis
 ```
 
-### Develop
+Inspect or stop the services with:
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
+```bash
+docker compose ps
+docker compose down
 ```
 
-Without global `turbo`, use your package manager:
+### 3. Apply database migrations
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
+```bash
+pnpm --filter api db:migrate
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+To create or update a super-administrator account:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
+```bash
+pnpm --filter api db:seed:super-admin
 ```
 
-Without global `turbo`:
+The seed command creates the account or updates the existing account with the same email.
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+### 4. Start the applications
+
+Run every workspace development server:
+
+```bash
+pnpm dev
 ```
 
-### Remote Caching
+Or run an application independently:
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+| Application           | Command                         | Default URL               |
+| --------------------- | ------------------------------- | ------------------------- |
+| API                   | `pnpm --filter api dev`         | `http://localhost:5000`   |
+| Admin dashboard       | `pnpm --filter admin dev`       | `http://localhost:3000`   |
+| Super-admin dashboard | `pnpm --filter super-admin dev` | `http://localhost:3000`   |
+| Mobile app            | `pnpm --filter mobile dev`      | Expo prints the Metro URL |
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+Both Next.js applications use port `3000` by default. API invitation links default to `http://localhost:3001`, so assign distinct ports when running both dashboards:
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
+```bash
+PORT=3001 pnpm --filter admin dev
+PORT=3002 pnpm --filter super-admin dev
 ```
 
-Without global `turbo`, use your package manager:
+Set `ADMIN_APP_URL` to the URL used by the admin dashboard so invitation links open the correct application.
 
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
+## Environment variables
+
+### API
+
+| Variable               | Required               | Description                                             |
+| ---------------------- | ---------------------- | ------------------------------------------------------- |
+| `DATABASE_URL`         | Yes                    | PostgreSQL connection string used by Drizzle ORM        |
+| `REDIS_URL`            | Yes                    | Redis connection URL used by the BullMQ queue           |
+| `PORT`                 | No                     | API port; defaults to `5000`                            |
+| `RESEND_API_KEY`       | Yes                    | Resend API key used for email delivery                  |
+| `EMAIL_FROM`           | Yes                    | Sender address used by the mail service                 |
+| `ADMIN_APP_URL`        | No                     | Admin URL in invitation links; defaults to port `3001`  |
+| `CORS_ORIGINS`         | Yes in browser clients | Comma-separated list of allowed browser origins         |
+| `JWT_SECRET`           | No                     | Access-token signing key; a development fallback exists |
+| `NODE_ENV`             | No                     | Set to `production` for secure production cookies       |
+| `SUPER_ADMIN_NAME`     | For seeding            | Display name for the seeded super administrator         |
+| `SUPER_ADMIN_EMAIL`    | For seeding            | Email for the seeded super administrator                |
+| `SUPER_ADMIN_PASSWORD` | For seeding            | Password for the seeded super administrator             |
+
+### Web applications
+
+Both web applications use `NEXT_PUBLIC_API_URL` and fall back to `http://localhost:5000`:
+
+```env
+NEXT_PUBLIC_API_URL="http://localhost:5000"
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+### Mobile application
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+The mobile app uses `EXPO_PUBLIC_API_URL` and falls back to `http://localhost:5000`:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
+```env
+EXPO_PUBLIC_API_URL="http://localhost:5000"
 ```
 
-Without global `turbo`:
+When running on a physical device, `localhost` refers to the device. Set this variable to the API's LAN address or public HTTPS URL instead.
 
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
+## Redis and notifications
+
+Redis backs the BullMQ `notifications` queue. The API reads `REDIS_URL`, configures BullMQ globally, and registers the queue in `apps/api/src/modules/notifications/notifications.module.ts`; the processor handles memo dispatch and Expo receipt checks.
+
+Both unencrypted and TLS-enabled Redis URLs are supported:
+
+```env
+REDIS_URL="redis://localhost:6379"
+REDIS_URL="rediss://username:password@redis.example.com:6379"
 ```
 
-## Useful Links
+BullMQ keys use the `notify:bull` prefix. The notification queue requires Redis to be available. Local Redis data is persisted in the `redis_data` Compose volume.
 
-Learn more about the power of Turborepo:
+## Database workflow
 
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+Drizzle schema definitions live in `apps/api/src/database/schema`, and migrations live in `apps/api/src/database/migrations`.
+
+| Command                                 | Purpose                                                      |
+| --------------------------------------- | ------------------------------------------------------------ |
+| `pnpm --filter api db:generate`         | Generate migration files after schema changes                |
+| `pnpm --filter api db:migrate`          | Apply committed migrations                                   |
+| `pnpm --filter api db:push`             | Push schema changes directly; intended for local prototyping |
+| `pnpm --filter api db:seed:super-admin` | Create or update the super-administrator account             |
+
+Use generated migrations for shared development and production environments. Avoid using `db:push` against a shared database.
+
+## Common commands
+
+### Repository-wide
+
+| Command             | Description                                               |
+| ------------------- | --------------------------------------------------------- |
+| `pnpm dev`          | Start all available development servers through Turborepo |
+| `pnpm build`        | Build the API                                             |
+| `pnpm build:mobile` | Export the mobile application for web                     |
+| `pnpm lint`         | Run workspace lint tasks                                  |
+| `pnpm format`       | Format files with Prettier                                |
+
+### API
+
+| Command                        | Description                |
+| ------------------------------ | -------------------------- |
+| `pnpm --filter api dev`        | Start NestJS in watch mode |
+| `pnpm --filter api build`      | Build the API              |
+| `pnpm --filter api start:prod` | Run the compiled API       |
+| `pnpm --filter api lint`       | Lint the API               |
+| `pnpm --filter api test`       | Run unit tests             |
+| `pnpm --filter api test:e2e`   | Run end-to-end tests       |
+| `pnpm --filter api test:cov`   | Run tests with coverage    |
+
+### Web applications
+
+```bash
+pnpm --filter admin dev
+pnpm --filter admin build
+pnpm --filter super-admin dev
+pnpm --filter super-admin build
+```
+
+### Mobile application
+
+```bash
+pnpm --filter mobile dev
+pnpm --filter mobile lint
+pnpm --filter mobile build
+pnpm --filter mobile android
+pnpm --filter mobile ios
+```
+
+## API overview
+
+The API is served without a global route prefix. Main route groups are:
+
+- `/auth` and `/api/auth`
+- `/users`
+- `/admin`
+- `/institutions`
+- `/members`
+- `/memos`
+- `/notification`
+
+The source for each route group is under `apps/api/src/modules`.
+
+## Production build
+
+Build and run the API:
+
+```bash
+pnpm --filter api build
+pnpm --filter api start:prod
+```
+
+For deployment:
+
+- Use managed PostgreSQL and Redis, or provision equivalent services.
+- Set all required API environment variables in the deployment environment.
+- Configure the public API URL for the web and mobile applications.
+- Update `CORS_ORIGINS` with the deployed web origins.
+- Set `REDIS_URL` to the deployed Redis endpoint. Use `rediss://` when the provider requires TLS.
+- Use committed database migrations before starting the new API release.
+
+## Troubleshooting
+
+### Database connection fails
+
+Confirm that PostgreSQL is running and that the root `.env` credentials match the `DATABASE_URL` in `apps/api/.env`:
+
+```bash
+docker compose ps postgres
+docker compose logs postgres
+```
+
+### Redis connection fails
+
+Confirm that Redis is running on the endpoint expected by BullMQ:
+
+```bash
+docker compose ps redis
+docker compose logs redis
+```
+
+The local example expects Redis at `redis://localhost:6379`. Check that `REDIS_URL` in `apps/api/.env` matches the running service.
+
+### The browser reports a CORS error
+
+Add the exact web application origin to `CORS_ORIGINS` in `apps/api/.env`, including the scheme and port.
+
+### The mobile app cannot reach the API
+
+A physical device cannot use the development machine's `localhost`. Set `EXPO_PUBLIC_API_URL` to the API's LAN address or public HTTPS URL and restart Expo.
+
+## Contributing
+
+- Keep app-specific scripts in the relevant `package.json`.
+- Keep shared Turborepo tasks in the root `turbo.json`.
+- Use `pnpm --filter <workspace> <command>` for focused workspace commands.
+- Run the relevant lint and build tasks before submitting changes.
+- Never commit `.env` files or credentials.

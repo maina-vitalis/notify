@@ -35,6 +35,9 @@ async function bootstrap() {
     ],
   });
 
+  // Required so @nestjs/bullmq closes workers and drains active jobs on SIGTERM/SIGINT
+  app.enableShutdownHooks();
+
   const port = Number(process.env.PORT) || 5000;
   await app.listen(port, '0.0.0.0', () => {
     console.log(`Server is running on port ${port}`);
