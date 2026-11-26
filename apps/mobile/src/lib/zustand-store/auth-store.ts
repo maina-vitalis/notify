@@ -5,32 +5,16 @@ import {
   type StateStorage,
 } from "zustand/middleware";
 import * as SecureStore from "expo-secure-store";
-import { Platform } from "react-native";
 import { tokenStorage } from "../token-storage/token-storage";
 
 const secureStorageAdapter: StateStorage = {
   getItem: async (name) => {
-    if (Platform.OS === "web") {
-      return typeof window !== "undefined" ? localStorage.getItem(name) : null;
-    }
     return SecureStore.getItemAsync(name);
   },
   setItem: async (name, value) => {
-    if (Platform.OS === "web") {
-      if (typeof window !== "undefined") {
-        localStorage.setItem(name, value);
-      }
-      return;
-    }
     await SecureStore.setItemAsync(name, value);
   },
   removeItem: async (name) => {
-    if (Platform.OS === "web") {
-      if (typeof window !== "undefined") {
-        localStorage.removeItem(name);
-      }
-      return;
-    }
     await SecureStore.deleteItemAsync(name);
   },
 };

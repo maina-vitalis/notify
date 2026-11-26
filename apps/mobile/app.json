@@ -21,11 +21,6 @@
       "package": "com.vitalis.notify",
       "googleServicesFile": "./google-services.json"
     },
-    "web": {
-      "output": "single",
-      "favicon": "./assets/images/foreground.png",
-      "bundler": "metro"
-    },
     "plugins": [
       "expo-router",
       "expo-image",
@@ -44,7 +39,6 @@
           "color": "#1E40AF"
         }
       ],
-      "expo-web-browser",
       "expo-image",
       "expo-font",
       "expo-secure-store",
@@ -55,11 +49,6 @@
       "reactCompiler": true
     },
     "extra": {
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      },
       "eas": {
         "projectId": "0204ecd7-482a-4dfe-8ce7-245c47a95822"
       }
