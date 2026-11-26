@@ -25,8 +25,8 @@ import {
   acceptInviteSchema,
   type AcceptInviteSchemaType,
 } from "../schemas/accept-invite.schema";
-import { useRouter } from "next/navigation";
-import Link from "next/link";import {
+import Link from "next/link";
+import {
   useAcceptInvitation,
   useInvitationDetails,
 } from "../hooks/use-auth";

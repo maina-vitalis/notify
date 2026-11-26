@@ -18,14 +18,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import {
-  Building2,
-  LayoutDashboard,
-  LogOut,
-  ShieldCheck,
-  Users,
-  Globe,
-} from "lucide-react";
+import { LayoutDashboard, LogOut } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useAdminAuthStore } from "@/lib/stores/auth-store";
 import { useAdminLogout, useCurrentUser } from "@/features/auth";
