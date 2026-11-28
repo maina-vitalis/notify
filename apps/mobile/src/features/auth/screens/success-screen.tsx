@@ -135,7 +135,7 @@ export function SuccessScreen({
               Having trouble accessing your portal?
             </Text>
             <Text className="text-muted-foreground text-xs text-center font-medium">
-              Contact your institution's administrator
+              Contact your institution&apos;s administrator
             </Text>
           </View>
         </View>

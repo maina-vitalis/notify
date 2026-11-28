@@ -5,13 +5,10 @@ export default function MemosTab() {
   return (
     <MemosDashboardScreen
       onMemoPress={(memo) => {
-        console.log("Selected memo:", memo.title);
-      }}
-      onSignMemo={(memo) => {
-        console.log("Signed memo:", memo.title);
+        router.push(`/memo/${memo.id}`);
       }}
       onProfilePress={() => {
-        router.push("/(auth)/sign-in");
+        router.push("/(tabs)/settings");
       }}
     />
   );

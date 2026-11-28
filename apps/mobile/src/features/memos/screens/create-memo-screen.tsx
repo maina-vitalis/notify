@@ -15,11 +15,13 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Check, ShieldAlert, ArrowLeft } from "@/components/icons";
 import { useMemoPermissions } from "../hooks/use-memo-permissions";
 import { mobileApiClient } from "@/lib/api-client";
+import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 
 export function CreateMemoScreen() {
   const { currentRole, canCreateMemo, availableTargetRoles } =
     useMemoPermissions();
+  const queryClient = useQueryClient();
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -79,6 +81,8 @@ export function CreateMemoScreen() {
         targetRoles: selectedRoles,
       });
 
+      // make the new memo visible immediately when we land back on the inbox
+      queryClient.invalidateQueries({ queryKey: ["memos"] });
       router.replace("/(tabs)/memo");
     } catch (err: any) {
       setError(err?.response?.data?.message || "Failed to dispatch memo.");

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,17 +13,20 @@ import { Text } from "@/components/ui/text";
 import {
   ListFilter,
   PenLine,
+  RotateCw,
   Search,
   SlidersHorizontal,
 } from "@/components/icons";
 import { MemosHeader } from "../components/memos-header";
-import { OfflineBanner } from "../components/offline-banner";
 import { StatCards } from "../components/stat-cards";
 import { MemoCard } from "../components/memo-card";
-import { INITIAL_MEMOS, INITIAL_WORKSPACE_STATS } from "../data/mock-memos";
 import type { Memo } from "../types";
 import { router } from "expo-router";
 import { useMemoPermissions } from "../hooks/use-memo-permissions";
+import { useMemoList, useMemoListStats } from "../hooks/use-memos";
+import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
+import { useMemoReadStore } from "@/lib/zustand-store/memo-read-store";
+import { getInitials } from "../api/memos.api";
 
 interface MemosDashboardScreenProps {
   onMemoPress?: (memo: Memo) => void;
@@ -40,8 +44,19 @@ export function MemosDashboardScreen({
     "all",
   );
   const { canCreateMemo } = useMemoPermissions();
-  const [memos, setMemos] = useState<Memo[]>(INITIAL_MEMOS);
-  const [stats, setStats] = useState(INITIAL_WORKSPACE_STATS);
+  const user = useMobileAuthStore((s) => s.user);
+  const institution = useMobileAuthStore((s) => s.institution);
+  const markMemoRead = useMemoReadStore((s) => s.markMemoRead);
+
+  const {
+    data: memos = [],
+    isPending,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+  } = useMemoList();
+  const stats = useMemoListStats(memos);
 
   // Filtered memos according to search and selected stat card
   const filteredMemos = useMemo(() => {
@@ -68,15 +83,7 @@ export function MemosDashboardScreen({
   }, [memos, filterMode, searchQuery]);
 
   const handleSign = (targetMemo: Memo) => {
-    setMemos((prev) =>
-      prev.map((m) =>
-        m.id === targetMemo.id ? { ...m, isSigned: true, isUnread: false } : m,
-      ),
-    );
-    setStats((prev) => ({
-      ...prev,
-      needSignCount: Math.max(0, prev.needSignCount - 1),
-    }));
+    markMemoRead(targetMemo.id);
     onSignMemo?.(targetMemo);
   };
 
@@ -93,22 +100,15 @@ export function MemosDashboardScreen({
           showsVerticalScrollIndicator={false}
         >
           <View className="max-w-md w-full mx-auto gap-4">
-            {/* 1. Header (Avatar AK, Workspace Name, Search Action) */}
+            {/* 1. Header (Avatar, Workspace Name, Search Action) */}
             <MemosHeader
-              initials="AK"
-              workspaceName="Notify"
+              initials={getInitials(user?.name ?? "")}
+              workspaceName={institution?.name ?? "Notify"}
               onProfilePress={onProfilePress}
               onSearchPress={() => {}}
             />
 
-            {/* 2. Offline Mode Banner */}
-            <OfflineBanner
-              modeText="Offline Mode"
-              subText="Serving synchronized local cache"
-              badgeLabel="Cached Data"
-            />
-
-            {/* 3. Search Bar with Controls */}
+            {/* 2. Search Bar with Controls */}
             <View className="flex-row items-center rounded-2xl border border-border/80 bg-card px-4 h-12 shadow-sm shadow-black/5 gap-3">
               <Search size={18} className="text-muted-foreground" />
               <TextInput
@@ -133,7 +133,7 @@ export function MemosDashboardScreen({
               </Pressable>
             </View>
 
-            {/* 4. Metric Cards (Unread, Need Sign, All Memos) */}
+            {/* 3. Metric Cards (Unread, Need Sign, All Memos) */}
             <StatCards
               stats={stats}
               selectedFilter={filterMode}
@@ -142,7 +142,7 @@ export function MemosDashboardScreen({
               }}
             />
 
-            {/* 5. Recent Memos Section Header */}
+            {/* 4. Recent Memos Section Header */}
             <View className="flex-row items-center justify-between pt-3 pb-1">
               <View className="flex-row items-center gap-2.5">
                 <Text className="text-xl font-bold tracking-tight text-foreground">
@@ -173,27 +173,68 @@ export function MemosDashboardScreen({
               </Pressable>
             </View>
 
-            {/* 6. Memos List */}
+            {/* 5. Memos List */}
             <View className="gap-3.5">
-              {filteredMemos.map((memo) => (
-                <MemoCard
-                  key={memo.id}
-                  memo={memo}
-                  onPress={onMemoPress}
-                  onSign={handleSign}
-                />
-              ))}
-
-              {filteredMemos.length === 0 ? (
-                <View className="rounded-3xl border border-dashed border-border p-8 items-center justify-center my-4">
-                  <Text className="text-sm font-semibold text-foreground">
-                    No memos match your filter
-                  </Text>
-                  <Text className="text-xs text-muted-foreground mt-1 text-center">
-                    Try adjusting your search query or reset the filter.
+              {isPending ? (
+                <View className="rounded-3xl border border-border/70 bg-card p-8 items-center justify-center my-4 gap-3">
+                  <ActivityIndicator size="small" />
+                  <Text className="text-sm text-muted-foreground">
+                    Loading memos...
                   </Text>
                 </View>
-              ) : null}
+              ) : isError ? (
+                <View className="rounded-3xl border border-destructive/25 bg-destructive/5 p-6 items-center justify-center my-4 gap-3">
+                  <Text className="text-sm font-semibold text-destructive text-center">
+                    {error instanceof Error
+                      ? error.message
+                      : "Failed to load memos."}
+                  </Text>
+                  <Pressable
+                    onPress={() => refetch()}
+                    className="flex-row items-center gap-2 px-4 py-2 rounded-full bg-destructive/10 border border-destructive/25 active:opacity-80"
+                    role="button"
+                    accessibilityLabel="Retry loading memos"
+                  >
+                    <RotateCw size={14} className="text-destructive" />
+                    <Text className="text-xs font-bold text-destructive">
+                      Try Again
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : (
+                <>
+                  {filteredMemos.map((memo) => (
+                    <MemoCard
+                      key={memo.id}
+                      memo={memo}
+                      onPress={onMemoPress}
+                      onSign={handleSign}
+                    />
+                  ))}
+
+                  {filteredMemos.length === 0 ? (
+                    <View className="rounded-3xl border border-dashed border-border p-8 items-center justify-center my-4">
+                      <Text className="text-sm font-semibold text-foreground">
+                        {memos.length === 0
+                          ? "No memos yet"
+                          : "No memos match your filter"}
+                      </Text>
+                      <Text className="text-xs text-muted-foreground mt-1 text-center">
+                        {memos.length === 0
+                          ? "Memos published to you will appear here."
+                          : "Try adjusting your search query or reset the filter."}
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  {isRefetching && memos.length > 0 ? (
+                    <ActivityIndicator
+                      size="small"
+                      className="mt-1 self-center"
+                    />
+                  ) : null}
+                </>
+              )}
             </View>
           </View>
         </ScrollView>

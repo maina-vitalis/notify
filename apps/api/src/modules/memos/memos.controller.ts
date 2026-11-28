@@ -3,10 +3,9 @@ import {
   Get,
   Post,
   Body,
-  Patch,
   Param,
-  Delete,
   HttpCode,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { MemosService } from './memos.service.js';
 import { CreateMemoDto } from './dto/create-memo.dto.js';
@@ -29,5 +28,13 @@ export class MemosController {
   @Get()
   async getMemos(@CurrentUser('id') userId: string) {
     return this.memosService.getInboxMemos(userId);
+  }
+
+  @Get(':id')
+  async getMemo(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.memosService.getMemoById(userId, id);
   }
 }

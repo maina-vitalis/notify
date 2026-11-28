@@ -1,22 +1,155 @@
-import { Text } from "@/components/ui/text";
-import { Clock } from "lucide-react-native";
-import { View } from "react-native";
+import { useEffect } from "react";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Text } from "@/components/ui/text";
+import { RotateCw } from "@/components/icons";
+import { useMemoDetail } from "@/features/memos/hooks/use-memos";
+import {
+  formatMemoDate,
+  getInitials,
+} from "@/features/memos/api/memos.api";
+import type { ApiMemo } from "@/features/memos/types";
+import { useMemoReadStore } from "@/lib/zustand-store/memo-read-store";
+import { cn } from "@/lib/utils";
 
-export default function MemodetailsRoute() {
-  return (
-    <SafeAreaView className="bg-background flex-1">
-      <View className="flex-1 items-center justify-center px-8 gap-4">
-        <View className="h-16 w-16 rounded-2xl bg-secondary items-center justify-center border border-border/70">
-          <Clock size={28} className="text-muted-foreground" />
-        </View>
-        <Text className="text-xl font-bold text-foreground text-center">
-          Memo History
-        </Text>
-        <Text className="text-sm text-muted-foreground text-center leading-relaxed">
-          Your memo timeline and activity history will appear here.
+function PriorityPill({ priority }: { priority: ApiMemo["priority"] }) {
+  if (priority === "urgent") {
+    return (
+      <View className="flex-row items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-red-500/10 border border-red-500/25">
+        <View className="h-1.5 w-1.5 rounded-full bg-red-500" />
+        <Text className="text-[10px] font-black uppercase tracking-wider text-red-600 dark:text-red-400">
+          Urgent
         </Text>
       </View>
+    );
+  }
+
+  return (
+    <View className="px-2 py-0.5 rounded-md bg-secondary/70 border border-border/40">
+      <Text className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {priority === "low" ? "For Your Information" : "Routine"}
+      </Text>
+    </View>
+  );
+}
+
+export default function MemoDetailsRoute() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const {
+    data: memo,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useMemoDetail(id);
+
+  const markMemoRead = useMemoReadStore((s) => s.markMemoRead);
+
+  useEffect(() => {
+    if (memo?.id) {
+      markMemoRead(memo.id);
+    }
+  }, [memo?.id, markMemoRead]);
+
+  const paragraphs = memo?.content
+    ? memo.content
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : [];
+
+  return (
+    <SafeAreaView className="bg-background flex-1" edges={["bottom", "left", "right"]}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 32 }}
+        className="px-5 pt-3"
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="max-w-md w-full mx-auto gap-4">
+          {isPending ? (
+            <View className="rounded-3xl border border-border/70 bg-card p-8 items-center justify-center gap-3">
+              <ActivityIndicator size="small" />
+              <Text className="text-sm text-muted-foreground">
+                Loading memo...
+              </Text>
+            </View>
+          ) : isError || !memo ? (
+            <View className="rounded-3xl border border-destructive/25 bg-destructive/5 p-6 items-center justify-center gap-3">
+              <Text className="text-sm font-semibold text-destructive text-center">
+                {error instanceof Error
+                  ? error.message
+                  : "This memo is unavailable."}
+              </Text>
+              <Pressable
+                onPress={() => refetch()}
+                className="flex-row items-center gap-2 px-4 py-2 rounded-full bg-destructive/10 border border-destructive/25 active:opacity-80"
+                role="button"
+                accessibilityLabel="Retry loading memo"
+              >
+                <RotateCw size={14} className="text-destructive" />
+                <Text className="text-xs font-bold text-destructive">
+                  Try Again
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              {/* Meta: priority + date */}
+              <View className="flex-row items-center justify-between gap-2">
+                <PriorityPill priority={memo.priority} />
+                <View className="flex-row items-center gap-1">
+                  <Text className="text-xs font-medium text-muted-foreground">
+                    {formatMemoDate(memo.createdAt)}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Title */}
+              <Text className="text-2xl font-bold text-foreground leading-snug tracking-tight">
+                {memo.title}
+              </Text>
+
+              {/* Author row */}
+              <View className="flex-row items-center gap-2.5 pt-1">
+                <View className="h-9 w-9 rounded-full bg-secondary border border-border/70 items-center justify-center">
+                  <Text className="text-xs font-bold text-foreground">
+                    {getInitials(memo.author?.name ?? "Unknown sender")}
+                  </Text>
+                </View>
+                <View className="flex-1">
+                  <Text
+                    numberOfLines={1}
+                    className="text-sm font-bold text-foreground"
+                  >
+                    {memo.author?.name ?? "Unknown sender"}
+                  </Text>
+                  <Text className="text-[11px] text-muted-foreground font-medium">
+                    {memo.senderRoleSnapShot
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (c) => c.toUpperCase())}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Content */}
+              <View className="gap-3 pt-2 border-t border-border/40">
+                {paragraphs.map((paragraph, index) => (
+                  <Text
+                    key={index}
+                    className={cn(
+                      "text-sm text-foreground leading-relaxed",
+                      index === 0 && "pt-3",
+                    )}
+                  >
+                    {paragraph}
+                  </Text>
+                ))}
+              </View>
+            </>
+          )}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

@@ -73,7 +73,7 @@ export class NotificationProcessor extends WorkerHost {
         notificationDeliveries,
         and(
           eq(notificationDeliveries.memoId, memoId),
-          eq(notificationDeliveries.memberId, pushTokens.id),
+          eq(notificationDeliveries.memberId, pushTokens.memberId),
         ),
       )
       .where(
@@ -81,7 +81,7 @@ export class NotificationProcessor extends WorkerHost {
           eq(pushTokens.institutionId, institutionId),
           eq(member.institutionId, institutionId),
           eq(pushTokens.isActive, true),
-          inArray(member.role, targetRoles as any),
+          inArray(member.role, targetRoles as any), // update the correct type
           isNull(notificationDeliveries.id),
         ),
       );

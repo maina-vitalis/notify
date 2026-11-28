@@ -83,7 +83,10 @@ export class AuthController {
     }
 
     if (!user.emailVerified) {
-      this.otpService.sendOtp(user.email);
+      // fire-and-forget: the thrown verification error is the real response
+      void this.otpService.sendOtp(user.email).catch(() => {
+        // OTP delivery failures are non-fatal here
+      });
       throw new ForbiddenException('please verify your email');
     }
 

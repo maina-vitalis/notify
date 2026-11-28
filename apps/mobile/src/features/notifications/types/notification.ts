@@ -8,6 +8,7 @@ export interface RegisterPushToken {
 
 export interface DeactivatePushToken {
   token: string;
+  deviceId: string;
 }
 
 export interface MemoNotificationData {

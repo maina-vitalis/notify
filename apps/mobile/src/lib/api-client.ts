@@ -1,10 +1,10 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import { AxiosError, InternalAxiosRequestConfig, create } from "axios";
 import { useMobileAuthStore } from "./zustand-store/auth-store";
 
 export const API_URL =
   process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
 
-export const mobileApiClient = axios.create({
+export const mobileApiClient = create({
   baseURL: API_URL,
   headers: {
     "Content-Type": "application/json",
@@ -12,7 +12,7 @@ export const mobileApiClient = axios.create({
 });
 
 // Separate bare Axios instance for refresh calls so interceptors don't loop
-const refreshClient = axios.create({
+const refreshClient = create({
   baseURL: API_URL,
   headers: { "Content-Type": "application/json" },
 });

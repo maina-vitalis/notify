@@ -17,7 +17,7 @@ interface MemoCardProps {
 }
 
 export function MemoCard({ memo, onPress, onSign }: MemoCardProps) {
-  const isCritical = memo.priority === "critical";
+  const isUrgent = memo.priority === "urgent";
 
   return (
     <View
@@ -48,11 +48,17 @@ export function MemoCard({ memo, onPress, onSign }: MemoCardProps) {
             ) : null}
 
             {/* Priority Pill */}
-            {isCritical ? (
+            {isUrgent ? (
               <View className="flex-row items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-red-500/10 border border-red-500/25">
                 <View className="h-1.5 w-1.5 rounded-full bg-red-500" />
                 <Text className="text-[10px] font-black uppercase tracking-wider text-red-600 dark:text-red-400">
-                  Critical Directive
+                  Urgent Directive
+                </Text>
+              </View>
+            ) : memo.priority === "low" ? (
+              <View className="px-2 py-0.5 rounded-md bg-secondary/70 border border-border/40">
+                <Text className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  For Your Information
                 </Text>
               </View>
             ) : (

@@ -22,5 +22,6 @@ import { NotificationProcessor } from './notification.processor.js';
   ],
   controllers: [NotificationsController],
   providers: [NotificationsService, NotificationProcessor],
+  exports: [NotificationsService],
 })
 export class NotificationsModule {}

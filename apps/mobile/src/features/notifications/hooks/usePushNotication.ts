@@ -1,17 +1,21 @@
 import * as Notifications from "expo-notifications";
+import {
+  AndroidImportance,
+  AndroidNotificationPriority,
+  AndroidNotificationVisibility,
+} from "expo-notifications";
 import * as Device from "expo-device";
-import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
-import { Storage } from "@/lib/storage/storage";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
-import { registerToken } from "../api/notification.api";
+import { getOrCreatePushDeviceId, registerToken } from "../api/notification.api";
 import { MemoNotificationData } from "../types/notification";
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 
-export const ANDROID_NOTIFICATION_CHANNEL_ID = "default";
+// Must match the channelId the API sends with memo push messages
+export const ANDROID_NOTIFICATION_CHANNEL_ID = "memos-default";
 
 // How notifications are presented while the app is open
 Notifications.setNotificationHandler({
@@ -20,7 +24,7 @@ Notifications.setNotificationHandler({
     shouldSetBadge: true,
     shouldShowBanner: true,
     shouldShowList: true,
-    priority: Notifications.AndroidNotificationPriority.MAX,
+    priority: AndroidNotificationPriority.MAX,
   }),
 });
 
@@ -35,12 +39,12 @@ async function ensureAndroid() {
     {
       name: "Memo notifications",
       description: "Official memos, alerts, and institutional updates",
-      importance: Notifications.AndroidImportance.MAX,
+      importance: AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: "#1a365d",
       enableVibrate: true,
       showBadge: true,
-      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+      lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
     },
   );
 }
@@ -87,20 +91,6 @@ async function resolveExpoPushToken(): Promise<string | null> {
   return tokenResponse.data;
 }
 
-const PUSH_DEVICE_ID_KEY = "memo_push_device_id";
-
-// Stable per-install ID, generated once and persisted
-function resolveDeviceId(): string {
-  const storedDeviceId = Storage.getString(PUSH_DEVICE_ID_KEY);
-  if (storedDeviceId) {
-    return storedDeviceId;
-  }
-
-  const deviceId = Crypto.randomUUID();
-  Storage.set(PUSH_DEVICE_ID_KEY, deviceId);
-  return deviceId;
-}
-
 export function usePushNotification() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -127,8 +117,11 @@ export function usePushNotification() {
       await registerToken({
         token,
         platform: Platform.OS === "ios" ? "ios" : "android",
-        deviceId: resolveDeviceId(),
+        deviceId: getOrCreatePushDeviceId(),
       });
+
+      // remember it so sign-out can deactivate it
+      useMobileAuthStore.getState().setPushToken(token);
 
       syncedTokenRef.current = token;
     }
@@ -140,7 +133,7 @@ export function usePushNotification() {
     return () => {
       cancelled = true;
     };
-  }, [hasHydrated, isAuthenticated, accessToken, institution?.id, member?.id]);
+  }, [hasHydrated, isAuthenticated, accessToken, institution, member]);
 
   // Foreground notifications: refresh the memo list
   useEffect(() => {
@@ -168,16 +161,27 @@ export function usePushNotification() {
       .data as Partial<MemoNotificationData>;
 
     // Only act on memos belonging to the current institution
-    if (data.memoId && data.institutionId === institution.id) {
+    if (data.institutionId === institution.id) {
       handledResponseIdRef.current = notificationId;
       queryClient.invalidateQueries({ queryKey: ["memos"] });
-      // router.push(`/memo/${data.memoId}`); // enable once the memo route exists
+
+      // Prefer the API-provided deep link, fall back to the memo route
+      const targetUrl =
+        typeof data.url === "string" && data.url.startsWith("/")
+          ? data.url
+          : data.memoId
+            ? `/memo/${data.memoId}`
+            : null;
+
+      if (targetUrl) {
+        router.push(targetUrl as Parameters<typeof router.push>[0]);
+      }
     }
   }, [
     lastResponse,
     hasHydrated,
     accessToken,
-    institution?.id,
+    institution,
     queryClient,
     router,
   ]);
