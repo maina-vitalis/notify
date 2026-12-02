@@ -19,14 +19,22 @@ import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 
 export function CreateMemoScreen() {
-  const { currentRole, canCreateMemo, availableTargetRoles } =
-    useMemoPermissions();
+  const {
+    currentRole,
+    canCreateMemo,
+    availableTargetRoles,
+    canTargetAnyDepartment,
+    availableDepartments,
+  } = useMemoPermissions();
   const queryClient = useQueryClient();
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [priority, setPriority] = useState<"standard" | "urgent">("standard");
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
+  const [selectedDepartmentIds, setSelectedDepartmentIds] = useState<string[]>(
+    [],
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,6 +68,14 @@ export function CreateMemoScreen() {
     );
   };
 
+  const toggleDepartment = (departmentId: string) => {
+    setSelectedDepartmentIds((prev) =>
+      prev.includes(departmentId)
+        ? prev.filter((id) => id !== departmentId)
+        : [...prev, departmentId],
+    );
+  };
+
   const handlePublish = async () => {
     if (!title.trim() || !content.trim()) {
       setError("Please provide both a title and message content.");
@@ -79,6 +95,7 @@ export function CreateMemoScreen() {
         content: content.trim(),
         priority,
         targetRoles: selectedRoles,
+        targetDepartmentIds: selectedDepartmentIds,
       });
 
       // make the new memo visible immediately when we land back on the inbox
@@ -213,6 +230,66 @@ export function CreateMemoScreen() {
                 )}
               </View>
             </View>
+
+            {/* Target Departments (optional narrowing) */}
+            {availableDepartments.length > 0 && (
+              <View className="mt-2 gap-2">
+                <Text className="text-sm font-bold text-foreground">
+                  Departments (Optional)
+                </Text>
+                <Text className="text-xs text-muted-foreground">
+                  {canTargetAnyDepartment
+                    ? "Leave empty to reach the selected roles across the whole institution."
+                    : "Leave empty to reach the selected roles in all of your departments."}
+                </Text>
+
+                <View className="flex-row flex-wrap gap-2 mt-1">
+                  {availableDepartments.map((department) => {
+                    const isSelected = selectedDepartmentIds.includes(
+                      department.id,
+                    );
+                    return (
+                      <Pressable
+                        key={department.id}
+                        onPress={() => toggleDepartment(department.id)}
+                        className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border ${
+                          isSelected
+                            ? "bg-primary border-primary"
+                            : "bg-card border-border/80"
+                        }`}
+                      >
+                        <View
+                          className={`w-4 h-4 rounded border items-center justify-center ${
+                            isSelected
+                              ? "bg-primary-foreground border-primary-foreground"
+                              : "border-muted-foreground"
+                          }`}
+                        >
+                          {isSelected && (
+                            <Check size={11} className="text-primary" />
+                          )}
+                        </View>
+                        <Text
+                          className={`text-xs font-semibold ${
+                            isSelected
+                              ? "text-primary-foreground"
+                              : "text-foreground"
+                          }`}
+                        >
+                          {department.name}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+
+            {!canTargetAnyDepartment && availableDepartments.length === 0 && (
+              <Text className="text-xs text-muted-foreground italic">
+                Memos you send go only to your own departments.
+              </Text>
+            )}
 
             {/* Submit Button */}
             <Button

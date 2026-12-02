@@ -121,6 +121,50 @@ export class InstitutionsService {
     };
   }
 
+  /**
+   * Resolves the active institution for an email domain together with its
+   * departments, so a new member can pick one while registering.
+   */
+  async lookupInstitutionByEmail(email: string) {
+    const emailDomain = email.split('@')[1];
+
+    const domainRecord = await this.db.query.institutionDomain.findFirst({
+      where: { domain: emailDomain },
+      with: {
+        institution: {
+          with: {
+            departments: {
+              columns: { id: true, name: true, code: true },
+              orderBy: { name: 'asc' },
+            },
+          },
+        },
+      },
+    });
+
+    if (!domainRecord?.institution) {
+      throw new BadRequestException(
+        `No registered institution matches the email domain "@${emailDomain}". Please use your institutional email address or contact your administrator.`,
+      );
+    }
+
+    const { departments, ...targetInstitution } = domainRecord.institution;
+
+    if (targetInstitution.status !== 'active') {
+      throw new BadRequestException(
+        `Institution "${targetInstitution.name}" is not yet active. Please contact your administrator.`,
+      );
+    }
+
+    return {
+      institution: {
+        id: targetInstitution.id,
+        name: targetInstitution.name,
+      },
+      departments,
+    };
+  }
+
   // get the invitation details to verify that its authentic
   async getInvitationDetails(token: string) {
     const invite = await this.db.query.invitation.findFirst({

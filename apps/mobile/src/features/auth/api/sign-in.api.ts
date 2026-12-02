@@ -32,6 +32,7 @@ export async function signIn(data: SignInFormData): Promise<SignInResponse> {
       member: {
         id: string;
         role: string;
+        departments: { id: string; name: string; code: string }[];
       } | null;
 
       institution: {

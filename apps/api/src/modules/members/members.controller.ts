@@ -6,12 +6,14 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
 import { MembersService } from './members.service.js';
 import { CompleteRegistrationDTO } from './dto/complete-registration.dto.js';
 import { UpdateMemberRoleDTO } from './dto/update-member-role.dto.js';
+import { SetMemberDepartmentsDTO } from './dto/set-member-departments.dto.js';
 
 @Controller('members')
 export class MembersController {
@@ -29,6 +31,19 @@ export class MembersController {
     @Body() dto: UpdateMemberRoleDTO,
   ) {
     return this.membersService.updateMemberRole(req.user.id, id, dto.role);
+  }
+
+  @Put(':id/departments')
+  setDepartments(
+    @Req() req: any,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SetMemberDepartmentsDTO,
+  ) {
+    return this.membersService.setMemberDepartments(
+      req.user.id,
+      id,
+      dto.departmentIds,
+    );
   }
 
   @Post('complete-registration')

@@ -1,6 +1,11 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchMemos, fetchMemoById, mapApiMemoToMemo } from "../api/memos.api";
+import {
+  fetchDepartments,
+  fetchMemos,
+  fetchMemoById,
+  mapApiMemoToMemo,
+} from "../api/memos.api";
 import type { Memo, WorkspaceStats } from "../types";
 import { useMemoReadStore } from "@/lib/zustand-store/memo-read-store";
 
@@ -34,5 +39,14 @@ export function useMemoDetail(id: string | undefined) {
     queryKey: ["memos", id],
     queryFn: () => fetchMemoById(id as string),
     enabled: Boolean(id),
+  });
+}
+
+/** Institution departments, for targeting memos. */
+export function useDepartments(enabled = true) {
+  return useQuery({
+    queryKey: ["departments"],
+    queryFn: fetchDepartments,
+    enabled,
   });
 }

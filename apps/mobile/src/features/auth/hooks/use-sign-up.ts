@@ -1,12 +1,12 @@
 import { useMutation, type UseMutationOptions } from "@tanstack/react-query";
 import { signUp } from "../api";
-import type { SignUpFormData, SignUpResponse } from "../types";
+import type { SignUpPayload, SignUpResponse } from "../types";
 
 export function useSignUp(
-  options?: UseMutationOptions<SignUpResponse, Error, SignUpFormData>,
+  options?: UseMutationOptions<SignUpResponse, Error, SignUpPayload>,
 ) {
   return useMutation({
-    mutationFn: (credentials: SignUpFormData) => signUp(credentials),
+    mutationFn: (credentials: SignUpPayload) => signUp(credentials),
     ...options,
   });
 }

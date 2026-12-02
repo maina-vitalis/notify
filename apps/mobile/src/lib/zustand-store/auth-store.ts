@@ -26,9 +26,17 @@ export interface MobileUser {
   platformRole: "user" | "super_admin";
 }
 
+export interface MobileDepartment {
+  id: string;
+  name: string;
+  code: string;
+}
+
 export interface MobileMember {
   id: string;
   role: string;
+  // optional: sessions persisted before departments existed lack it
+  departments?: MobileDepartment[];
 }
 
 export interface MobileInstitution {

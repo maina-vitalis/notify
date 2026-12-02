@@ -198,6 +198,9 @@ export class MembersService {
       where: { institutionId: adminMember.institutionId },
       with: {
         user: true,
+        departments: {
+          columns: { id: true, name: true, code: true },
+        },
       },
     });
   }
@@ -244,6 +247,81 @@ export class MembersService {
     return {
       success: true,
       message: `Member role updated to ${newRole}`,
+      member: updated,
+    };
+  }
+
+  /**
+   * Replaces the departments a member belongs to within the admin's institution.
+   */
+  async setMemberDepartments(
+    adminUserId: string,
+    targetMemberId: string,
+    departmentIds: string[],
+  ) {
+    const adminMember = await this.db.query.member.findFirst({
+      where: { userId: adminUserId },
+    });
+
+    if (!adminMember || adminMember.role !== 'admin') {
+      throw new BadRequestException(
+        'Only school administrators can update member departments.',
+      );
+    }
+
+    const target = await this.db.query.member.findFirst({
+      where: { id: targetMemberId },
+    });
+
+    if (!target || target.institutionId !== adminMember.institutionId) {
+      throw new NotFoundException('Member not found in your institution.');
+    }
+
+    const uniqueIds = [...new Set(departmentIds)];
+
+    if (uniqueIds.length) {
+      const validDepartments = await this.db.query.department.findMany({
+        where: {
+          id: { in: uniqueIds },
+          institutionId: adminMember.institutionId,
+        },
+        columns: { id: true },
+      });
+
+      if (validDepartments.length !== uniqueIds.length) {
+        throw new BadRequestException(
+          'One or more departments were not found in your institution.',
+        );
+      }
+    }
+
+    await this.db.transaction(async (tx) => {
+      await tx
+        .delete(memberDepartments)
+        .where(eq(memberDepartments.memberId, targetMemberId));
+
+      if (uniqueIds.length) {
+        await tx.insert(memberDepartments).values(
+          uniqueIds.map((departmentId) => ({
+            memberId: targetMemberId,
+            departmentId,
+          })),
+        );
+      }
+    });
+
+    const updated = await this.db.query.member.findFirst({
+      where: { id: targetMemberId },
+      with: {
+        departments: {
+          columns: { id: true, name: true, code: true },
+        },
+      },
+    });
+
+    return {
+      success: true,
+      message: 'Member departments updated',
       member: updated,
     };
   }

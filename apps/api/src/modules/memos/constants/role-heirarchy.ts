@@ -34,3 +34,30 @@ export function canTargetRoles(senderRole: string, targetRoles: string[]) {
 
   return targetRoles.every((role) => (ROLE_HEIRACHY[role] ?? 99) < senderRank);
 }
+
+//deans and above can target any department; HODs only their own
+export function canTargetAnyDepartment(senderRole: string) {
+  return (ROLE_HEIRACHY[senderRole] ?? 0) >= ROLE_HEIRACHY.dean;
+}
+
+interface MemoAudience {
+  targetScope: string;
+  targetRoles: string[] | null;
+  targetDepartmentIds: string[] | null;
+}
+
+//whether a member with this role and departments is in a memo's audience
+export function isMemoVisibleTo(
+  memo: MemoAudience,
+  memberRole: string,
+  memberDepartmentIds: string[],
+) {
+  if (memo.targetScope === 'all') return true;
+
+  if (!(memo.targetRoles ?? []).includes(memberRole)) return false;
+
+  const targetDepartmentIds = memo.targetDepartmentIds ?? [];
+  if (!targetDepartmentIds.length) return true;
+
+  return memberDepartmentIds.some((id) => targetDepartmentIds.includes(id));
+}

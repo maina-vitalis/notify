@@ -29,6 +29,20 @@ export async function updateMemberRole(
 }
 
 /**
+ * Replaces the departments a member belongs to.
+ */
+export async function setMemberDepartments(
+  memberId: string,
+  departmentIds: string[],
+): Promise<{ success: boolean; message: string }> {
+  const response = await apiClient.put<{ success: boolean; message: string }>(
+    `/members/${memberId}/departments`,
+    { departmentIds },
+  );
+  return response.data;
+}
+
+/**
  * Fetches registered email domains for an institution.
  */
 export async function getInstitutionDomains(

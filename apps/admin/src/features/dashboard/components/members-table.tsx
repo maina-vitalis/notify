@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search, RefreshCw, AlertCircle, Users } from "lucide-react";
+import { Search, RefreshCw, AlertCircle, Users, Building2 } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -31,6 +31,7 @@ interface MembersTableProps {
   currentUserId?: string;
   updatingMemberId: string | null;
   onRoleChange: (memberId: string, role: InstitutionRole) => void;
+  onEditDepartments: (member: InstitutionMember) => void;
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
@@ -41,6 +42,7 @@ export function MembersTable({
   currentUserId,
   updatingMemberId,
   onRoleChange,
+  onEditDepartments,
   isLoading,
   isError,
   onRetry,
@@ -56,7 +58,12 @@ export function MembersTable({
         !query ||
         m.user?.name?.toLowerCase().includes(query) ||
         m.user?.email?.toLowerCase().includes(query) ||
-        m.role?.toLowerCase().includes(query);
+        m.role?.toLowerCase().includes(query) ||
+        m.departments?.some(
+          (d) =>
+            d.name.toLowerCase().includes(query) ||
+            d.code.toLowerCase().includes(query),
+        );
 
       if (!matchesSearch) return false;
 
@@ -107,7 +114,7 @@ export function MembersTable({
           <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground pointer-events-none" />
           <Input
             type="text"
-            placeholder="Search members by name, email, or role..."
+            placeholder="Search members by name, email, role, or department..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 h-9"
@@ -165,6 +172,9 @@ export function MembersTable({
                     Current Role
                   </th>
                   <th scope="col" className="px-6 py-3">
+                    Departments
+                  </th>
+                  <th scope="col" className="px-6 py-3">
                     Joined Date
                   </th>
                   <th scope="col" className="px-6 py-3 text-right">
@@ -218,6 +228,34 @@ export function MembersTable({
                         >
                           {m.role.replace("_", " ")}
                         </span>
+                      </td>
+
+                      {/* Departments */}
+                      <td className="px-6 py-4">
+                        <button
+                          type="button"
+                          onClick={() => onEditDepartments(m)}
+                          className="group flex flex-wrap items-center gap-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          title="Edit departments"
+                        >
+                          {m.departments?.length ? (
+                            m.departments.map((d) => (
+                              <Badge
+                                key={d.id}
+                                variant="secondary"
+                                className="font-mono text-[10px] uppercase"
+                                title={d.name}
+                              >
+                                {d.code}
+                              </Badge>
+                            ))
+                          ) : (
+                            <span className="text-xs text-muted-foreground italic">
+                              Unassigned
+                            </span>
+                          )}
+                          <Building2 className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                        </button>
                       </td>
 
                       {/* Joined Date */}

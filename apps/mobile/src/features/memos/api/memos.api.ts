@@ -1,5 +1,5 @@
 import { mobileApiClient } from "@/lib/api-client";
-import type { ApiMemo, Memo, MemoPriority } from "../types";
+import type { ApiMemo, Memo, MemoDepartment, MemoPriority } from "../types";
 
 export class MemosApiError extends Error {
   status?: number;
@@ -32,6 +32,20 @@ export async function fetchMemos(): Promise<ApiMemo[]> {
     const { message, status } = toMessage(
       error,
       "Unable to load memos. Please try again.",
+    );
+    throw new MemosApiError(message, status);
+  }
+}
+
+/** Fetch the departments of the signed-in member's institution. */
+export async function fetchDepartments(): Promise<MemoDepartment[]> {
+  try {
+    const res = await mobileApiClient.get<MemoDepartment[]>("/departments");
+    return res.data;
+  } catch (error) {
+    const { message, status } = toMessage(
+      error,
+      "Unable to load departments. Please try again.",
     );
     throw new MemosApiError(message, status);
   }

@@ -10,9 +10,11 @@ import crypto from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { Database } from '../../database/relations.js';
 import {
+  department,
   institution,
   invitation,
   member,
+  memberDepartments,
   user as userTable,
 } from '../../database/schema/index.js';
 import { UsersRepository } from '../users/repository/users.repository.js';
@@ -76,11 +78,33 @@ export class CredentialsService {
         ? (invite.role as any)
         : 'trainee';
 
-    // 4. Hash password
+    // 4. Members must join a department when the institution has any
+    const departmentCount = await this.db.$count(
+      department,
+      eq(department.institutionId, targetInstitution.id),
+    );
+
+    if (departmentCount > 0) {
+      if (!dto.departmentId) {
+        throw new BadRequestException('Please select your department.');
+      }
+
+      const selectedDepartment = await this.db.query.department.findFirst({
+        where: { id: dto.departmentId, institutionId: targetInstitution.id },
+      });
+
+      if (!selectedDepartment) {
+        throw new BadRequestException(
+          'Selected department was not found in this institution.',
+        );
+      }
+    }
+
+    // 5. Hash password
     const passwordHash = await this.passwordHasher.hash(dto.password);
     const userId = crypto.randomUUID();
 
-    // 5. Create user and member record in a single transaction
+    // 6. Create user, member and department records in a single transaction
     const { createdUser, createdMember } = await this.db.transaction(
       async (tx) => {
         const [newUser] = await tx
@@ -102,6 +126,13 @@ export class CredentialsService {
             role: assignedRole,
           })
           .returning();
+
+        if (departmentCount > 0 && dto.departmentId) {
+          await tx.insert(memberDepartments).values({
+            memberId: newMember.id,
+            departmentId: dto.departmentId,
+          });
+        }
 
         if (invite && invite.status === 'pending') {
           await tx

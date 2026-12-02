@@ -12,6 +12,7 @@ export interface SignUpFormErrors {
   password?: string;
   confirmPassword?: string;
   acceptTerms?: string;
+  departmentId?: string;
   general?: string;
 }
 
@@ -28,6 +29,21 @@ export interface SignInResponse {
 
 export interface SignUpResponse {
   user: AuthUser;
+}
+
+/** Validated details form plus the department picked in the second step */
+export type SignUpPayload = SignUpFormData & { departmentId?: string };
+
+export interface DepartmentOption {
+  id: string;
+  name: string;
+  code: string;
+}
+
+/** `GET /institutions/lookup`: institution matched by the email domain */
+export interface InstitutionLookupResponse {
+  institution: { id: string; name: string };
+  departments: DepartmentOption[];
 }
 
 export * from "./otp.types";

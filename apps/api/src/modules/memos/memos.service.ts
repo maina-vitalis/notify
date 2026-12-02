@@ -9,9 +9,11 @@ import { CreateMemoDto } from './dto/create-memo.dto.js';
 import type { Database } from '../../database/relations.js';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
+  canTargetAnyDepartment,
   canTargetRoles,
   CREATOR_ROLES,
   getValidroles,
+  isMemoVisibleTo,
 } from './constants/role-heirarchy.js';
 import { memo } from '../../database/schema/index.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
@@ -32,6 +34,7 @@ export class MemosService {
       with: {
         institution: true,
         user: true, // use the user from the authentication context
+        departments: { columns: { id: true } },
       },
     });
 
@@ -59,6 +62,13 @@ export class MemosService {
       );
     }
 
+    const targetDepartmentIds = await this.resolveTargetDepartments(
+      senderMembership.institutionId,
+      senderRole,
+      senderMembership.departments.map((d) => d.id),
+      dto.targetDepartmentIds,
+    );
+
     //save the memo to the database
     const [newMemo] = await this.db
       .insert(memo)
@@ -68,8 +78,9 @@ export class MemosService {
         institutionId: senderMembership.institutionId,
         senderRoleSnapShot: senderRole,
         title: dto.title,
-        targetScope: 'role', // come implement the rest later
+        targetScope: targetDepartmentIds.length ? 'intersection' : 'role',
         targetRoles: dto.targetRoles,
+        targetDepartmentIds,
         status: 'published',
         priority: dto.priority || 'standard',
       })
@@ -84,6 +95,7 @@ export class MemosService {
         title: newMemo.title,
         senderName: senderMembership.user?.name ?? 'Unknown sender',
         targetRoles: dto.targetRoles,
+        targetDepartmentIds,
       });
     } catch (error) {
       this.logger.error(
@@ -98,10 +110,57 @@ export class MemosService {
     };
   }
 
+  /**
+   * Validates the requested departments and applies the HOD rule:
+   * HODs may only target their own departments, and default to them.
+   */
+  private async resolveTargetDepartments(
+    institutionId: string,
+    senderRole: string,
+    senderDepartmentIds: string[],
+    requestedIds: string[],
+  ) {
+    const uniqueIds = [...new Set(requestedIds)];
+
+    if (!canTargetAnyDepartment(senderRole)) {
+      if (!senderDepartmentIds.length) {
+        throw new ForbiddenException(
+          'You are not assigned to a department. Ask your administrator to add you to one before sending memos.',
+        );
+      }
+
+      if (!uniqueIds.length) return senderDepartmentIds;
+
+      if (!uniqueIds.every((id) => senderDepartmentIds.includes(id))) {
+        throw new ForbiddenException(
+          `As a "${senderRole}", you can only send memos to your own departments.`,
+        );
+      }
+
+      return uniqueIds;
+    }
+
+    if (!uniqueIds.length) return [];
+
+    const validDepartments = await this.db.query.department.findMany({
+      where: { id: { in: uniqueIds }, institutionId },
+      columns: { id: true },
+    });
+
+    if (validDepartments.length !== uniqueIds.length) {
+      throw new BadRequestException(
+        'One or more selected departments were not found in your institution.',
+      );
+    }
+
+    return uniqueIds;
+  }
+
   //get my memo personal memos
   async getInboxMemos(userId: string) {
     const userMember = await this.db.query.member.findFirst({
       where: { userId },
+      with: { departments: { columns: { id: true } } },
     });
 
     if (!userMember) return [];
@@ -121,11 +180,10 @@ export class MemosService {
       },
     });
 
-    //only memos scoped to everyone or explicitly targeting the member's role
-    return memos.filter(
-      (row) =>
-        row.targetScope === 'all' ||
-        (row.targetRoles?.includes(userMember.role) ?? false),
+    //only memos whose role and department targeting include this member
+    const memberDepartmentIds = userMember.departments.map((d) => d.id);
+    return memos.filter((row) =>
+      isMemoVisibleTo(row, userMember.role, memberDepartmentIds),
     );
   }
 
@@ -133,6 +191,7 @@ export class MemosService {
   async getMemoById(userId: string, memoId: string) {
     const userMember = await this.db.query.member.findFirst({
       where: { userId },
+      with: { departments: { columns: { id: true } } },
     });
 
     if (!userMember) {
@@ -158,6 +217,15 @@ export class MemosService {
     //drafts and archived memos are only visible to their author
     const isAuthor = memoRow.authorId === userId;
     if (memoRow.status !== 'published' && !isAuthor) {
+      throw new NotFoundException('Memo not found.');
+    }
+
+    //members outside the memo's audience cannot open it by id
+    const memberDepartmentIds = userMember.departments.map((d) => d.id);
+    if (
+      !isAuthor &&
+      !isMemoVisibleTo(memoRow, userMember.role, memberDepartmentIds)
+    ) {
       throw new NotFoundException('Memo not found.');
     }
 

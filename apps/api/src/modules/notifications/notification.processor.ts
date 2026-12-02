@@ -13,10 +13,11 @@ import {
 } from './constants/notification.constants.js';
 import {
   member,
+  memberDepartments,
   notificationDeliveries,
   pushTokens,
 } from '../../database/schema/index.js';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, exists, inArray, isNull, sql } from 'drizzle-orm';
 
 //register it as a proccesor
 @Processor(NOTIFICATIONS_QUEUE, {
@@ -57,6 +58,8 @@ export class NotificationProcessor extends WorkerHost {
 
   private async handleDispatchMemo(job: Job<DispatchMemoJobData>) {
     const { institutionId, memoId, title, senderName, targetRoles } = job.data;
+    // jobs queued before department targeting existed carry no department ids
+    const targetDepartmentIds = job.data.targetDepartmentIds ?? [];
 
     // 1.Query active tokens scoped to institution and target roles
     // excluding members who were already processed on an earlier retry attempt.
@@ -83,6 +86,24 @@ export class NotificationProcessor extends WorkerHost {
           eq(pushTokens.isActive, true),
           inArray(member.role, targetRoles as any), // update the correct type
           isNull(notificationDeliveries.id),
+          // exists() rather than a join so members in several target
+          // departments are not selected twice
+          targetDepartmentIds.length
+            ? exists(
+                this.db
+                  .select({ one: sql`1` })
+                  .from(memberDepartments)
+                  .where(
+                    and(
+                      eq(memberDepartments.memberId, member.id),
+                      inArray(
+                        memberDepartments.departmentId,
+                        targetDepartmentIds,
+                      ),
+                    ),
+                  ),
+              )
+            : undefined,
         ),
       );
 

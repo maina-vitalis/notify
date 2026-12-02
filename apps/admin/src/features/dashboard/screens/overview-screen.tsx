@@ -8,7 +8,11 @@ import {
   useMembers,
   useUpdateMemberRole,
 } from "../hooks/use-members";
-import type { InstitutionRole } from "../types/members.types";
+import type {
+  InstitutionMember,
+  InstitutionRole,
+} from "../types/members.types";
+import { MemberDepartmentsDialog } from "../components/member-departments-dialog";
 import { OverviewHeader } from "../components/overview-header";
 import { StatCards } from "../components/stat-cards";
 import { DomainPolicyCard } from "../components/domain-policy-card";
@@ -42,6 +46,8 @@ export function OverviewScreen() {
     null,
   );
   const [notification, setNotification] = React.useState<Notification>(null);
+  const [departmentsMember, setDepartmentsMember] =
+    React.useState<InstitutionMember | null>(null);
 
   // Compute counts
   const totalMembers = members.length;
@@ -126,9 +132,22 @@ export function OverviewScreen() {
         currentUserId={currentUser?.id}
         updatingMemberId={updatingMemberId}
         onRoleChange={handleRoleChange}
+        onEditDepartments={setDepartmentsMember}
         isLoading={isLoadingMembers}
         isError={isMembersError}
         onRetry={() => refetchMembers()}
+      />
+
+      <MemberDepartmentsDialog
+        member={departmentsMember}
+        onOpenChange={(open) => !open && setDepartmentsMember(null)}
+        onSaved={(member) => {
+          setNotification({
+            type: "success",
+            message: `Departments updated for ${member.user?.name || "member"}`,
+          });
+          setTimeout(() => setNotification(null), 4000);
+        }}
       />
     </div>
   );

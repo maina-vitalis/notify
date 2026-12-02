@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getMembers,
   updateMemberRole,
+  setMemberDepartments,
   getInstitutionDomains,
 } from "../api/members.api";
 import type { InstitutionRole } from "../types/members.types";
@@ -32,6 +33,25 @@ export function useUpdateMemberRole() {
     }) => updateMemberRole(memberId, role),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members"] });
+    },
+  });
+}
+
+export function useSetMemberDepartments() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      memberId,
+      departmentIds,
+    }: {
+      memberId: string;
+      departmentIds: string[];
+    }) => setMemberDepartments(memberId, departmentIds),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["members"] });
+      // member counts change
+      queryClient.invalidateQueries({ queryKey: ["departments"] });
     },
   });
 }

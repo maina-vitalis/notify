@@ -89,7 +89,10 @@ export class AuthController {
 
     const membership = await this.db.query.member.findFirst({
       where: { userId: user.id },
-      with: { institution: true },
+      with: {
+        institution: true,
+        departments: { columns: { id: true, name: true, code: true } },
+      },
     });
 
     // Also issue access token so clients that prefer bearer tokens can use it
@@ -107,7 +110,13 @@ export class AuthController {
       message: 'Sign in successful',
       user,
       institution: membership?.institution ?? null,
-      member: membership ? { id: membership.id, role: membership.role } : null,
+      member: membership
+        ? {
+            id: membership.id,
+            role: membership.role,
+            departments: membership.departments,
+          }
+        : null,
       ...tokenResult,
     };
   }
@@ -138,7 +147,10 @@ export class AuthController {
 
     const membership = await this.db.query.member.findFirst({
       where: { userId: user.id },
-      with: { institution: true },
+      with: {
+        institution: true,
+        departments: { columns: { id: true, name: true, code: true } },
+      },
     });
 
     const tokens = await this.tokenService.issue(user.id, {
@@ -153,7 +165,13 @@ export class AuthController {
 
     return {
       user,
-      member: membership ? { id: membership.id, role: membership.role } : null,
+      member: membership
+        ? {
+            id: membership.id,
+            role: membership.role,
+            departments: membership.departments,
+          }
+        : null,
       institution: membership?.institution ?? null,
       ...tokens,
     };
@@ -187,13 +205,22 @@ export class AuthController {
   async me(@CurrentUser() currentUser: User) {
     const membership = await this.db.query.member.findFirst({
       where: { userId: currentUser.id },
-      with: { institution: true },
+      with: {
+        institution: true,
+        departments: { columns: { id: true, name: true, code: true } },
+      },
     });
 
     return {
       user: currentUser,
       institution: membership?.institution ?? null,
-      member: membership ? { id: membership.id, role: membership.role } : null,
+      member: membership
+        ? {
+            id: membership.id,
+            role: membership.role,
+            departments: membership.departments,
+          }
+        : null,
     };
   }
 

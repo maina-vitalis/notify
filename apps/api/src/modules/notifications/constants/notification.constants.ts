@@ -11,6 +11,8 @@ export interface DispatchMemoJobData {
   title: string;
   senderName: string;
   targetRoles: string[];
+  // empty means every member with a target role, institution-wide
+  targetDepartmentIds: string[];
 }
 
 export interface CheckReceiptsJobData {

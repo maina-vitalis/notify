@@ -54,3 +54,10 @@ export interface ApiMemo {
   updatedAt: string;
   author: { name: string } | null;
 }
+
+/** Department a memo can be targeted at (`GET /departments`). */
+export interface MemoDepartment {
+  id: string;
+  name: string;
+  code: string;
+}

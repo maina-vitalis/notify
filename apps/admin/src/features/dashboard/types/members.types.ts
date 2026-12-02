@@ -1,3 +1,5 @@
+import type { DepartmentSummary } from "@/features/departments/types/departments.types";
+
 export type InstitutionRole =
   | "admin"
   | "principal"
@@ -24,6 +26,7 @@ export interface InstitutionMember {
   createdAt: string;
   updatedAt: string;
   user: MemberUser;
+  departments: DepartmentSummary[];
 }
 
 export interface InstitutionDomain {

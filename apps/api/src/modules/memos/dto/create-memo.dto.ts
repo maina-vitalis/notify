@@ -11,6 +11,9 @@ export const createMemoSchema = z.object({
   targetRoles: z
     .array(z.string())
     .min(1, 'At least one target role must be selected.'),
+
+  // optional narrowing: only members of these departments receive the memo
+  targetDepartmentIds: z.array(z.uuid()).max(50).default([]),
 });
 
 export class CreateMemoDto extends createZodDto(createMemoSchema) {}

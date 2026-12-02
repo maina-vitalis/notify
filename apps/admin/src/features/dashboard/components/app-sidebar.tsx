@@ -18,7 +18,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { Building2, LayoutDashboard, LogOut } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useAdminAuthStore } from "@/lib/stores/auth-store";
 import { useAdminLogout, useCurrentUser } from "@/features/auth";
@@ -29,6 +29,11 @@ const navigationItems = [
     title: "Dashboard Overview",
     url: "/dashboard",
     icon: LayoutDashboard,
+  },
+  {
+    title: "Departments",
+    url: "/dashboard/departments",
+    icon: Building2,
   },
 ];
 

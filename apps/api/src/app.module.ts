@@ -18,6 +18,7 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { getTrustedOrigins } from './config/cors.js';
 import { MemosModule } from './modules/memos/memos.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { DepartmentsModule } from './modules/departments/departments.module.js';
 import { BullModule } from '@nestjs/bullmq';
 import { AuthorizationModule } from '@nestjs/authorization';
 
@@ -96,6 +97,7 @@ import { AuthorizationModule } from '@nestjs/authorization';
     MembersModule,
     MemosModule,
     NotificationsModule,
+    DepartmentsModule,
   ],
   controllers: [AppController],
   providers: [
