@@ -22,10 +22,10 @@ export const memoStatusEnum = pgEnum('memoStatus', [
   'archived',
 ]);
 
-export const memoTargetScopeEnum = pgEnum('memo_target_scopr', [
+export const memoTargetScopeEnum = pgEnum('memo_target_scope', [
   'all',
   'role',
-  'deparment',
+  'department',
   'intersection',
 ]);
 

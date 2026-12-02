@@ -15,7 +15,7 @@ export async function signUp(data: SignUpFormData): Promise<SignUpResponse> {
         name: string;
         platformRole: "user" | "super_admin";
       };
-    }>("/auth/register", {
+    }>("/auth/sign-up", {
       name: data.fullName.trim(),
       email: data.email.trim(),
       password: data.password,

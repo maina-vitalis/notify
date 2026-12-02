@@ -206,7 +206,7 @@ export class NotificationProcessor extends WorkerHost {
           // Prune tokens that APNs/FCM rejected after initial ticket acceptance
           if (
             receipt.details?.error === 'DeviceNotRegistered' &&
-            delivery.pushTokenId
+            delivery?.pushTokenId
           ) {
             await this.notificationService.deactivateTokenByid(
               delivery.pushTokenId,

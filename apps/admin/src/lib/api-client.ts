@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { useAdminAuthStore } from "./stores/auth-store";
 
 export const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000",
+  // Versioned REST base: every API route lives under /api/v1
+  baseURL: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },

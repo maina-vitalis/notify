@@ -23,7 +23,7 @@ import { OtpService } from './otp.service.js';
 import { SendOtpDto } from './dto/send-otp.dto.js';
 import { VerifyOtpDto } from './dto/verify-otp.dto.js';
 
-@Controller(['auth', 'api/auth'])
+@Controller('auth')
 export class AuthController {
   constructor(
     private readonly credentialsService: CredentialsService,
@@ -57,13 +57,6 @@ export class AuthController {
         code: institution.code,
       },
     };
-  }
-
-  // Alias for mobile app compatibility
-  @Public()
-  @Post('register')
-  register(@Body() body: RegisterDto) {
-    return this.signUp(body);
   }
 
   /**
@@ -188,11 +181,10 @@ export class AuthController {
 
   /**
    * Returns current authenticated user profile and their active institution membership.
-   * Supports both /auth/me and legacy /api/auth/get-session.
+   * Also served at /auth/get-session.
    */
   @Get(['me', 'get-session'])
   async me(@CurrentUser() currentUser: User) {
-    console.log(currentUser, 'me');
     const membership = await this.db.query.member.findFirst({
       where: { userId: currentUser.id },
       with: { institution: true },

@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Req,
@@ -10,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { MembersService } from './members.service.js';
 import { CompleteRegistrationDTO } from './dto/complete-registration.dto.js';
+import { UpdateMemberRoleDTO } from './dto/update-member-role.dto.js';
 
 @Controller('members')
 export class MembersController {
@@ -23,10 +25,10 @@ export class MembersController {
   @Patch(':id/role')
   updateRole(
     @Req() req: any,
-    @Param('id') id: string,
-    @Body('role') role: any,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateMemberRoleDTO,
   ) {
-    return this.membersService.updateMemberRole(req.user.id, id, role);
+    return this.membersService.updateMemberRole(req.user.id, id, dto.role);
   }
 
   @Post('complete-registration')

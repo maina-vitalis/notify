@@ -1,0 +1,74 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "de8457c9-d783-4932-9f7a-79e369165e63",
+  "prevIds": [
+    "eedcba2b-9d25-4d96-815f-2042e232b25b"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "memo_target_scopr"
+      ],
+      "writes": [
+        "s|enum|public.memo_target_scopr",
+        "n|enum|public.memo_target_scopr",
+        "n|type|public.memo_target_scopr",
+        "s|enum|public.memo_target_scope",
+        "n|enum|public.memo_target_scope",
+        "n|type|public.memo_target_scope"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "memo_target_scope"
+      ],
+      "writes": [
+        "s|enum|public.memo_target_scope",
+        "n|enum|public.memo_target_scope",
+        "e|enum|public.memo_target_scope",
+        "n|type|public.memo_target_scope",
+        "s|colprop|public.memos.target_scope.type",
+        "s|colprop|public.memos.target_scope.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.memos",
+        "n|sch|public",
+        "n|col|public.memos.target_scope"
+      ],
+      "sqlHash": "56f863f296205c3d"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "enums\u0000[\"public\",\"memo_target_scopr\"]",
+      "set": {
+        "name": "memo_target_scope"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"memo_target_scope\"]",
+      "set": {
+        "values": [
+          "all",
+          "role",
+          "department",
+          "intersection"
+        ]
+      }
+    }
+  ]
+}

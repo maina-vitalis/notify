@@ -19,6 +19,7 @@ import { getTrustedOrigins } from './config/cors.js';
 import { MemosModule } from './modules/memos/memos.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { BullModule } from '@nestjs/bullmq';
+import { AuthorizationModule } from '@nestjs/authorization';
 
 @Module({
   imports: [
@@ -51,9 +52,7 @@ import { BullModule } from '@nestjs/bullmq';
           metadata: (req) => ({ userAgent: req.headers['user-agent'] }),
         },
         accessToken: {
-          key:
-            config.get<string>('JWT_SECRET') ||
-            'super-secret-default-key-at-least-32-chars-long!',
+          key: config.getOrThrow<string>('JWT_SECRET'),
           issuer: 'notify-api',
           audience: 'notify',
           ttl: '15s',
@@ -63,6 +62,8 @@ import { BullModule } from '@nestjs/bullmq';
         },
       }),
     }),
+
+    // AuthorizationModule.forRoot(),
 
     BullModule.forRootAsync({
       imports: [ConfigModule],

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -19,6 +20,7 @@ import { MailerService } from '../mail/mail.service.js';
 import { eq, or } from 'drizzle-orm';
 import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
 import { PasswordHasher } from '@nestjs/authentication';
+import type { User } from '../users/user.interface.js';
 
 const PUBLIC_EMAIL_DOMAINS = new Set([
   // 'gmail.com',
@@ -227,8 +229,28 @@ export class InstitutionsService {
     };
   }
 
+  /**
+   * Domains decide which institution a new sign-up joins, so only a platform
+   * super admin or an admin member of the institution itself may touch them.
+   */
+  private async assertCanManageInstitution(user: User, institutionId: string) {
+    if (user.platformRole === 'super_admin') return;
+
+    const membership = await this.db.query.member.findFirst({
+      where: { userId: user.id, institutionId },
+    });
+
+    if (!membership || membership.role !== 'admin') {
+      throw new ForbiddenException(
+        'Only administrators of this institution can manage its domains.',
+      );
+    }
+  }
+
   //add an extra domain end point
-  async addDomain(institutionId: string, domainName: string) {
+  async addDomain(user: User, institutionId: string, domainName: string) {
+    await this.assertCanManageInstitution(user, institutionId);
+
     const normalizedDomain = domainName.toLowerCase().trim();
 
     if (PUBLIC_EMAIL_DOMAINS.has(normalizedDomain)) {
@@ -250,7 +272,7 @@ export class InstitutionsService {
     const [created] = await this.db
       .insert(institutionDomain)
       .values({
-        institutionId: institutionId as any,
+        institutionId,
         domain: normalizedDomain,
       })
       .returning();
@@ -261,9 +283,11 @@ export class InstitutionsService {
     };
   }
 
-  async listDomains(institutionId: string) {
+  async listDomains(user: User, institutionId: string) {
+    await this.assertCanManageInstitution(user, institutionId);
+
     return this.db.query.institutionDomain.findMany({
-      where: { institutionId: institutionId as any },
+      where: { institutionId },
     });
   }
 }

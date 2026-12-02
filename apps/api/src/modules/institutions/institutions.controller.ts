@@ -4,13 +4,16 @@ import {
   Post,
   Body,
   Param,
+  ParseUUIDPipe,
   UseGuards,
   Req,
 } from '@nestjs/common';
 import { InstitutionsService } from './institutions.service.js';
 import { ProvisionDTO } from './dto/provision-institution.dto.js';
 import { SuperAdminGuard } from '../admin/super-admin.guard.js';
-import { Public } from '@nestjs/authentication';
+import { CurrentUser, Public } from '@nestjs/authentication';
+import type { User } from '../users/user.interface.js';
+import { AddDomainDTO } from './dto/add-domain.dto.js';
 import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
 
 @Controller('institutions')
@@ -42,16 +45,21 @@ export class InstitutionsController {
     return this.institutionsService.getInvitationDetails(token);
   }
 
+  // Only a super admin or an admin of this institution may manage its domains
   @Post(':id/domains')
   addDomain(
-    @Param('id') institutionId: string,
-    @Body('domain') domain: string,
+    @CurrentUser() user: User,
+    @Param('id', ParseUUIDPipe) institutionId: string,
+    @Body() dto: AddDomainDTO,
   ) {
-    return this.institutionsService.addDomain(institutionId, domain);
+    return this.institutionsService.addDomain(user, institutionId, dto.domain);
   }
 
   @Get(':id/domains')
-  listDomains(@Param('id') institutionId: string) {
-    return this.institutionsService.listDomains(institutionId);
+  listDomains(
+    @CurrentUser() user: User,
+    @Param('id', ParseUUIDPipe) institutionId: string,
+  ) {
+    return this.institutionsService.listDomains(user, institutionId);
   }
 }

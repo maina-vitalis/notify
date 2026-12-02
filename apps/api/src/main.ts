@@ -1,5 +1,6 @@
 import 'dotenv/config'; // <-- First line! Loads .env into process.env before any other file is imported
 import { NestFactory } from '@nestjs/core';
+import { RequestMethod, VersioningType } from '@nestjs/common';
 import { AppModule } from './app.module.js';
 import morgan from 'morgan';
 import { getCorsOrigins, isOriginAllowed } from './config/cors.js';
@@ -8,6 +9,12 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.use(morgan('dev'));
+
+  // All routes live under /api/v1/... ; /health stays at the root for platform probes
+  app.setGlobalPrefix('api', {
+    exclude: [{ path: 'health', method: RequestMethod.GET }],
+  });
+  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 
   const allowedOrigins = getCorsOrigins();
   app.enableCors({

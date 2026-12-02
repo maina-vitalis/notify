@@ -47,7 +47,7 @@ export interface ApiMemo {
   status: "draft" | "published" | "archived";
   authorId: string;
   senderRoleSnapShot: string;
-  targetScope: "all" | "role" | "deparment" | "intersection";
+  targetScope: "all" | "role" | "department" | "intersection";
   targetRoles: string[];
   targetDepartmentIds: string[];
   createdAt: string;

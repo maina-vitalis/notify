@@ -11,8 +11,6 @@ export class SuperAdminGuard implements CanActivate {
     const req = context.switchToHttp().getRequest();
     const user = req.user;
 
-    console.log(user);
-
     if (!user || user.platformRole !== 'super_admin') {
       throw new ForbiddenException('Super admin access required');
     }
