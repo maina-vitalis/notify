@@ -1,6 +1,5 @@
 // apps/admin/src/lib/api-client.ts
 import axios from "axios";
-import { redirect } from "next/navigation";
 import { useAdminAuthStore } from "./stores/auth-store";
 
 export const apiClient = axios.create({
@@ -23,7 +22,9 @@ apiClient.interceptors.response.use(
         typeof window !== "undefined" &&
         !window.location.pathname.includes("/login")
       ) {
-        redirect("/login");
+        // Outside React there is no router; a full reload also clears the query cache
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = "/login";
       }
     }
     return Promise.reject(error);

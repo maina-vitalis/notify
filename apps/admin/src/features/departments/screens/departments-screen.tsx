@@ -15,6 +15,9 @@ import { DeleteDepartmentDialog } from "../components/delete-department-dialog";
 import type { DepartmentSchemaType } from "../schemas/department.schema";
 import type { Department } from "../types/departments.types";
 
+// Stable fallback so the table doesn't rebuild its rows every render
+const NO_DEPARTMENTS: Department[] = [];
+
 type Notification = {
   type: "success" | "error";
   message: string;
@@ -22,7 +25,7 @@ type Notification = {
 
 export function DepartmentsScreen() {
   const {
-    data: departments = [],
+    data: departments = NO_DEPARTMENTS,
     isLoading,
     isError,
     refetch,
@@ -49,10 +52,10 @@ export function DepartmentsScreen() {
     setIsFormOpen(true);
   };
 
-  const openEdit = (department: Department) => {
+  const openEdit = React.useCallback((department: Department) => {
     setEditingDepartment(department);
     setIsFormOpen(true);
-  };
+  }, []);
 
   // Errors are rethrown so the dialog can show them next to the form
   const handleSubmit = async (values: DepartmentSchemaType) => {

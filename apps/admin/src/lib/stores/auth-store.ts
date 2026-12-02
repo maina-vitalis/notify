@@ -82,6 +82,7 @@ export const useAdminAuthStore = create<AdminAuthState>()(
         user: state.user,
         member: state.member,
         institution: state.institution,
+        isAuthenticated: state.isAuthenticated,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);

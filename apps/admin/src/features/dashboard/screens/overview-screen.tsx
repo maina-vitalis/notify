@@ -18,6 +18,9 @@ import { StatCards } from "../components/stat-cards";
 import { DomainPolicyCard } from "../components/domain-policy-card";
 import { MembersTable } from "../components/members-table";
 
+// Stable fallback so the members table doesn't rebuild its rows every render
+const NO_MEMBERS: InstitutionMember[] = [];
+
 type Notification = {
   type: "success" | "error";
   message: string;
@@ -30,7 +33,7 @@ export function OverviewScreen() {
   const institutionId = currentInstitution?.id;
 
   const {
-    data: members = [],
+    data: members = NO_MEMBERS,
     isLoading: isLoadingMembers,
     isError: isMembersError,
     refetch: refetchMembers,
@@ -39,8 +42,6 @@ export function OverviewScreen() {
 
   const { data: domains = [], isLoading: isLoadingDomains } =
     useInstitutionDomains(institutionId);
-
-  const updateRoleMutation = useUpdateMemberRole();
 
   const [updatingMemberId, setUpdatingMemberId] = React.useState<string | null>(
     null,
@@ -54,32 +55,34 @@ export function OverviewScreen() {
   const traineeCount = members.filter((m) => m.role === "trainee").length;
   const staffCount = members.filter((m) => m.role !== "trainee").length;
 
-  const handleRoleChange = async (
-    memberId: string,
-    newRole: InstitutionRole,
-  ) => {
-    setUpdatingMemberId(memberId);
-    setNotification(null);
-    try {
-      await updateRoleMutation.mutateAsync({ memberId, role: newRole });
-      setNotification({
-        type: "success",
-        message: `Member role updated to ${newRole.replace("_", " ").toUpperCase()}`,
-      });
-      setTimeout(() => setNotification(null), 4000);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setNotification({
-        type: "error",
-        message:
-          err?.response?.data?.message ||
-          "Failed to update role. Please ensure you have administrative permissions.",
-      });
-      setTimeout(() => setNotification(null), 5000);
-    } finally {
-      setUpdatingMemberId(null);
-    }
-  };
+  const { mutateAsync: updateMemberRole } = useUpdateMemberRole();
+
+  const handleRoleChange = React.useCallback(
+    async (memberId: string, newRole: InstitutionRole) => {
+      setUpdatingMemberId(memberId);
+      setNotification(null);
+      try {
+        await updateMemberRole({ memberId, role: newRole });
+        setNotification({
+          type: "success",
+          message: `Member role updated to ${newRole.replace("_", " ").toUpperCase()}`,
+        });
+        setTimeout(() => setNotification(null), 4000);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } catch (err: any) {
+        setNotification({
+          type: "error",
+          message:
+            err?.response?.data?.message ||
+            "Failed to update role. Please ensure you have administrative permissions.",
+        });
+        setTimeout(() => setNotification(null), 5000);
+      } finally {
+        setUpdatingMemberId(null);
+      }
+    },
+    [updateMemberRole],
+  );
 
   return (
     <div className="space-y-8">
