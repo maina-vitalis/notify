@@ -6,27 +6,27 @@ The repository is a [pnpm workspace](https://pnpm.io/workspaces) managed with [T
 
 ## Workspace
 
-| Path                         | Application                                | Responsibility                                                                                  |
-| ---------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `apps/api`                   | NestJS 12, Drizzle ORM, PostgreSQL, BullMQ | Authentication, RBAC, institutions, members, memos, email, device tokens, and notification jobs |
-| `apps/mobile`                | Expo 58, React Native, Expo Router         | Cross-platform mobile experience for authentication, memos, history, and notifications          |
-| `apps/admin`                 | Next.js 16, React 19                       | Institution administration dashboard                                                            |
-| `apps/super-admin`           | Next.js 16, React 19                       | Platform administration for users and institutions                                              |
-| `packages/ui`                | React                                      | Shared UI components                                                                            |
-| `packages/typescript-config` | TypeScript                                 | Shared TypeScript configuration                                                                 |
-| `packages/eslint-config`     | ESLint                                     | Shared linting configuration                                                                    |
+| Path               | Application                                | Responsibility                                                                                               |
+| ------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `apps/api`         | NestJS 12, Drizzle ORM, PostgreSQL, BullMQ | Authentication, RBAC, institutions, departments, members, memos, read receipts, email, and notification jobs |
+| `apps/mobile`      | Expo 58, React Native, Expo Router         | Sign-up and sign-in, memo inbox, sent memos, memo creation and editing, history, and push notifications      |
+| `apps/admin`       | Next.js 16, React 19                       | Institution dashboard: members, role promotion, and departments                                              |
+| `apps/super-admin` | Next.js 16, React 19                       | Platform administration: institution provisioning and the first institution administrator                    |
+
+Each app is self-contained; there are no shared workspace packages.
 
 ## Features
 
-- Institution provisioning, domains, invitations, and member registration
-- Role-based access control for institution members
-- Memo publishing and inbox retrieval
-- Email OTP and password-based authentication
-- Session, refresh-token, and email-token persistence in PostgreSQL
-- Push-token registration and deactivation
-- BullMQ jobs for memo dispatch and Expo receipt checks
+- Institution provisioning, email domains, and first-administrator invitations (super-admin only)
+- Member self-registration on mobile with an institutional email, institution lookup, and department selection
+- Role-based access control; administrators promote members (e.g. to HOD or Dean) from the dashboard
+- Departments, with HODs required to belong to at least one department
+- Memos targeted by role and optionally by department, with downward-only targeting rules
+- Server-side read receipts, an inbox with read state, and a sent view with read counts
+- Editing of published memos (title, content, priority only; the audience is locked)
+- Email OTP and password-based authentication with sessions and refresh tokens in PostgreSQL
+- Push-token registration, BullMQ jobs for memo dispatch, and Expo receipt checks
 - Resend-backed email delivery
-- Separate administrator and platform-super-administrator dashboards
 
 ## Requirements
 
@@ -53,31 +53,22 @@ Create the root environment file used by Docker Compose:
 cp .env.example .env
 ```
 
-Create the API environment file:
+Create the environment file for each app:
 
 ```bash
 cp apps/api/.env.example apps/api/.env
+cp apps/admin/.env.example apps/admin/.env
+cp apps/super-admin/.env.example apps/super-admin/.env
+cp apps/mobile/.env.example apps/mobile/.env
 ```
 
-Update `apps/api/.env` with working values. A typical local configuration is:
+Then fill in `apps/api/.env`:
 
-```env
-DATABASE_URL="postgresql://notify_user:change_me@localhost:5432/notify_db"
-REDIS_URL="redis://localhost:6379"
-PORT="5000"
+- `DATABASE_URL` must match `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` from the root `.env`.
+- `JWT_SECRET` must be at least 32 characters (`openssl rand -base64 48`).
+- `RESEND_API_KEY` is required at startup.
 
-CORS_ORIGINS="http://localhost:3000"
-
-RESEND_API_KEY=""
-EMAIL_FROM="Notify <no-reply@example.com>"
-ADMIN_APP_URL="http://localhost:3001"
-
-SUPER_ADMIN_NAME="Super Administrator"
-SUPER_ADMIN_EMAIL="superadmin@example.com"
-SUPER_ADMIN_PASSWORD="replace-with-a-strong-password"
-```
-
-The database URL must match `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` from the root `.env` file. Make sure `REDIS_URL` is present in `apps/api/.env`; the API validates it during startup.
+The API validates `DATABASE_URL`, `REDIS_URL`, `RESEND_API_KEY`, and `JWT_SECRET` when it boots and refuses to start if any are missing.
 
 ### 2. Start local infrastructure
 
@@ -118,44 +109,45 @@ pnpm dev
 
 Or run an application independently:
 
-| Application           | Command                         | Default URL               |
-| --------------------- | ------------------------------- | ------------------------- |
-| API                   | `pnpm --filter api dev`         | `http://localhost:5000`   |
-| Admin dashboard       | `pnpm --filter admin dev`       | `http://localhost:3000`   |
-| Super-admin dashboard | `pnpm --filter super-admin dev` | `http://localhost:3000`   |
-| Mobile app            | `pnpm --filter mobile dev`      | Expo prints the Metro URL |
+| Application           | Command                                   | URL                            |
+| --------------------- | ----------------------------------------- | ------------------------------ |
+| API                   | `pnpm --filter api dev`                   | `http://localhost:5000/api/v1` |
+| Admin dashboard       | `PORT=3001 pnpm --filter admin dev`       | `http://localhost:3001`        |
+| Super-admin dashboard | `PORT=3002 pnpm --filter super-admin dev` | `http://localhost:3002`        |
+| Mobile app            | `pnpm --filter mobile dev`                | Expo prints the Metro URL      |
 
-Both Next.js applications use port `3000` by default. API invitation links default to `http://localhost:3001`, so assign distinct ports when running both dashboards:
-
-```bash
-PORT=3001 pnpm --filter admin dev
-PORT=3002 pnpm --filter super-admin dev
-```
-
-Set `ADMIN_APP_URL` to the URL used by the admin dashboard so invitation links open the correct application.
+Both Next.js applications default to port `3000`, so give each its own port as shown. The example env files assume `3001` for admin (matching `ADMIN_APP_URL`, used in invitation emails) and `3002` for super-admin (both listed in `CORS_ORIGINS`).
 
 ## Environment variables
 
 ### API
 
-| Variable               | Required               | Description                                             |
-| ---------------------- | ---------------------- | ------------------------------------------------------- |
-| `DATABASE_URL`         | Yes                    | PostgreSQL connection string used by Drizzle ORM        |
-| `REDIS_URL`            | Yes                    | Redis connection URL used by the BullMQ queue           |
-| `PORT`                 | No                     | API port; defaults to `5000`                            |
-| `RESEND_API_KEY`       | Yes                    | Resend API key used for email delivery                  |
-| `EMAIL_FROM`           | Yes                    | Sender address used by the mail service                 |
-| `ADMIN_APP_URL`        | No                     | Admin URL in invitation links; defaults to port `3001`  |
-| `CORS_ORIGINS`         | Yes in browser clients | Comma-separated list of allowed browser origins         |
-| `JWT_SECRET`           | No                     | Access-token signing key; a development fallback exists |
-| `NODE_ENV`             | No                     | Set to `production` for secure production cookies       |
-| `SUPER_ADMIN_NAME`     | For seeding            | Display name for the seeded super administrator         |
-| `SUPER_ADMIN_EMAIL`    | For seeding            | Email for the seeded super administrator                |
-| `SUPER_ADMIN_PASSWORD` | For seeding            | Password for the seeded super administrator             |
+| Variable               | Required               | Description                                                            |
+| ---------------------- | ---------------------- | ---------------------------------------------------------------------- |
+| `DATABASE_URL`         | Yes                    | PostgreSQL connection string used by Drizzle ORM                       |
+| `REDIS_URL`            | Yes                    | Redis connection URL used by the BullMQ queue                          |
+| `JWT_SECRET`           | Yes                    | Access-token signing key; at least 32 characters                       |
+| `RESEND_API_KEY`       | Yes                    | Resend API key used for email delivery                                 |
+| `EMAIL_FROM`           | Yes                    | Sender address used by the mail service                                |
+| `PORT`                 | No                     | API port; defaults to `5000`                                           |
+| `CORS_ORIGINS`         | Yes in browser clients | Comma-separated allowed browser origins (`ALLOWED_ORIGINS` also works) |
+| `ADMIN_APP_URL`        | No                     | Admin URL in invitation emails; defaults to `http://localhost:3001`    |
+| `NODE_ENV`             | No                     | Set to `production` for secure production cookies                      |
+| `SUPER_ADMIN_NAME`     | For seeding            | Display name for the seeded super administrator                        |
+| `SUPER_ADMIN_EMAIL`    | For seeding            | Email for the seeded super administrator                               |
+| `SUPER_ADMIN_PASSWORD` | For seeding            | Password for the seeded super administrator (at least 12 characters)   |
+
+### Docker Compose (root `.env`)
+
+| Variable            | Description                      |
+| ------------------- | -------------------------------- |
+| `POSTGRES_USER`     | Database user created by Compose |
+| `POSTGRES_PASSWORD` | Password for that user           |
+| `POSTGRES_DB`       | Database created on first start  |
 
 ### Web applications
 
-Both web applications use `NEXT_PUBLIC_API_URL` and fall back to `http://localhost:5000`:
+Both dashboards read `NEXT_PUBLIC_API_URL` (the API origin, without `/api/v1`) and fall back to `http://localhost:5000`:
 
 ```env
 NEXT_PUBLIC_API_URL="http://localhost:5000"
@@ -163,7 +155,7 @@ NEXT_PUBLIC_API_URL="http://localhost:5000"
 
 ### Mobile application
 
-The mobile app uses `EXPO_PUBLIC_API_URL` and falls back to `http://localhost:5000`:
+The mobile app reads `EXPO_PUBLIC_API_URL` (the API origin, without `/api/v1`) and falls back to `http://localhost:5000`:
 
 ```env
 EXPO_PUBLIC_API_URL="http://localhost:5000"
@@ -205,7 +197,7 @@ Use generated migrations for shared development and production environments. Avo
 | ------------------- | --------------------------------------------------------- |
 | `pnpm dev`          | Start all available development servers through Turborepo |
 | `pnpm build`        | Build the API                                             |
-| `pnpm build:mobile` | Export the mobile application for web                     |
+| `pnpm build:mobile` | Export the mobile application bundle for Android          |
 | `pnpm lint`         | Run workspace lint tasks                                  |
 | `pnpm format`       | Format files with Prettier                                |
 
@@ -218,7 +210,6 @@ Use generated migrations for shared development and production environments. Avo
 | `pnpm --filter api start:prod` | Run the compiled API       |
 | `pnpm --filter api lint`       | Lint the API               |
 | `pnpm --filter api test`       | Run unit tests             |
-| `pnpm --filter api test:e2e`   | Run end-to-end tests       |
 | `pnpm --filter api test:cov`   | Run tests with coverage    |
 
 ### Web applications
@@ -242,15 +233,18 @@ pnpm --filter mobile ios
 
 ## API overview
 
-The API is served without a global route prefix. Main route groups are:
+Every route is served under the versioned prefix `/api/v1` (for example `http://localhost:5000/api/v1/memos`). Main route groups are:
 
-- `/auth` and `/api/auth`
-- `/users`
-- `/admin`
-- `/institutions`
-- `/members`
-- `/memos`
-- `/notification`
+| Route group     | Purpose                                                                             |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `/auth`         | Sign-up, sign-in, OTP, tokens, sessions, sign-out                                   |
+| `/institutions` | Provisioning, institution lookup, invitations, email domains                        |
+| `/members`      | Member list, role changes, department assignment, registration completion           |
+| `/departments`  | Department CRUD for an institution                                                  |
+| `/memos`        | Create, inbox (`GET /memos`), sent (`GET /memos/sent`), detail, edit, read receipts |
+| `/notification` | Push-token registration and deactivation                                            |
+| `/admin`        | Super-admin endpoints                                                               |
+| `/users`        | Scaffolded CRUD; not used by any client and scheduled for removal                   |
 
 The source for each route group is under `apps/api/src/modules`.
 
