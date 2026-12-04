@@ -61,10 +61,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink>
-                    <Link href="/dashboard">
-                      {institution?.name || "Institution Admin"}
-                    </Link>
+                  <BreadcrumbLink render={<Link href="/dashboard" />}>
+                    {institution?.name || "Institution Admin"}
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden md:block" />
