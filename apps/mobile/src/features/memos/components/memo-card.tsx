@@ -77,6 +77,37 @@ export function MemoCard({ memo, onPress, onSign }: MemoCardProps) {
                 </Text>
               </View>
             ) : null}
+
+            {/* Edited badge (both views) */}
+            {memo.isEdited ? (
+              <View className="px-2 py-0.5 rounded-md bg-secondary/70 border border-border/40">
+                <Text className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Edited
+                </Text>
+              </View>
+            ) : null}
+
+            {/* Archived badge (sent view) */}
+            {memo.status === "archived" ? (
+              <View className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25">
+                <Text className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                  Archived
+                </Text>
+              </View>
+            ) : null}
+
+            {/* Read count (sent view) */}
+            {memo.readCount !== undefined ? (
+              <View className="flex-row items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20">
+                <Check
+                  size={10}
+                  className="text-emerald-600 dark:text-emerald-400"
+                />
+                <Text className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  {memo.readCount} read
+                </Text>
+              </View>
+            ) : null}
           </View>
 
           {/* Date with Clock Icon */}

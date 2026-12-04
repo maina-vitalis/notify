@@ -69,6 +69,14 @@ export default function RootLayout() {
                     headerBackTitle: "Back",
                   }}
                 />
+
+                <Stack.Screen
+                  name="edit-memo/[id]"
+                  options={{
+                    presentation: "card",
+                    animation: "slide_from_bottom",
+                  }}
+                />
               </Stack.Protected>
 
               <Stack.Protected guard={!isAuthenticated}>

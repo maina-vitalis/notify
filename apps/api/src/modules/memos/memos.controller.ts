@@ -6,11 +6,13 @@ import {
   Param,
   HttpCode,
   ParseUUIDPipe,
+  Patch,
 } from '@nestjs/common';
 import { MemosService } from './memos.service.js';
 import { CreateMemoDto } from './dto/create-memo.dto.js';
 import { CurrentUser } from '@nestjs/authentication';
 import type { User } from '../users/user.interface.js';
+import { UpdateMemoDto } from './dto/update-memo.dto.js';
 
 @Controller('memos')
 export class MemosController {
@@ -30,6 +32,11 @@ export class MemosController {
     return this.memosService.getInboxMemos(userId);
   }
 
+  @Get('sent')
+  async getSentMemos(@CurrentUser('id') userId: string) {
+    return this.memosService.getSentMemos(userId);
+  }
+
   @Get(':id')
   async getMemo(
     @CurrentUser('id') userId: string,
@@ -45,5 +52,14 @@ export class MemosController {
     @Param('id', ParseUUIDPipe) memoId: string,
   ) {
     return this.memosService.markAsRead(userId, memoId);
+  }
+
+  @Patch(':id')
+  async updateMemo(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) memoId: string,
+    @Body() dto: UpdateMemoDto,
+  ) {
+    return this.memosService.updateMemo(userId, memoId, dto);
   }
 }

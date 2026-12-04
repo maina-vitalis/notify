@@ -27,9 +27,11 @@ import {
   useMarkMemoRead,
   useMemoList,
   useMemoListStats,
+  useSentMemos,
 } from "../hooks/use-memos";
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 import { getInitials } from "../api/memos.api";
+import { cn } from "@/lib/utils";
 
 interface MemosDashboardScreenProps {
   onMemoPress?: (memo: Memo) => void;
@@ -50,6 +52,12 @@ export function MemosDashboardScreen({
   const user = useMobileAuthStore((s) => s.user);
   const institution = useMobileAuthStore((s) => s.institution);
   const { mutate: sendReadReceipt } = useMarkMemoRead();
+  const [view, setView] = useState<"inbox" | "sent">("inbox");
+  const inboxQuery = useMemoList();
+  const sentQuery = useSentMemos(canCreateMemo);
+
+  const isSentView = view === "sent" && canCreateMemo;
+  const activeQuery = isSentView ? sentQuery : inboxQuery;
 
   const {
     data: memos = [],
@@ -58,7 +66,7 @@ export function MemosDashboardScreen({
     error,
     refetch,
     isRefetching,
-  } = useMemoList();
+  } = activeQuery;
   const stats = useMemoListStats(memos);
 
   // Filtered memos according to search and selected stat card
@@ -88,6 +96,11 @@ export function MemosDashboardScreen({
   const handleSign = (targetMemo: Memo) => {
     onSignMemo?.(targetMemo);
     sendReadReceipt(targetMemo.id);
+  };
+
+  const switchView = (next: "inbox" | "sent") => {
+    setView(next);
+    setFilterMode("all"); //inbox filters (unread / need sign) don't apply to sent
   };
 
   return (
@@ -136,20 +149,54 @@ export function MemosDashboardScreen({
               </Pressable>
             </View>
 
+            {/* Inbox | Sent toggle (senders only) */}
+            {canCreateMemo ? (
+              <View className="flex-row rounded-2xl border border-border/80 bg-card p-1 shadow-sm shadow-black/5">
+                {(["inbox", "sent"] as const).map((option) => {
+                  const isActive = (option === "sent") === isSentView;
+                  return (
+                    <Pressable
+                      key={option}
+                      onPress={() => switchView(option)}
+                      className={cn(
+                        "flex-1 items-center rounded-xl py-2",
+                        isActive ? "bg-primary" : "active:bg-secondary",
+                      )}
+                      role="tab"
+                      accessibilityState={{ selected: isActive }}
+                    >
+                      <Text
+                        className={cn(
+                          "text-xs font-bold",
+                          isActive
+                            ? "text-primary-foreground"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        {option === "inbox" ? "Inbox" : "Sent"}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+
             {/* 3. Metric Cards (Unread, Need Sign, All Memos) */}
-            <StatCards
-              stats={stats}
-              selectedFilter={filterMode}
-              onFilterChange={(filter) => {
-                setFilterMode((prev) => (prev === filter ? "all" : filter));
-              }}
-            />
+            {!isSentView ? (
+              <StatCards
+                stats={stats}
+                selectedFilter={filterMode}
+                onFilterChange={(filter) => {
+                  setFilterMode((prev) => (prev === filter ? "all" : filter));
+                }}
+              />
+            ) : null}
 
             {/* 4. Recent Memos Section Header */}
             <View className="flex-row items-center justify-between pt-3 pb-1">
               <View className="flex-row items-center gap-2.5">
                 <Text className="text-xl font-bold tracking-tight text-foreground">
-                  Recent Memos
+                  {isSentView ? "Sent Memos" : "Recent Memos"}
                 </Text>
                 <View className="px-2.5 py-0.5 rounded-full bg-secondary border border-border/40">
                   <Text className="text-xs font-semibold text-secondary-foreground">
@@ -159,21 +206,23 @@ export function MemosDashboardScreen({
               </View>
 
               {/* Filter Button */}
-              <Pressable
-                onPress={() => {
-                  setFilterMode((prev) =>
-                    prev === "all" ? "needSign" : "all",
-                  );
-                }}
-                className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/80 bg-card shadow-sm shadow-black/5 active:bg-secondary"
-                role="button"
-                accessibilityLabel="Filter memos"
-              >
-                <ListFilter size={13} className="text-foreground" />
-                <Text className="text-xs font-semibold text-foreground">
-                  Filter
-                </Text>
-              </Pressable>
+              {!isSentView ? (
+                <Pressable
+                  onPress={() => {
+                    setFilterMode((prev) =>
+                      prev === "all" ? "needSign" : "all",
+                    );
+                  }}
+                  className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/80 bg-card shadow-sm shadow-black/5 active:bg-secondary"
+                  role="button"
+                  accessibilityLabel="Filter memos"
+                >
+                  <ListFilter size={13} className="text-foreground" />
+                  <Text className="text-xs font-semibold text-foreground">
+                    Filter
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
 
             {/* 5. Memos List */}
@@ -224,7 +273,9 @@ export function MemosDashboardScreen({
                       </Text>
                       <Text className="text-xs text-muted-foreground mt-1 text-center">
                         {memos.length === 0
-                          ? "Memos published to you will appear here."
+                          ? isSentView
+                            ? "Memos you send will appear here."
+                            : "Memos published to you will appear here."
                           : "Try adjusting your search query or reset the filter."}
                       </Text>
                     </View>

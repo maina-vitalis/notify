@@ -26,6 +26,10 @@ export interface Memo {
   isSigned?: boolean;
   attachment?: MemoAttachment;
   isUnread?: boolean;
+
+  readCount?: number;
+  status?: ApiMemo["status"];
+  isEdited?: boolean;
 }
 
 export interface WorkspaceStats {
@@ -52,6 +56,7 @@ export interface ApiMemo {
   targetDepartmentIds: string[];
   createdAt: string;
   updatedAt: string;
+  editedAt: string | null;
   author: { name: string } | null;
 }
 
@@ -60,9 +65,21 @@ export interface ApiInboxMemo extends ApiMemo {
   isRead: boolean;
 }
 
+/** Sent item (`GET /memos/sent`): one of my memos plus how many have read it. */
+export interface ApiSentMemo extends ApiMemo {
+  readCount: number;
+}
+
 /** Department a memo can be targeted at (`GET /departments`). */
 export interface MemoDepartment {
   id: string;
   name: string;
   code: string;
+}
+
+/** Fields a sender may change after publishing (`PATCH /memos/:id`). */
+export interface UpdateMemoInput {
+  title?: string;
+  content?: string;
+  priority?: MemoPriority;
 }

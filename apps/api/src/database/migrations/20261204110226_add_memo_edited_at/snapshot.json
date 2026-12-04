@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "fe778057-88ea-4062-8fcd-a6f85d981c5a",
+  "prevIds": [
+    "f256a2d3-5a64-46e3-a6b2-2aa6d9a185c8"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "memos",
+        "edited_at"
+      ],
+      "writes": [
+        "s|col|public.memos.edited_at",
+        "n|col|public.memos.edited_at",
+        "e|col|public.memos.edited_at"
+      ],
+      "reads": [
+        "n|tbl|public.memos",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memos",
+        "name": "edited_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

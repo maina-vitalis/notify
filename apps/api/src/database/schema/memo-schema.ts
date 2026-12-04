@@ -64,6 +64,7 @@ export const memo = pgTable(
 
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    editedAt: timestamp('edited_at'),
   },
   (table) => [
     index('memo_inst_idx').on(table.institutionId),

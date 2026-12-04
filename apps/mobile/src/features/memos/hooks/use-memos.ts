@@ -6,8 +6,16 @@ import {
   fetchMemoById,
   mapApiMemoToMemo,
   markMemoReadOnServer,
+  fetchSentMemos,
+  mapSentMemoToMemo,
+  updateMemo,
 } from "../api/memos.api";
-import type { ApiInboxMemo, Memo, WorkspaceStats } from "../types";
+import type {
+  ApiInboxMemo,
+  Memo,
+  UpdateMemoInput,
+  WorkspaceStats,
+} from "../types";
 
 /** Institution memo inbox, mapped to the UI memo shape with read states. */
 export function useMemoList() {
@@ -60,6 +68,27 @@ export function useMarkMemoRead() {
       queryClient.setQueryData<ApiInboxMemo[]>(["memos"], (old) =>
         old?.map((memo) => (memo.id === id ? { ...memo, isRead: true } : memo)),
       );
+    },
+  });
+}
+
+export function useSentMemos(enabled = true) {
+  return useQuery({
+    queryKey: ["memos", "sent"],
+    queryFn: fetchSentMemos,
+    select: (data): Memo[] => data.map((memo) => mapSentMemoToMemo(memo)),
+    enabled,
+  });
+}
+
+export function useUpdateMemo() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateMemoInput }) =>
+      updateMemo(id, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["memos"] });
     },
   });
 }

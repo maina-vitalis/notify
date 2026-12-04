@@ -2,9 +2,11 @@ import { mobileApiClient } from "@/lib/api-client";
 import type {
   ApiInboxMemo,
   ApiMemo,
+  ApiSentMemo,
   Memo,
   MemoDepartment,
   MemoPriority,
+  UpdateMemoInput,
 } from "../types";
 
 export class MemosApiError extends Error {
@@ -83,6 +85,37 @@ export async function markMemoReadOnServer(id: string) {
   }
 }
 
+export async function fetchSentMemos() {
+  try {
+    const res = await mobileApiClient.get<ApiSentMemo[]>("/memos/sent");
+    return res.data;
+  } catch (error: unknown) {
+    const { message, status } = toMessage(
+      error,
+      "Unable to load your sent memos. Please try again.",
+    );
+    throw new MemosApiError(message, status);
+  }
+}
+
+export async function updateMemo(memoId: string, input: UpdateMemoInput) {
+  try {
+    const res = await mobileApiClient.patch<{ memo: ApiMemo }>(
+      `/memos/${memoId}`,
+      input,
+    );
+
+    return res.data.memo;
+  } catch (error: unknown) {
+    const { message, status } = toMessage(
+      error,
+      "Unable to save your changes. Please try again.",
+    );
+
+    throw new MemosApiError(message, status);
+  }
+}
+
 const EXCERPT_LENGTH = 140;
 
 export function getInitials(name: string): string {
@@ -139,7 +172,8 @@ function mapPriority(priority: ApiMemo["priority"]): MemoPriority {
 }
 
 /** Map the API memo shape to the UI memo shape used by cards and screens. */
-export function mapApiMemoToMemo(apiMemo: ApiInboxMemo): Memo {
+/** Fields shared by every list (inbox and sent). */
+function mapBaseMemo(apiMemo: ApiMemo): Memo {
   const authorName = apiMemo.author?.name ?? "Unknown sender";
 
   return {
@@ -153,6 +187,20 @@ export function mapApiMemoToMemo(apiMemo: ApiInboxMemo): Memo {
     },
     date: formatMemoDate(apiMemo.createdAt),
     createdAt: apiMemo.createdAt,
-    isUnread: !apiMemo.isRead,
+    isEdited: apiMemo.editedAt !== null,
+  };
+}
+
+/** Inbox item → UI memo, with the unread dot. */
+export function mapApiMemoToMemo(apiMemo: ApiInboxMemo): Memo {
+  return { ...mapBaseMemo(apiMemo), isUnread: !apiMemo.isRead };
+}
+
+/** Sent item → UI memo, with read count and status. */
+export function mapSentMemoToMemo(apiMemo: ApiSentMemo): Memo {
+  return {
+    ...mapBaseMemo(apiMemo),
+    readCount: apiMemo.readCount,
+    status: apiMemo.status,
   };
 }

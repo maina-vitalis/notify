@@ -17,6 +17,8 @@ import {
 } from './constants/role-heirarchy.js';
 import { memo, memoReads } from '../../database/schema/index.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { UpdateMemoDto } from './dto/update-memo.dto.js';
+import { eq } from 'drizzle-orm';
 
 @Injectable()
 export class MemosService {
@@ -270,6 +272,59 @@ export class MemosService {
 
     return {
       success: true,
+    };
+  }
+
+  //get the memos sent by the logged in user
+  async getSentMemos(userId: string) {
+    const memos = await this.db.query.memo.findMany({
+      where: { authorId: userId },
+      orderBy: { createdAt: 'desc' },
+      with: {
+        author: { columns: { name: true } },
+        reads: { columns: { memberId: true } },
+      },
+    });
+
+    return memos.map(({ reads, ...row }) => ({
+      ...row,
+      readCount: reads.length,
+    }));
+  }
+
+  //Edit a memo
+  async updateMemo(userId: string, memoId: string, dto: UpdateMemoDto) {
+    const existing = await this.db.query.memo.findFirst({
+      where: { id: memoId },
+      columns: { id: true, authorId: true, status: true },
+    });
+
+    if (!existing || existing.authorId !== userId) {
+      throw new NotFoundException('Memo not found');
+    }
+
+    if (existing.status === 'archived') {
+      throw new BadRequestException('Archived memos cant be edited');
+    }
+
+    const now = new Date();
+
+    const [updated] = await this.db
+      .update(memo)
+      .set({
+        title: dto.title,
+        content: dto.content,
+        priority: dto.priority,
+        editedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(memo.id, memoId))
+      .returning();
+
+    return {
+      success: true,
+      message: 'Memo updated successfully',
+      memo: updated,
     };
   }
 }

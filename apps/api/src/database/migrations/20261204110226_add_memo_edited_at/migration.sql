@@ -1,0 +1,1 @@
+ALTER TABLE "memos" ADD COLUMN "edited_at" timestamp;

@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
-import { RotateCw } from "@/components/icons";
+import { PenLine, RotateCw } from "@/components/icons";
 import {
   useMarkMemoRead,
   useMemoDetail,
@@ -11,6 +11,7 @@ import {
 import { formatMemoDate, getInitials } from "@/features/memos/api/memos.api";
 import type { ApiMemo } from "@/features/memos/types";
 import { cn } from "@/lib/utils";
+import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 
 function PriorityPill({ priority }: { priority: ApiMemo["priority"] }) {
   if (priority === "urgent") {
@@ -38,6 +39,9 @@ export default function MemoDetailsRoute() {
   const { data: memo, isPending, isError, error, refetch } = useMemoDetail(id);
 
   const { mutate: sendReadReceipt } = useMarkMemoRead();
+  const userId = useMobileAuthStore((s) => s.user?.id);
+  const canEdit =
+    !!memo && memo.authorId === userId && memo.status !== "archived";
 
   useEffect(() => {
     if (memo?.id) {
@@ -97,6 +101,7 @@ export default function MemoDetailsRoute() {
                 <View className="flex-row items-center gap-1">
                   <Text className="text-xs font-medium text-muted-foreground">
                     {formatMemoDate(memo.createdAt)}
+                    {memo.editedAt ? " · Edited" : ""}
                   </Text>
                 </View>
               </View>
@@ -126,6 +131,19 @@ export default function MemoDetailsRoute() {
                       .replace(/\b\w/g, (c) => c.toUpperCase())}
                   </Text>
                 </View>
+                {canEdit ? (
+                  <Pressable
+                    onPress={() => router.push(`/edit-memo/${memo.id}`)}
+                    className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/80 bg-card active:bg-secondary"
+                    role="button"
+                    accessibilityLabel="Edit memo"
+                  >
+                    <PenLine size={12} className="text-foreground" />
+                    <Text className="text-xs font-semibold text-foreground">
+                      Edit
+                    </Text>
+                  </Pressable>
+                ) : null}
               </View>
 
               {/* Content */}
