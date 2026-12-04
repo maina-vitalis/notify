@@ -50,6 +50,10 @@ export function OverviewScreen() {
   const [departmentsMember, setDepartmentsMember] =
     React.useState<InstitutionMember | null>(null);
 
+  const [pendingHodMemberId, setPendingHodMemberId] = React.useState<
+    string | null
+  >(null);
+
   // Compute counts
   const totalMembers = members.length;
   const traineeCount = members.filter((m) => m.role === "trainee").length;
@@ -82,6 +86,21 @@ export function OverviewScreen() {
       }
     },
     [updateMemberRole],
+  );
+
+  const requestRoleChange = React.useCallback(
+    (memberId: string, newRole: InstitutionRole) => {
+      const target = members.find((m) => m.id === memberId);
+
+      if (newRole === "hod" && target && target.departments.length === 0) {
+        setPendingHodMemberId(memberId);
+        setDepartmentsMember(target);
+        return;
+      }
+
+      handleRoleChange(memberId, newRole);
+    },
+    [members, handleRoleChange],
   );
 
   return (
@@ -134,7 +153,7 @@ export function OverviewScreen() {
         members={members}
         currentUserId={currentUser?.id}
         updatingMemberId={updatingMemberId}
-        onRoleChange={handleRoleChange}
+        onRoleChange={requestRoleChange}
         onEditDepartments={setDepartmentsMember}
         isLoading={isLoadingMembers}
         isError={isMembersError}
@@ -143,8 +162,18 @@ export function OverviewScreen() {
 
       <MemberDepartmentsDialog
         member={departmentsMember}
-        onOpenChange={(open) => !open && setDepartmentsMember(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDepartmentsMember(null);
+            setPendingHodMemberId(null);
+          }
+        }}
         onSaved={(member) => {
+          if (pendingHodMemberId === member.id) {
+            handleRoleChange(member.id, "hod");
+            return;
+          }
+
           setNotification({
             type: "success",
             message: `Departments updated for ${member.user?.name || "member"}`,

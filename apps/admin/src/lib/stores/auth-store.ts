@@ -75,6 +75,7 @@ export const useAdminAuthStore = create<AdminAuthState>()(
         });
       },
     }),
+
     {
       name: "institution_admin_auth",
       storage: createJSONStorage(() => localStorage),

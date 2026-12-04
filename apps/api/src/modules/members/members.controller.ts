@@ -14,6 +14,7 @@ import { MembersService } from './members.service.js';
 import { CompleteRegistrationDTO } from './dto/complete-registration.dto.js';
 import { UpdateMemberRoleDTO } from './dto/update-member-role.dto.js';
 import { SetMemberDepartmentsDTO } from './dto/set-member-departments.dto.js';
+import { CurrentUser } from '@nestjs/authentication';
 
 @Controller('members')
 export class MembersController {
@@ -35,12 +36,12 @@ export class MembersController {
 
   @Put(':id/departments')
   setDepartments(
-    @Req() req: any,
+    @CurrentUser('id') loggedInUserId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: SetMemberDepartmentsDTO,
   ) {
     return this.membersService.setMemberDepartments(
-      req.user.id,
+      loggedInUserId, // the logged in admin
       id,
       dto.departmentIds,
     );

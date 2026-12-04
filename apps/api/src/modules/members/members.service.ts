@@ -230,12 +230,22 @@ export class MembersService {
       );
     }
 
+    //fetches the departments that this member belongs to
     const target = await this.db.query.member.findFirst({
       where: { id: targetMemberId },
+      with: {
+        departments: { columns: { id: true } },
+      },
     });
 
     if (!target || target.institutionId !== adminMember.institutionId) {
       throw new NotFoundException('Member not found in your institution.');
+    }
+
+    if (newRole === 'hod' && target.departments.length === 0) {
+      throw new BadRequestException(
+        'Assign this member to at least one department before making them an HOD.',
+      );
     }
 
     const [updated] = await this.db
@@ -277,7 +287,14 @@ export class MembersService {
       throw new NotFoundException('Member not found in your institution.');
     }
 
+    // dosent store duplicates
     const uniqueIds = [...new Set(departmentIds)];
+
+    if (target.role === 'hod' && uniqueIds.length === 0) {
+      throw new BadRequestException(
+        'An HOD must belong to at least one department. Change their role first.',
+      );
+    }
 
     if (uniqueIds.length) {
       const validDepartments = await this.db.query.department.findMany({
