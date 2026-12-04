@@ -55,6 +55,11 @@ export interface ApiMemo {
   author: { name: string } | null;
 }
 
+/** Inbox item (`GET /memos`): a memo plus the signed-in member's read state. */
+export interface ApiInboxMemo extends ApiMemo {
+  isRead: boolean;
+}
+
 /** Department a memo can be targeted at (`GET /departments`). */
 export interface MemoDepartment {
   id: string;

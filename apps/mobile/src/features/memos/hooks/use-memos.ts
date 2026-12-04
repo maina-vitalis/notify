@@ -1,23 +1,20 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   fetchDepartments,
   fetchMemos,
   fetchMemoById,
   mapApiMemoToMemo,
+  markMemoReadOnServer,
 } from "../api/memos.api";
-import type { Memo, WorkspaceStats } from "../types";
-import { useMemoReadStore } from "@/lib/zustand-store/memo-read-store";
+import type { ApiInboxMemo, Memo, WorkspaceStats } from "../types";
 
 /** Institution memo inbox, mapped to the UI memo shape with read states. */
 export function useMemoList() {
-  const readMemoIds = useMemoReadStore((s) => s.readMemoIds);
-
   return useQuery({
     queryKey: ["memos"],
     queryFn: fetchMemos,
-    select: (data): Memo[] =>
-      data.map((apiMemo) => mapApiMemoToMemo(apiMemo, new Set(readMemoIds))),
+    select: (data): Memo[] => data.map(mapApiMemoToMemo),
   });
 }
 
@@ -48,5 +45,21 @@ export function useDepartments(enabled = true) {
     queryKey: ["departments"],
     queryFn: fetchDepartments,
     enabled,
+  });
+}
+
+/** Sends a read receipt; safe to call repeatedly (server keeps the first read). */
+export function useMarkMemoRead() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => markMemoReadOnServer(id),
+
+    // editing the cached data
+    onSuccess(_data, id) {
+      queryClient.setQueryData<ApiInboxMemo[]>(["memos"], (old) =>
+        old?.map((memo) => (memo.id === id ? { ...memo, isRead: true } : memo)),
+      );
+    },
   });
 }

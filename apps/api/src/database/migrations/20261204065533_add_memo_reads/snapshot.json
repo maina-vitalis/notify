@@ -1,0 +1,233 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f256a2d3-5a64-46e3-a6b2-2aa6d9a185c8",
+  "prevIds": [
+    "de8457c9-d783-4932-9f7a-79e369165e63"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "memo_reads"
+      ],
+      "writes": [
+        "s|tbl|public.memo_reads",
+        "n|tbl|public.memo_reads",
+        "e|tbl|public.memo_reads",
+        "n|rel|public.memo_reads",
+        "n|type|public.memo_reads",
+        "n|rel|public.memo_reads_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "memo_reads",
+        "memo_reads_member_idx"
+      ],
+      "writes": [
+        "s|idx|public.memo_reads_member_idx",
+        "n|idx|public.memo_reads_member_idx",
+        "e|idx|public.memo_reads_member_idx",
+        "n|rel|public.memo_reads_member_idx"
+      ],
+      "reads": [
+        "n|tbl|public.memo_reads",
+        "n|sch|public",
+        "n|col|public.memo_reads.member_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memo_reads"
+      ],
+      "writes": [
+        "s|fk|public.memo_reads.memo_reads_memo_id_memos_id_fkey",
+        "n|fk|public.memo_reads.memo_reads_memo_id_memos_id_fkey",
+        "e|fk|public.memo_reads.memo_reads_memo_id_memos_id_fkey",
+        "n|con|public.memo_reads.memo_reads_memo_id_memos_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.memo_reads",
+        "n|sch|public",
+        "n|tbl|public.memos",
+        "n|sch|public",
+        "n|col|public.memo_reads.memo_id",
+        "n|col|public.memos.id",
+        "e|uniqueness|public.memos.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memo_reads"
+      ],
+      "writes": [
+        "s|fk|public.memo_reads.memo_reads_member_id_members_id_fkey",
+        "n|fk|public.memo_reads.memo_reads_member_id_members_id_fkey",
+        "e|fk|public.memo_reads.memo_reads_member_id_members_id_fkey",
+        "n|con|public.memo_reads.memo_reads_member_id_members_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.memo_reads",
+        "n|sch|public",
+        "n|tbl|public.members",
+        "n|sch|public",
+        "n|col|public.memo_reads.member_id",
+        "n|col|public.members.id",
+        "e|uniqueness|public.members.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "memo_reads",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memo_reads",
+        "name": "memo_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memo_reads",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memo_reads",
+        "name": "read_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memo_reads",
+        "name": "memo_reads_member_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memo_reads",
+        "name": "memo_reads_memo_id_memos_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "memo_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "memos",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memo_reads",
+        "name": "memo_reads_member_id_members_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "members",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memo_reads",
+        "name": "memo_reads_pkey",
+        "columns": [
+          "memo_id",
+          "member_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

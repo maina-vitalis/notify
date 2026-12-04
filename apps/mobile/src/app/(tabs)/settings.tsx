@@ -1,9 +1,10 @@
 import { deactivateCurrentDevicePushToken } from "@/features/notifications/api/notification.api";
-import { useMemoReadStore } from "@/lib/zustand-store/memo-read-store";
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 import { SettingsScreen } from "@/features/settings";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function SettingsTab() {
+  const queryClient = useQueryClient();
   const handleSignOut = async () => {
     // deactivate this device's push token while still authenticated
     try {
@@ -11,10 +12,7 @@ export default function SettingsTab() {
     } catch {
       // best effort; sign-out proceeds regardless
     }
-
-    // drop device-local read tracking with the account
-    useMemoReadStore.getState().clearReadMemos();
-
+    queryClient.clear();
     await useMobileAuthStore.getState().logout();
   };
 

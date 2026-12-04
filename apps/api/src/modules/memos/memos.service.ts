@@ -15,7 +15,7 @@ import {
   getValidroles,
   isMemoVisibleTo,
 } from './constants/role-heirarchy.js';
-import { memo } from '../../database/schema/index.js';
+import { memo, memoReads } from '../../database/schema/index.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 
 @Injectable()
@@ -177,14 +177,23 @@ export class MemosService {
             name: true,
           },
         },
+        reads: {
+          where: { memberId: userMember.id },
+          columns: { readAt: true },
+        },
       },
     });
 
     //only memos whose role and department targeting include this member
     const memberDepartmentIds = userMember.departments.map((d) => d.id);
-    return memos.filter((row) =>
-      isMemoVisibleTo(row, userMember.role, memberDepartmentIds),
-    );
+    return memos
+      .filter((row) =>
+        isMemoVisibleTo(row, userMember.role, memberDepartmentIds),
+      )
+      .map(({ reads, ...row }) => ({
+        ...row,
+        isRead: reads.length > 0 || row.authorId === userId,
+      }));
   }
 
   //get a single memo for the detail screen
@@ -230,5 +239,37 @@ export class MemosService {
     }
 
     return memoRow;
+  }
+
+  //record that the current user has opened a memo
+  async markAsRead(userId: string, memoId: string) {
+    const memoRow = await this.getMemoById(userId, memoId);
+
+    //authors are not part of their audience
+    if (memoRow.authorId === userId) {
+      return { success: true };
+    }
+
+    const userMember = await this.db.query.member.findFirst({
+      where: { userId },
+      columns: { id: true },
+    });
+
+    if (!userMember) {
+      throw new ForbiddenException('You do not belong to an institution.');
+    }
+
+    //the first read wins subsequent reads do nothing
+    await this.db
+      .insert(memoReads)
+      .values({
+        memberId: userMember.id,
+        memoId,
+      })
+      .onConflictDoNothing();
+
+    return {
+      success: true,
+    };
   }
 }

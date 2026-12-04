@@ -71,6 +71,7 @@ export const relations = defineRelations(schema, (r) => ({
 
     pushTokens: r.many.pushTokens(),
     deliveries: r.many.notificationDeliveries(),
+    reads: r.many.memoReads(),
   },
 
   invitation: {
@@ -123,6 +124,7 @@ export const relations = defineRelations(schema, (r) => ({
     }),
 
     deliveries: r.many.notificationDeliveries(),
+    reads: r.many.memoReads(),
   },
 
   pushTokens: {
@@ -152,6 +154,18 @@ export const relations = defineRelations(schema, (r) => ({
     pushToken: r.one.pushTokens({
       from: r.notificationDeliveries.pushTokenId,
       to: r.pushTokens.id,
+    }),
+  },
+
+  memoReads: {
+    memo: r.one.memo({
+      from: r.memoReads.memoId,
+      to: r.memo.id,
+    }),
+
+    member: r.one.member({
+      from: r.memoReads.memberId,
+      to: r.member.id,
     }),
   },
 }));

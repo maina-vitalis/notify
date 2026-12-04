@@ -37,4 +37,13 @@ export class MemosController {
   ) {
     return this.memosService.getMemoById(userId, id);
   }
+
+  @Post(':id/read')
+  @HttpCode(200)
+  async markAsRead(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) memoId: string,
+  ) {
+    return this.memosService.markAsRead(userId, memoId);
+  }
 }

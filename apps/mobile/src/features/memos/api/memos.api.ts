@@ -1,5 +1,11 @@
 import { mobileApiClient } from "@/lib/api-client";
-import type { ApiMemo, Memo, MemoDepartment, MemoPriority } from "../types";
+import type {
+  ApiInboxMemo,
+  ApiMemo,
+  Memo,
+  MemoDepartment,
+  MemoPriority,
+} from "../types";
 
 export class MemosApiError extends Error {
   status?: number;
@@ -24,9 +30,9 @@ function toMessage(error: unknown, fallback: string) {
 }
 
 /** Fetch all memos targeted at the signed-in member (institution inbox). */
-export async function fetchMemos(): Promise<ApiMemo[]> {
+export async function fetchMemos(): Promise<ApiInboxMemo[]> {
   try {
-    const res = await mobileApiClient.get<ApiMemo[]>("/memos");
+    const res = await mobileApiClient.get<ApiInboxMemo[]>("/memos");
     return res.data;
   } catch (error) {
     const { message, status } = toMessage(
@@ -65,6 +71,18 @@ export async function fetchMemoById(id: string): Promise<ApiMemo> {
   }
 }
 
+export async function markMemoReadOnServer(id: string) {
+  try {
+    await mobileApiClient.post(`/memos/${id}/read`);
+  } catch (error: unknown) {
+    const { message, status } = toMessage(
+      error,
+      "Unable to record that this memo was read.",
+    );
+    throw new MemosApiError(message, status);
+  }
+}
+
 const EXCERPT_LENGTH = 140;
 
 export function getInitials(name: string): string {
@@ -90,9 +108,7 @@ export function formatMemoDate(iso: string): string {
     new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
   const dayMs = 24 * 60 * 60 * 1000;
-  const diffInDays = Math.round(
-    (startOfDay(now) - startOfDay(date)) / dayMs,
-  );
+  const diffInDays = Math.round((startOfDay(now) - startOfDay(date)) / dayMs);
 
   const time = date.toLocaleTimeString([], {
     hour: "2-digit",
@@ -123,10 +139,7 @@ function mapPriority(priority: ApiMemo["priority"]): MemoPriority {
 }
 
 /** Map the API memo shape to the UI memo shape used by cards and screens. */
-export function mapApiMemoToMemo(
-  apiMemo: ApiMemo,
-  readMemoIds: Set<string>,
-): Memo {
+export function mapApiMemoToMemo(apiMemo: ApiInboxMemo): Memo {
   const authorName = apiMemo.author?.name ?? "Unknown sender";
 
   return {
@@ -140,6 +153,6 @@ export function mapApiMemoToMemo(
     },
     date: formatMemoDate(apiMemo.createdAt),
     createdAt: apiMemo.createdAt,
-    isUnread: !readMemoIds.has(apiMemo.id),
+    isUnread: !apiMemo.isRead,
   };
 }

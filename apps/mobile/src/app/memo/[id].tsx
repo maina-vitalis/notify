@@ -4,13 +4,12 @@ import { useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import { RotateCw } from "@/components/icons";
-import { useMemoDetail } from "@/features/memos/hooks/use-memos";
 import {
-  formatMemoDate,
-  getInitials,
-} from "@/features/memos/api/memos.api";
+  useMarkMemoRead,
+  useMemoDetail,
+} from "@/features/memos/hooks/use-memos";
+import { formatMemoDate, getInitials } from "@/features/memos/api/memos.api";
 import type { ApiMemo } from "@/features/memos/types";
-import { useMemoReadStore } from "@/lib/zustand-store/memo-read-store";
 import { cn } from "@/lib/utils";
 
 function PriorityPill({ priority }: { priority: ApiMemo["priority"] }) {
@@ -36,21 +35,15 @@ function PriorityPill({ priority }: { priority: ApiMemo["priority"] }) {
 
 export default function MemoDetailsRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const {
-    data: memo,
-    isPending,
-    isError,
-    error,
-    refetch,
-  } = useMemoDetail(id);
+  const { data: memo, isPending, isError, error, refetch } = useMemoDetail(id);
 
-  const markMemoRead = useMemoReadStore((s) => s.markMemoRead);
+  const { mutate: sendReadReceipt } = useMarkMemoRead();
 
   useEffect(() => {
     if (memo?.id) {
-      markMemoRead(memo.id);
+      sendReadReceipt(memo.id);
     }
-  }, [memo?.id, markMemoRead]);
+  }, [memo?.id, sendReadReceipt]);
 
   const paragraphs = memo?.content
     ? memo.content
@@ -60,7 +53,10 @@ export default function MemoDetailsRoute() {
     : [];
 
   return (
-    <SafeAreaView className="bg-background flex-1" edges={["bottom", "left", "right"]}>
+    <SafeAreaView
+      className="bg-background flex-1"
+      edges={["bottom", "left", "right"]}
+    >
       <ScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         className="px-5 pt-3"

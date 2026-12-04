@@ -2,6 +2,7 @@ import {
   index,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -9,6 +10,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { institution } from './institution-schema.js';
 import { user } from './user-schema.js';
+import { member } from './member-schema.js';
 
 export const memoPriorityEnum = pgEnum('memoPriority', [
   'low',
@@ -69,6 +71,26 @@ export const memo = pgTable(
     index('memo_created_at_idx').on(table.createdAt),
   ],
 );
+
+export const memoReads = pgTable(
+  'memo_reads',
+  {
+    memoId: uuid('memo_id')
+      .notNull()
+      .references(() => memo.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    readAt: timestamp('read_at').defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.memoId, table.memberId] }),
+    index('memo_reads_member_idx').on(table.memberId),
+  ],
+);
+
+export type MemoRead = typeof memoReads.$inferSelect;
+export type NewMemoRead = typeof memoReads.$inferInsert;
 
 export type Memo = typeof memo.$inferSelect;
 export type NewMemo = typeof memo.$inferInsert;

@@ -23,9 +23,12 @@ import { MemoCard } from "../components/memo-card";
 import type { Memo } from "../types";
 import { router } from "expo-router";
 import { useMemoPermissions } from "../hooks/use-memo-permissions";
-import { useMemoList, useMemoListStats } from "../hooks/use-memos";
+import {
+  useMarkMemoRead,
+  useMemoList,
+  useMemoListStats,
+} from "../hooks/use-memos";
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
-import { useMemoReadStore } from "@/lib/zustand-store/memo-read-store";
 import { getInitials } from "../api/memos.api";
 
 interface MemosDashboardScreenProps {
@@ -46,7 +49,7 @@ export function MemosDashboardScreen({
   const { canCreateMemo } = useMemoPermissions();
   const user = useMobileAuthStore((s) => s.user);
   const institution = useMobileAuthStore((s) => s.institution);
-  const markMemoRead = useMemoReadStore((s) => s.markMemoRead);
+  const { mutate: sendReadReceipt } = useMarkMemoRead();
 
   const {
     data: memos = [],
@@ -83,8 +86,8 @@ export function MemosDashboardScreen({
   }, [memos, filterMode, searchQuery]);
 
   const handleSign = (targetMemo: Memo) => {
-    markMemoRead(targetMemo.id);
     onSignMemo?.(targetMemo);
+    sendReadReceipt(targetMemo.id);
   };
 
   return (
