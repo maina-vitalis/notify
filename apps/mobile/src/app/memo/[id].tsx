@@ -7,11 +7,24 @@ import { PenLine, RotateCw } from "@/components/icons";
 import {
   useMarkMemoRead,
   useMemoDetail,
+  useSetMemoArchived,
 } from "@/features/memos/hooks/use-memos";
 import { formatMemoDate, getInitials } from "@/features/memos/api/memos.api";
 import type { ApiMemo } from "@/features/memos/types";
 import { cn } from "@/lib/utils";
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 function PriorityPill({ priority }: { priority: ApiMemo["priority"] }) {
   if (priority === "urgent") {
@@ -40,8 +53,9 @@ export default function MemoDetailsRoute() {
 
   const { mutate: sendReadReceipt } = useMarkMemoRead();
   const userId = useMobileAuthStore((s) => s.user?.id);
-  const canEdit =
-    !!memo && memo.authorId === userId && memo.status !== "archived";
+  const isAuthor = !!memo && memo.authorId === userId;
+  const canEdit = isAuthor && memo.status !== "archived";
+  const setArchived = useSetMemoArchived();
 
   useEffect(() => {
     if (memo?.id) {
@@ -160,6 +174,84 @@ export default function MemoDetailsRoute() {
                   </Text>
                 ))}
               </View>
+
+              {/* Manage (author only) */}
+              {isAuthor ? (
+                <View className="gap-3 pt-4 mt-2 border-t border-border/40">
+                  {memo.status === "archived" ? (
+                    <>
+                      <View className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                        <Text className="text-xs text-amber-700 dark:text-amber-400">
+                          This memo is archived. Recipients can no longer see or
+                          open it.
+                        </Text>
+                      </View>
+                      <Button
+                        variant="outline"
+                        disabled={setArchived.isPending}
+                        onPress={() =>
+                          setArchived.mutate({ id: memo.id, archived: false })
+                        }
+                      >
+                        <Text>
+                          {setArchived.isPending
+                            ? "Restoring..."
+                            : "Restore Memo"}
+                        </Text>
+                      </Button>
+                    </>
+                  ) : (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          disabled={setArchived.isPending}
+                        >
+                          <Text>
+                            {setArchived.isPending
+                              ? "Archiving..."
+                              : "Archive Memo"}
+                          </Text>
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent className="max-w-[340px] rounded-3xl p-6">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            Archive this memo?
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Recipients will no longer see it in their inbox or
+                            be able to open it. Read receipts are kept, and you
+                            can restore it any time from your Sent memos.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter className="flex-row gap-2.5 mt-2">
+                          <AlertDialogCancel className="flex-1">
+                            <Text>Cancel</Text>
+                          </AlertDialogCancel>
+                          <AlertDialogAction
+                            className="flex-1"
+                            onPress={() =>
+                              setArchived.mutate({
+                                id: memo.id,
+                                archived: true,
+                              })
+                            }
+                          >
+                            <Text>Archive</Text>
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
+
+                  {setArchived.error instanceof Error ? (
+                    <Text className="text-xs text-destructive text-center">
+                      {setArchived.error.message}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
             </>
           )}
         </View>

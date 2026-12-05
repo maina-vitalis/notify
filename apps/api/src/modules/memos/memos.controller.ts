@@ -62,4 +62,22 @@ export class MemosController {
   ) {
     return this.memosService.updateMemo(userId, memoId, dto);
   }
+
+  @Post(':id/archive')
+  @HttpCode(200)
+  async archiveMemo(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.memosService.setArchived(userId, id, true);
+  }
+
+  @Post(':id/restore')
+  @HttpCode(200)
+  async restoreMemo(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.memosService.setArchived(userId, id, false);
+  }
 }

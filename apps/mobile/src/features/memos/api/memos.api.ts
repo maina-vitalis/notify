@@ -116,6 +116,28 @@ export async function updateMemo(memoId: string, input: UpdateMemoInput) {
   }
 }
 
+/** Archive (hide from recipients) or restore one of your memos. */
+export async function setMemoArchived(
+  id: string,
+  archived: boolean,
+): Promise<ApiMemo> {
+  try {
+    const action = archived ? "archive" : "restore";
+    const res = await mobileApiClient.post<{ memo: ApiMemo }>(
+      `/memos/${id}/${action}`,
+    );
+    return res.data.memo;
+  } catch (error) {
+    const { message, status } = toMessage(
+      error,
+      archived
+        ? "Unable to archive this memo. Please try again."
+        : "Unable to restore this memo. Please try again.",
+    );
+    throw new MemosApiError(message, status);
+  }
+}
+
 const EXCERPT_LENGTH = 140;
 
 export function getInitials(name: string): string {

@@ -9,6 +9,7 @@ import {
   fetchSentMemos,
   mapSentMemoToMemo,
   updateMemo,
+  setMemoArchived,
 } from "../api/memos.api";
 import type {
   ApiInboxMemo,
@@ -87,6 +88,20 @@ export function useUpdateMemo() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: UpdateMemoInput }) =>
       updateMemo(id, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["memos"] });
+    },
+  });
+}
+
+export function useSetMemoArchived() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, archived }: { id: string; archived: boolean }) => {
+      return setMemoArchived(id, archived);
+    },
+
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["memos"] });
     },

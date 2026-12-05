@@ -327,4 +327,40 @@ export class MemosService {
       memo: updated,
     };
   }
+
+  //authors can withdraw a memo from recipients, or bring it back
+  async setArchived(userId: string, memoId: string, archived: boolean) {
+    const existing = await this.db.query.memo.findFirst({
+      where: { id: memoId },
+      columns: { id: true, authorId: true, status: true },
+    });
+
+    if (!existing || existing.authorId !== userId) {
+      throw new NotFoundException('Memo not found.');
+    }
+
+    //only published memos can be archived, and only archived ones restored
+    const from = archived ? 'published' : 'archived';
+    const to = archived ? 'archived' : 'published';
+
+    if (existing.status !== from) {
+      throw new BadRequestException(
+        archived
+          ? 'Only published memos can be archived.'
+          : 'Only archived memos can be restored.',
+      );
+    }
+
+    const [updated] = await this.db
+      .update(memo)
+      .set({ status: to, updatedAt: new Date() })
+      .where(eq(memo.id, memoId))
+      .returning();
+
+    return {
+      success: true,
+      message: archived ? 'Memo archived.' : 'Memo restored.',
+      memo: updated,
+    };
+  }
 }
