@@ -36,8 +36,9 @@ export function MemoCard({ memo, onPress, onSign }: MemoCardProps) {
         accessibilityLabel={`Memo: ${memo.title}`}
       >
         {/* Official Header: Department / Tag & Priority / Date */}
-        <View className="flex-row items-center justify-between gap-2">
-          <View className="flex-row items-center gap-2 flex-wrap">
+        <View className="flex-row items-start justify-between gap-2">
+          {/* flex-1 caps the badges' width so they wrap instead of pushing the date off-screen */}
+          <View className="flex-1 flex-row items-center gap-2 flex-wrap">
             {/* Department / Category Tag */}
             {memo.category ? (
               <View className="px-2.5 py-0.5 rounded-md bg-secondary border border-border/50">
@@ -110,8 +111,8 @@ export function MemoCard({ memo, onPress, onSign }: MemoCardProps) {
             ) : null}
           </View>
 
-          {/* Date with Clock Icon */}
-          <View className="flex-row items-center gap-1">
+          {/* Date with Clock Icon (shrink-0: never squeezed by the badges) */}
+          <View className="shrink-0 flex-row items-center gap-1">
             <Clock size={11} className="text-muted-foreground" />
             <Text className="text-xs font-medium text-muted-foreground">
               {memo.date}
