@@ -6,6 +6,7 @@ import type {
   Memo,
   MemoDepartment,
   MemoPriority,
+  MemoStats,
   UpdateMemoInput,
 } from "../types";
 
@@ -133,6 +134,20 @@ export async function setMemoArchived(
       archived
         ? "Unable to archive this memo. Please try again."
         : "Unable to restore this memo. Please try again.",
+    );
+    throw new MemosApiError(message, status);
+  }
+}
+
+/** Fetch read statistics for a memo you sent. */
+export async function fetchMemoStats(id: string): Promise<MemoStats> {
+  try {
+    const res = await mobileApiClient.get<MemoStats>(`/memos/${id}/stats`);
+    return res.data;
+  } catch (error: unknown) {
+    const { message, status } = toMessage(
+      error,
+      "Unable to load read statistics. Please try again.",
     );
     throw new MemosApiError(message, status);
   }

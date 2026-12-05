@@ -80,4 +80,12 @@ export class MemosController {
   ) {
     return this.memosService.setArchived(userId, id, false);
   }
+
+  @Get(':id/stats')
+  async getMemoStats(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.memosService.getMemoStats(userId, id);
+  }
 }

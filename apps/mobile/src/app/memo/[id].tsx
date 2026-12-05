@@ -178,6 +178,12 @@ export default function MemoDetailsRoute() {
               {/* Manage (author only) */}
               {isAuthor ? (
                 <View className="gap-3 pt-4 mt-2 border-t border-border/40">
+                  <Button
+                    variant="outline"
+                    onPress={() => router.push(`/memo-stats/${memo.id}`)}
+                  >
+                    <Text>See who read it</Text>
+                  </Button>
                   {memo.status === "archived" ? (
                     <>
                       <View className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25">

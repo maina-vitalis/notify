@@ -10,6 +10,7 @@ import {
   mapSentMemoToMemo,
   updateMemo,
   setMemoArchived,
+  fetchMemoStats,
 } from "../api/memos.api";
 import type {
   ApiInboxMemo,
@@ -105,5 +106,14 @@ export function useSetMemoArchived() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["memos"] });
     },
+  });
+}
+
+/** Who has and hasn't read a memo you sent. */
+export function useMemoStats(id: string | undefined) {
+  return useQuery({
+    queryKey: ["memos", id, "stats"],
+    queryFn: () => fetchMemoStats(id as string),
+    enabled: Boolean(id),
   });
 }

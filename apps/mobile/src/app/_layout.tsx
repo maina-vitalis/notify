@@ -77,6 +77,15 @@ export default function RootLayout() {
                     animation: "slide_from_bottom",
                   }}
                 />
+
+                <Stack.Screen
+                  name="memo-stats/[id]"
+                  options={{
+                    headerShown: true,
+                    title: "Read Receipts",
+                    headerBackTitle: "Back",
+                  }}
+                />
               </Stack.Protected>
 
               <Stack.Protected guard={!isAuthenticated}>

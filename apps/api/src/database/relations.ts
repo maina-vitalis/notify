@@ -161,11 +161,13 @@ export const relations = defineRelations(schema, (r) => ({
     memo: r.one.memo({
       from: r.memoReads.memoId,
       to: r.memo.id,
+      optional: false,
     }),
 
     member: r.one.member({
       from: r.memoReads.memberId,
       to: r.member.id,
+      optional: false,
     }),
   },
 }));

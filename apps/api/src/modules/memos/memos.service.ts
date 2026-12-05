@@ -363,4 +363,88 @@ export class MemosService {
       memo: updated,
     };
   }
+
+  //who has and hasnt read my memo
+  // if ever scales move the filter to SQL
+  async getMemoStats(userId: string, memoId: string) {
+    const memoRow = await this.db.query.memo.findFirst({
+      where: { id: memoId },
+      with: {
+        reads: {
+          orderBy: { readAt: 'desc' },
+          columns: { readAt: true },
+          with: {
+            member: {
+              columns: { id: true, role: true },
+              with: { user: { columns: { name: true } } },
+            },
+          },
+        },
+      },
+    });
+
+    if (!memoRow || memoRow.authorId !== userId) {
+      throw new NotFoundException('Memo not found');
+    }
+
+    //every one the memo targets
+    const members = await this.db.query.member.findMany({
+      where: {
+        institutionId: memoRow.institutionId,
+      },
+      columns: {
+        id: true,
+        role: true,
+        userId: true,
+      },
+
+      with: {
+        user: {
+          columns: {
+            name: true,
+          },
+        },
+
+        departments: {
+          columns: {
+            id: true,
+          },
+        },
+      },
+    });
+
+    const audience = members.filter(
+      (member) =>
+        member.userId !== userId &&
+        isMemoVisibleTo(
+          memoRow,
+          member.role,
+          member.departments.map((d) => d.id),
+        ),
+    );
+
+    const readers = memoRow.reads.map((r) => ({
+      memberId: r.member.id,
+      name: r.member.user?.name ?? 'Unknown member',
+      role: r.member.role,
+      readAt: r.readAt,
+    }));
+
+    const readerIds = new Set(readers.map((r) => r.memberId));
+    const notRead = audience
+      .filter((m) => !readerIds.has(m.id))
+      .map((m) => ({
+        memberId: m.id,
+        name: m.user?.name ?? 'Unknown member',
+        role: m.role,
+      }));
+
+    return {
+      memoId: memoRow.id,
+      audienceCount: audience.length,
+      readCount: readers.length,
+      readers,
+      notRead,
+    };
+  }
 }

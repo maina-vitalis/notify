@@ -83,3 +83,19 @@ export interface UpdateMemoInput {
   content?: string;
   priority?: MemoPriority;
 }
+
+/** A member in a memo's audience (`GET /memos/:id/stats`). */
+export interface MemoAudienceMember {
+  memberId: string;
+  name: string;
+  role: string;
+}
+
+/** Who has and hasn't read one of my memos. */
+export interface MemoStats {
+  memoId: string;
+  audienceCount: number;
+  readCount: number;
+  readers: (MemoAudienceMember & { readAt: string })[];
+  notRead: MemoAudienceMember[];
+}
