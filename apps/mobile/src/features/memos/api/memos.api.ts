@@ -3,6 +3,7 @@ import type {
   ApiInboxMemo,
   ApiMemo,
   ApiSentMemo,
+  DraftInput,
   Memo,
   MemoDepartment,
   MemoPriority,
@@ -148,6 +149,73 @@ export async function fetchMemoStats(id: string): Promise<MemoStats> {
     const { message, status } = toMessage(
       error,
       "Unable to load read statistics. Please try again.",
+    );
+    throw new MemosApiError(message, status);
+  }
+}
+
+/** Save a new draft (only the title is required). */
+export async function createDraft(input: DraftInput): Promise<ApiMemo> {
+  try {
+    const res = await mobileApiClient.post<{ memo: ApiMemo }>(
+      "/memos/drafts",
+      input,
+    );
+
+    return res.data.memo;
+  } catch (error: unknown) {
+    const { message, status } = toMessage(
+      error,
+      "Unable to save your draft. Please try again.",
+    );
+    throw new MemosApiError(message, status);
+  }
+}
+
+/** Update a draft, including its audience. */
+export async function updateDraft(
+  id: string,
+  input: Partial<DraftInput>,
+): Promise<ApiMemo> {
+  try {
+    const res = await mobileApiClient.patch<{ memo: ApiMemo }>(
+      `/memos/drafts/${id}`,
+      input,
+    );
+    return res.data.memo;
+  } catch (error: unknown) {
+    const { message, status } = toMessage(
+      error,
+      "Unable to save your draft. Please try again.",
+    );
+    throw new MemosApiError(message, status);
+  }
+}
+
+/** Send a draft to its audience. */
+export async function publishDraft(id: string): Promise<ApiMemo> {
+  try {
+    const res = await mobileApiClient.post<{ memo: ApiMemo }>(
+      `/memos/${id}/publish`,
+    );
+    return res.data.memo;
+  } catch (error: unknown) {
+    const { message, status } = toMessage(
+      error,
+      "Unable to publish this draft. Please try again.",
+    );
+    throw new MemosApiError(message, status);
+  }
+}
+
+/** Permanently delete a draft. */
+export async function deleteDraft(id: string): Promise<void> {
+  try {
+    await mobileApiClient.delete(`/memos/${id}`);
+  } catch (error: unknown) {
+    const { message, status } = toMessage(
+      error,
+      "Unable to delete this draft. Please try again.",
     );
     throw new MemosApiError(message, status);
   }

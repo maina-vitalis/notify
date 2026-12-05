@@ -7,12 +7,14 @@ import {
   HttpCode,
   ParseUUIDPipe,
   Patch,
+  Delete,
 } from '@nestjs/common';
 import { MemosService } from './memos.service.js';
 import { CreateMemoDto } from './dto/create-memo.dto.js';
 import { CurrentUser } from '@nestjs/authentication';
 import type { User } from '../users/user.interface.js';
 import { UpdateMemoDto } from './dto/update-memo.dto.js';
+import { CreateDraftDto, UpdateDraftDto } from './dto/draft-memo.dto.js';
 
 @Controller('memos')
 export class MemosController {
@@ -87,5 +89,40 @@ export class MemosController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.memosService.getMemoStats(userId, id);
+  }
+
+  @Patch('drafts/:id')
+  async updateDrafts(
+    @CurrentUser('id') userId: string,
+    @Body() dto: UpdateDraftDto,
+    @Param('id', ParseUUIDPipe) memoId: string,
+  ) {
+    return this.memosService.updateDraft(userId, memoId, dto);
+  }
+
+  @Post('drafts')
+  @HttpCode(201)
+  async createDraft(
+    @CurrentUser('id') userId: string,
+    @Body() dto: CreateDraftDto,
+  ) {
+    return this.memosService.createDraft(userId, dto);
+  }
+
+  @Post(':id/publish')
+  @HttpCode(200)
+  async publishDraft(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.memosService.publishDraft(userId, id);
+  }
+
+  @Delete(':id')
+  async deleteDraft(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.memosService.deleteDraft(userId, id);
   }
 }

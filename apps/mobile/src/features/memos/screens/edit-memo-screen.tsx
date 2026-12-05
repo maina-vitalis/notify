@@ -18,12 +18,8 @@ import { useState } from "react";
 import { ArrowLeft, ShieldAlert } from "@/components/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-
-const PRIORITY_OPTIONS: { value: MemoPriority; label: string }[] = [
-  { value: "low", label: "For Your Information" },
-  { value: "standard", label: "Routine" },
-  { value: "urgent", label: "Urgent" },
-];
+import { CreateMemoScreen } from "./create-memo-screen";
+import { PRIORITY_OPTIONS } from "../constants";
 
 export function EditMemoScreen({ id }: { id: string }) {
   const { data: memo, isPending, isError, error } = useMemoDetail(id);
@@ -51,6 +47,10 @@ export function EditMemoScreen({ id }: { id: string }) {
 
   if (memo.status === "archived") {
     return <Blocked message="Archived memos can't be edited." />;
+  }
+
+  if (memo.status === "draft") {
+    return <CreateMemoScreen draft={memo} />;
   }
 
   return <EditMemoForm memo={memo} />;

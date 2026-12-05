@@ -17,8 +17,21 @@ import { useMemoPermissions } from "../hooks/use-memo-permissions";
 import { mobileApiClient } from "@/lib/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
+import {
+  useCreateDraft,
+  useUpdateDraft,
+  usePublishDraft,
+} from "../hooks/use-memos";
+import type { ApiMemo, MemoPriority } from "../types";
+import { cn } from "@/lib/utils";
+import { PRIORITY_OPTIONS } from "../constants";
 
-export function CreateMemoScreen() {
+interface CreateMemoScreenProps {
+  /** When set, the form edits this draft instead of starting a new memo. */
+  draft?: ApiMemo;
+}
+
+export function CreateMemoScreen({ draft }: CreateMemoScreenProps) {
   const {
     currentRole,
     canCreateMemo,
@@ -26,16 +39,25 @@ export function CreateMemoScreen() {
     canTargetAnyDepartment,
     availableDepartments,
   } = useMemoPermissions();
+
   const queryClient = useQueryClient();
+  const createDraft = useCreateDraft();
+  const updateDraft = useUpdateDraft();
+  const publishDraft = usePublishDraft();
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [priority, setPriority] = useState<"standard" | "urgent">("standard");
-  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
-  const [selectedDepartmentIds, setSelectedDepartmentIds] = useState<string[]>(
-    [],
+  const [priority, setPriority] = useState<MemoPriority>(
+    draft?.priority ?? "standard",
   );
-  const [loading, setLoading] = useState(false);
+  const [selectedRoles, setSelectedRoles] = useState<string[]>(
+    draft?.targetRoles ?? [],
+  );
+  const [selectedDepartmentIds, setSelectedDepartmentIds] = useState<string[]>(
+    draft?.targetDepartmentIds ?? [],
+  );
+  const [pending, setPending] = useState<"publish" | "draft" | null>(null);
+  const loading = pending !== null;
   const [error, setError] = useState<string | null>(null);
 
   // Security guard for direct URL/route access
@@ -76,6 +98,37 @@ export function CreateMemoScreen() {
     );
   };
 
+  const formValues = () => ({
+    title: title.trim(),
+    content: content.trim(),
+    priority,
+    targetRoles: selectedRoles,
+    targetDepartmentIds: selectedDepartmentIds,
+  });
+
+  const handleSaveDraft = async () => {
+    if (!title.trim()) {
+      setError("Give your draft a title before saving.");
+      return;
+    }
+
+    setError(null);
+    setPending("draft");
+
+    try {
+      if (draft) {
+        await updateDraft.mutateAsync({ id: draft.id, input: formValues() });
+      } else {
+        await createDraft.mutateAsync(formValues());
+      }
+      router.back();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save draft.");
+    } finally {
+      setPending(null);
+    }
+  };
+
   const handlePublish = async () => {
     if (!title.trim() || !content.trim()) {
       setError("Please provide both a title and message content.");
@@ -87,24 +140,27 @@ export function CreateMemoScreen() {
     }
 
     setError(null);
-    setLoading(true);
+    setPending("publish");
 
     try {
-      await mobileApiClient.post("/memos", {
-        title: title.trim(),
-        content: content.trim(),
-        priority,
-        targetRoles: selectedRoles,
-        targetDepartmentIds: selectedDepartmentIds,
-      });
-
-      // make the new memo visible immediately when we land back on the inbox
-      queryClient.invalidateQueries({ queryKey: ["memos"] });
-      router.replace("/(tabs)/memo");
+      if (draft) {
+        // save the latest edits, then send the draft itself
+        await updateDraft.mutateAsync({ id: draft.id, input: formValues() });
+        await publishDraft.mutateAsync(draft.id);
+      } else {
+        await mobileApiClient.post("/memos", formValues());
+        // make the new memo visible immediately when we land back on the inbox
+        queryClient.invalidateQueries({ queryKey: ["memos"] });
+      }
+      router.dismissTo("/(tabs)/memo");
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to dispatch memo.");
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to dispatch memo.",
+      );
     } finally {
-      setLoading(false);
+      setPending(null);
     }
   };
 
@@ -134,7 +190,7 @@ export function CreateMemoScreen() {
               </Pressable>
               <View>
                 <Text className="text-xl font-bold text-foreground">
-                  New Directive
+                  {draft ? "Edit Draft" : "New Directive"}
                 </Text>
                 <Text className="text-xs text-muted-foreground capitalize">
                   Originating Rank: {currentRole.replace("_", " ")}
@@ -176,6 +232,43 @@ export function CreateMemoScreen() {
                 />
               </CardContent>
             </Card>
+
+            {/* Priority */}
+            <View className="gap-2">
+              <Text className="text-sm font-bold text-foreground">
+                Priority
+              </Text>
+              <View className="flex-row flex-wrap gap-2">
+                {PRIORITY_OPTIONS.map((option) => {
+                  const isSelected = priority === option.value;
+                  return (
+                    <Pressable
+                      key={option.value}
+                      onPress={() => setPriority(option.value)}
+                      className={cn(
+                        "px-3 py-2 rounded-xl border",
+                        isSelected
+                          ? "bg-primary border-primary"
+                          : "bg-card border-border/80",
+                      )}
+                      role="radio"
+                      accessibilityState={{ checked: isSelected }}
+                    >
+                      <Text
+                        className={cn(
+                          "text-xs font-semibold",
+                          isSelected
+                            ? "text-primary-foreground"
+                            : "text-foreground",
+                        )}
+                      >
+                        {option.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
 
             {/* Target Roles (Filtered downwards-only) */}
             <View className="mt-2 gap-2">
@@ -299,7 +392,23 @@ export function CreateMemoScreen() {
               className="w-full mt-4"
             >
               <Text className="text-primary-foreground font-semibold">
-                {loading ? "Dispatching..." : "Dispatch Memo"}
+                {pending === "publish" ? "Dispatching..." : "Dispatch Memo"}
+              </Text>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="pill"
+              onPress={handleSaveDraft}
+              disabled={loading}
+              className="w-full"
+            >
+              <Text className="font-semibold">
+                {pending === "draft"
+                  ? "Saving..."
+                  : draft
+                    ? "Save Changes"
+                    : "Save as Draft"}
               </Text>
             </Button>
           </View>

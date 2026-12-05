@@ -99,3 +99,12 @@ export interface MemoStats {
   readers: (MemoAudienceMember & { readAt: string })[];
   notRead: MemoAudienceMember[];
 }
+
+/** A draft's editable fields (`POST /memos/drafts`, `PATCH /memos/drafts/:id`). */
+export interface DraftInput {
+  title: string;
+  content?: string;
+  priority?: MemoPriority;
+  targetRoles?: string[];
+  targetDepartmentIds?: string[];
+}

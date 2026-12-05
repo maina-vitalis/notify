@@ -11,9 +11,14 @@ import {
   updateMemo,
   setMemoArchived,
   fetchMemoStats,
+  createDraft,
+  updateDraft,
+  publishDraft,
+  deleteDraft,
 } from "../api/memos.api";
 import type {
   ApiInboxMemo,
+  DraftInput,
   Memo,
   UpdateMemoInput,
   WorkspaceStats,
@@ -115,5 +120,53 @@ export function useMemoStats(id: string | undefined) {
     queryKey: ["memos", id, "stats"],
     queryFn: () => fetchMemoStats(id as string),
     enabled: Boolean(id),
+  });
+}
+
+export function useCreateDraft() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: DraftInput) => createDraft(input),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["memos", "sent"] });
+    },
+  });
+}
+
+export function useUpdateDraft() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: Partial<DraftInput> }) =>
+      updateDraft(id, input),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["memos"] });
+    },
+  });
+}
+
+export function usePublishDraft() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => publishDraft(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["memos"] });
+    },
+  });
+}
+
+export function useDeleteDraft() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => deleteDraft(id),
+    onSuccess: () => {
+      // only the Sent list changes; refetching the deleted memo itself would 404
+      queryClient.invalidateQueries({ queryKey: ["memos", "sent"] });
+    },
   });
 }

@@ -88,6 +88,15 @@ export function MemoCard({ memo, onPress, onSign }: MemoCardProps) {
               </View>
             ) : null}
 
+            {/* Draft badge (sent view) */}
+            {memo.status === "draft" ? (
+              <View className="px-2 py-0.5 rounded-md bg-violet-500/10 border border-violet-500/25">
+                <Text className="text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-400">
+                  Draft
+                </Text>
+              </View>
+            ) : null}
+
             {/* Archived badge (sent view) */}
             {memo.status === "archived" ? (
               <View className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25">
@@ -98,7 +107,7 @@ export function MemoCard({ memo, onPress, onSign }: MemoCardProps) {
             ) : null}
 
             {/* Read count (sent view) */}
-            {memo.readCount !== undefined ? (
+            {memo.readCount !== undefined && memo.status !== "draft" ? (
               <View className="flex-row items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20">
                 <Check
                   size={10}

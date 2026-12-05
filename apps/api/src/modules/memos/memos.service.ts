@@ -18,7 +18,8 @@ import {
 import { memo, memoReads } from '../../database/schema/index.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { UpdateMemoDto } from './dto/update-memo.dto.js';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
+import { CreateDraftDto, UpdateDraftDto } from './dto/draft-memo.dto.js';
 
 @Injectable()
 export class MemosService {
@@ -30,44 +31,101 @@ export class MemosService {
     private readonly notificationsService: NotificationsService,
   ) {}
 
-  async createMemo(userId: string, dto: CreateMemoDto) {
-    const senderMembership = await this.db.query.member.findFirst({
+  private async getAuthorizedSender(userId: string) {
+    const sender = await this.db.query.member.findFirst({
       where: { userId },
       with: {
-        institution: true,
-        user: true, // use the user from the authentication context
+        user: { columns: { name: true } },
         departments: { columns: { id: true } },
       },
     });
 
-    if (!senderMembership) {
+    if (!sender) {
       throw new ForbiddenException('You do not belong to an institution.');
     }
 
-    const senderRole = senderMembership.role;
-
-    //enforce creator authorization
     //TODO enforce the permissions using nest/authorization
-    if (!CREATOR_ROLES.includes(senderRole as any)) {
+    if (!CREATOR_ROLES.includes(sender.role as any)) {
       throw new ForbiddenException(
-        `Members with the role "${senderRole}" are not authorized to create memos.`,
+        `Members with the role "${sender.role}" are not authorized to create memos.`,
+      );
+    }
+
+    return sender;
+  }
+
+  /** Validates who a memo goes to and returns the audience to store. */
+  private async resolveAudience(
+    sender: {
+      role: string;
+      institutionId: string;
+      departments: { id: string }[];
+    },
+    targetRoles: string[],
+    requestedDepartmentIds: string[],
+  ) {
+    if (!targetRoles.length) {
+      throw new BadRequestException(
+        'At least one target role must be selected.',
       );
     }
 
     //enforcing downward targets
-    const isValidTarget = canTargetRoles(senderRole, dto.targetRoles);
-
-    if (!isValidTarget) {
-      const allowedRoles = getValidroles(senderRole);
+    if (!canTargetRoles(sender.role, targetRoles)) {
+      const allowedRoles = getValidroles(sender.role);
       throw new BadRequestException(
-        `Downwards targeting violation: As a "${senderRole}", you can only target: ${allowedRoles.join(', ')}.`,
+        `Downwards targeting violation: As a "${sender.role}", you can only target: ${allowedRoles.join(', ')}.`,
       );
     }
 
     const targetDepartmentIds = await this.resolveTargetDepartments(
-      senderMembership.institutionId,
-      senderRole,
-      senderMembership.departments.map((d) => d.id),
+      sender.institutionId,
+      sender.role,
+      sender.departments.map((d) => d.id),
+      requestedDepartmentIds,
+    );
+
+    return {
+      targetRoles,
+      targetDepartmentIds,
+      targetScope: targetDepartmentIds.length
+        ? ('intersection' as const)
+        : ('role' as const),
+    };
+  }
+
+  /** Queues push notifications; a queue failure must not fail the request*/
+  private async notifyAudience(
+    published: {
+      memoId: string;
+      institutionId: string;
+      title: string;
+      targetRoles: string[];
+      targetDepartmentIds: string[];
+    },
+    senderName: string,
+  ) {
+    try {
+      await this.notificationsService.enqueueMemoNotification({
+        institutionId: published.institutionId,
+        memoId: published.memoId,
+        title: published.title,
+        senderName,
+        targetRoles: published.targetRoles,
+        targetDepartmentIds: published.targetDepartmentIds,
+      });
+    } catch (error: unknown) {
+      this.logger.error(
+        `Failed to enqueue push dispatch for memo ${published.memoId}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  async createMemo(userId: string, dto: CreateMemoDto) {
+    const sender = await this.getAuthorizedSender(userId);
+    const audience = await this.resolveAudience(
+      sender,
+      dto.targetRoles,
       dto.targetDepartmentIds,
     );
 
@@ -76,34 +134,28 @@ export class MemosService {
       .insert(memo)
       .values({
         authorId: userId,
-        content: dto.content,
-        institutionId: senderMembership.institutionId,
-        senderRoleSnapShot: senderRole,
+        institutionId: sender.institutionId,
+        senderRoleSnapShot: sender.role,
         title: dto.title,
-        targetScope: targetDepartmentIds.length ? 'intersection' : 'role',
-        targetRoles: dto.targetRoles,
-        targetDepartmentIds,
-        status: 'published',
+        content: dto.content,
         priority: dto.priority || 'standard',
+        status: 'published',
+        ...audience,
       })
       .returning();
 
     //fan out push notifications to targeted members in the background.
     //the memo is already persisted, so a queue failure must not fail the request.
-    try {
-      await this.notificationsService.enqueueMemoNotification({
+    await this.notifyAudience(
+      {
         institutionId: newMemo.institutionId,
         memoId: newMemo.id,
         title: newMemo.title,
-        senderName: senderMembership.user?.name ?? 'Unknown sender',
-        targetRoles: dto.targetRoles,
-        targetDepartmentIds,
-      });
-    } catch (error) {
-      this.logger.error(
-        `Failed to enqueue push dispatch for memo ${newMemo.id}: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
+        targetRoles: audience.targetRoles,
+        targetDepartmentIds: audience.targetDepartmentIds,
+      },
+      sender.user?.name ?? 'Unknown sender',
+    );
 
     return {
       success: true,
@@ -116,13 +168,14 @@ export class MemosService {
    * Validates the requested departments and applies the HOD rule:
    * HODs may only target their own departments, and default to them.
    */
+
   private async resolveTargetDepartments(
     institutionId: string,
     senderRole: string,
     senderDepartmentIds: string[],
     requestedIds: string[],
   ) {
-    const uniqueIds = [...new Set(requestedIds)];
+    const uniqueIds = [...new Set(requestedIds)]; //departments being targeted
 
     if (!canTargetAnyDepartment(senderRole)) {
       if (!senderDepartmentIds.length) {
@@ -131,7 +184,7 @@ export class MemosService {
         );
       }
 
-      if (!uniqueIds.length) return senderDepartmentIds;
+      if (!uniqueIds.length) return senderDepartmentIds; //an early return
 
       if (!uniqueIds.every((id) => senderDepartmentIds.includes(id))) {
         throw new ForbiddenException(
@@ -306,6 +359,9 @@ export class MemosService {
     if (existing.status === 'archived') {
       throw new BadRequestException('Archived memos cant be edited');
     }
+    if (existing.status === 'draft') {
+      throw new BadRequestException('Use the draft endpoint to edit drafts.');
+    }
 
     const now = new Date();
 
@@ -446,5 +502,136 @@ export class MemosService {
       readers,
       notRead,
     };
+  }
+
+  //save a memo without sending it: only the title is required
+  async createDraft(userId: string, dto: CreateDraftDto) {
+    const sender = await this.getAuthorizedSender(userId);
+
+    const [draft] = await this.db
+      .insert(memo)
+      .values({
+        authorId: userId,
+        institutionId: sender.institutionId,
+        senderRoleSnapShot: sender.role,
+        title: dto.title,
+        content: dto.content ?? '',
+        priority: dto.priority ?? 'standard',
+        targetRoles: dto.targetRoles ?? [],
+        targetDepartmentIds: dto.targetDepartmentIds ?? [],
+        status: 'draft',
+      })
+      .returning();
+
+    return { success: true, message: 'Draft saved', memo: draft };
+  }
+
+  //edit a draft, including who it will go to
+  async updateDraft(userId: string, memoId: string, dto: UpdateDraftDto) {
+    const existing = await this.db.query.memo.findFirst({
+      where: { id: memoId },
+      columns: { id: true, authorId: true, status: true },
+    });
+
+    if (!existing || existing.authorId !== userId) {
+      throw new NotFoundException('Memo not found.');
+    }
+
+    if (existing.status !== 'draft') {
+      throw new BadRequestException('Only drafts can be edited this way.');
+    }
+
+    const [updated] = await this.db
+      .update(memo)
+      .set({
+        title: dto.title,
+        content: dto.content,
+        priority: dto.priority,
+        targetRoles: dto.targetRoles,
+        targetDepartmentIds: dto.targetDepartmentIds,
+        updatedAt: new Date(),
+      })
+      .where(eq(memo.id, memoId))
+      .returning();
+
+    return { success: true, message: 'Draft updated', memo: updated };
+  }
+
+  //validate a draft fully, send it, and notify its audience
+  async publishDraft(userId: string, memoId: string) {
+    const sender = await this.getAuthorizedSender(userId);
+
+    const draft = await this.db.query.memo.findFirst({
+      where: { id: memoId },
+    });
+
+    if (!draft || draft.authorId !== userId) {
+      throw new NotFoundException('Memo not found.');
+    }
+
+    if (draft.status !== 'draft') {
+      throw new BadRequestException('Only drafts can be published.');
+    }
+
+    if (!draft.content.trim()) {
+      throw new BadRequestException('Add some content before publishing.');
+    }
+
+    const audience = await this.resolveAudience(
+      sender,
+      draft.targetRoles,
+      draft.targetDepartmentIds,
+    );
+
+    const now = new Date();
+    const [published] = await this.db
+      .update(memo)
+      .set({
+        status: 'published',
+        senderRoleSnapShot: sender.role,
+        createdAt: now, // show the publish time, not when the draft was started
+        updatedAt: now,
+        ...audience,
+      })
+      .where(and(eq(memo.id, memoId), eq(memo.status, 'draft')))
+      .returning();
+
+    //another request published it between our read and this update
+    if (!published) {
+      throw new BadRequestException('Only drafts can be published.');
+    }
+
+    await this.notifyAudience(
+      {
+        memoId: published.id,
+        institutionId: published.institutionId,
+        title: published.title,
+        targetRoles: published.targetRoles,
+        targetDepartmentIds: published.targetDepartmentIds,
+      },
+      sender.user?.name ?? 'Unknown sender',
+    );
+
+    return { success: true, message: 'Memo published', memo: published };
+  }
+
+  //drafts can be thrown away; published memos are only ever archived
+  async deleteDraft(userId: string, memoId: string) {
+    const deleted = await this.db
+      .delete(memo)
+      .where(
+        and(
+          eq(memo.id, memoId),
+          eq(memo.authorId, userId),
+          eq(memo.status, 'draft'),
+        ),
+      )
+      .returning({ id: memo.id });
+
+    if (!deleted.length) {
+      throw new NotFoundException('Draft not found.');
+    }
+
+    return { success: true, message: 'Draft deleted' };
   }
 }
