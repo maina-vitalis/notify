@@ -29,6 +29,20 @@ export class MemosController {
     return this.memosService.createMemo(user.id, createMemoDto);
   }
 
+  @Get('institution')
+  async getInstitutionMemos(@CurrentUser() user: User) {
+    return this.memosService.getInstitutionMemos(user);
+  }
+
+  @Post('drafts')
+  @HttpCode(201)
+  async createDraft(
+    @CurrentUser('id') userId: string,
+    @Body() dto: CreateDraftDto,
+  ) {
+    return this.memosService.createDraft(userId, dto);
+  }
+
   @Get()
   async getMemos(@CurrentUser('id') userId: string) {
     return this.memosService.getInboxMemos(userId);
@@ -68,27 +82,27 @@ export class MemosController {
   @Post(':id/archive')
   @HttpCode(200)
   async archiveMemo(
-    @CurrentUser('id') userId: string,
+    @CurrentUser() user: User,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.memosService.setArchived(userId, id, true);
+    return this.memosService.setArchived(user, id, true);
   }
 
   @Post(':id/restore')
   @HttpCode(200)
   async restoreMemo(
-    @CurrentUser('id') userId: string,
+    @CurrentUser() user: User,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.memosService.setArchived(userId, id, false);
+    return this.memosService.setArchived(user, id, false);
   }
 
   @Get(':id/stats')
   async getMemoStats(
-    @CurrentUser('id') userId: string,
+    @CurrentUser() user: User,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.memosService.getMemoStats(userId, id);
+    return this.memosService.getMemoStats(user, id);
   }
 
   @Patch('drafts/:id')
@@ -98,15 +112,6 @@ export class MemosController {
     @Param('id', ParseUUIDPipe) memoId: string,
   ) {
     return this.memosService.updateDraft(userId, memoId, dto);
-  }
-
-  @Post('drafts')
-  @HttpCode(201)
-  async createDraft(
-    @CurrentUser('id') userId: string,
-    @Body() dto: CreateDraftDto,
-  ) {
-    return this.memosService.createDraft(userId, dto);
   }
 
   @Post(':id/publish')

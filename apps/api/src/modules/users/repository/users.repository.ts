@@ -85,6 +85,7 @@ export class UsersRepository {
       platformRole: row.platformRole,
       institutionId: row.memberships?.institutionId,
       memberId: row.memberships?.id,
+      memberRole: row.memberships?.role,
     };
   }
 }

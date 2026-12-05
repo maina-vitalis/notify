@@ -20,6 +20,7 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import { UpdateMemoDto } from './dto/update-memo.dto.js';
 import { and, eq } from 'drizzle-orm';
 import { CreateDraftDto, UpdateDraftDto } from './dto/draft-memo.dto.js';
+import type { User } from '../users/user.interface.js';
 
 @Injectable()
 export class MemosService {
@@ -30,6 +31,28 @@ export class MemosService {
     private readonly db: Database,
     private readonly notificationsService: NotificationsService,
   ) {}
+
+  /** Checks the signed-in user is a school administrator; returns their institution. */
+  private requireAdmin(user: User): string {
+    if (user.memberRole !== 'admin' || !user.institutionId) {
+      throw new ForbiddenException(
+        'Only school administrators can oversee institution memos.',
+      );
+    }
+    return user.institutionId;
+  }
+
+  /** An admin may moderate any sent memo in their own institution (never drafts). */
+  private canModerate(
+    user: User,
+    memoRow: { institutionId: string; status: string },
+  ) {
+    return (
+      user.memberRole === 'admin' &&
+      user.institutionId === memoRow.institutionId &&
+      memoRow.status !== 'draft'
+    );
+  }
 
   private async getAuthorizedSender(userId: string) {
     const sender = await this.db.query.member.findFirst({
@@ -385,13 +408,16 @@ export class MemosService {
   }
 
   //authors can withdraw a memo from recipients, or bring it back
-  async setArchived(userId: string, memoId: string, archived: boolean) {
+  async setArchived(user: User, memoId: string, archived: boolean) {
     const existing = await this.db.query.memo.findFirst({
       where: { id: memoId },
-      columns: { id: true, authorId: true, status: true },
+      columns: { id: true, authorId: true, status: true, institutionId: true },
     });
 
-    if (!existing || existing.authorId !== userId) {
+    if (
+      !existing ||
+      (existing.authorId !== user.id && !this.canModerate(user, existing))
+    ) {
       throw new NotFoundException('Memo not found.');
     }
 
@@ -422,7 +448,7 @@ export class MemosService {
 
   //who has and hasnt read my memo
   // if ever scales move the filter to SQL
-  async getMemoStats(userId: string, memoId: string) {
+  async getMemoStats(user: User, memoId: string) {
     const memoRow = await this.db.query.memo.findFirst({
       where: { id: memoId },
       with: {
@@ -439,7 +465,10 @@ export class MemosService {
       },
     });
 
-    if (!memoRow || memoRow.authorId !== userId) {
+    if (
+      !memoRow ||
+      (memoRow.authorId !== user.id && !this.canModerate(user, memoRow))
+    ) {
       throw new NotFoundException('Memo not found');
     }
 
@@ -471,7 +500,7 @@ export class MemosService {
 
     const audience = members.filter(
       (member) =>
-        member.userId !== userId &&
+        member.userId !== memoRow.authorId &&
         isMemoVisibleTo(
           memoRow,
           member.role,
@@ -633,5 +662,47 @@ export class MemosService {
     }
 
     return { success: true, message: 'Draft deleted' };
+  }
+
+  //get sent memos used by the admin for regulation
+  async getInstitutionMemos(user: User) {
+    const institutionId = this.requireAdmin(user);
+
+    const [memos, members] = await Promise.all([
+      this.db.query.memo.findMany({
+        where: {
+          institutionId,
+          status: { in: ['published', 'archived'] },
+        },
+        orderBy: { createdAt: 'desc' },
+        with: {
+          author: { columns: { name: true } },
+          reads: { columns: { memberId: true } },
+        },
+      }),
+
+      this.db.query.member.findMany({
+        where: { institutionId },
+        columns: { userId: true, role: true },
+        with: { departments: { columns: { id: true } } },
+      }),
+    ]);
+
+    //flatten each member's departments once, not once per memo
+    const people = members.map((m) => ({
+      userId: m.userId,
+      role: m.role,
+      departmentIds: m.departments.map((d) => d.id),
+    }));
+
+    return memos.map(({ reads, ...row }) => ({
+      ...row,
+      readCount: reads.length,
+      audienceCount: people.filter(
+        (p) =>
+          p.userId !== row.authorId &&
+          isMemoVisibleTo(row, p.role, p.departmentIds),
+      ).length,
+    }));
   }
 }

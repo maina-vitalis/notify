@@ -18,7 +18,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Building2, LayoutDashboard, LogOut } from "lucide-react";
+import { Building2, FileText, LayoutDashboard, LogOut } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useAdminAuthStore } from "@/lib/stores/auth-store";
 import { useAdminLogout, useCurrentUser } from "@/features/auth";
@@ -34,6 +34,11 @@ const navigationItems = [
     title: "Departments",
     url: "/dashboard/departments",
     icon: Building2,
+  },
+  {
+    title: "Memos",
+    url: "/dashboard/memos",
+    icon: FileText,
   },
 ];
 
@@ -84,7 +89,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     </span>
                   )}
                   <span className="inline-block size-1.5 rounded-full bg-emerald-500 shrink-0" />
-                  <span className="text-[10px] text-muted-foreground">Active</span>
+                  <span className="text-[10px] text-muted-foreground">
+                    Active
+                  </span>
                 </div>
               </div>
             </SidebarMenuButton>
@@ -136,7 +143,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   {user.email}
                 </span>
               </div>
-              <Badge variant="secondary" className="capitalize text-[10px] px-1.5 py-0 h-4 shrink-0 font-medium">
+              <Badge
+                variant="secondary"
+                className="capitalize text-[10px] px-1.5 py-0 h-4 shrink-0 font-medium"
+              >
                 {member?.role || "Admin"}
               </Badge>
             </div>

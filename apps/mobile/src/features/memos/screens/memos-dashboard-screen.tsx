@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  RefreshControl,
   ScrollView,
   TextInput,
   View,
@@ -114,6 +115,14 @@ export function MemosDashboardScreen({
           keyboardShouldPersistTaps="handled"
           className="px-5 pt-3"
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => {
+                refetch();
+              }}
+            />
+          }
         >
           <View className="max-w-md w-full mx-auto gap-4">
             {/* 1. Header (Avatar, Workspace Name, Search Action) */}
