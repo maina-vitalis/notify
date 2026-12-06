@@ -1,24 +1,9 @@
 import { mobileApiClient } from "@/lib/api-client";
+import { toApiError } from "@/lib/api-error";
 import type { SignInFormData, SignInResponse } from "../types";
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 
-export class AuthError extends Error {
-  email?: string;
-  code?: string;
-  status?: number;
-
-  constructor(message: string, code?: string, status?: number, email?: string) {
-    super(message);
-    this.name = "AuthError";
-    this.code = code;
-    this.status = status;
-    this.email = email;
-  }
-}
-
-/**
- * Sign in request handler using Axios & Zustand.
- */
+/** Signs in with email and password, then stores the session in the auth store. */
 export async function signIn(data: SignInFormData): Promise<SignInResponse> {
   try {
     const res = await mobileApiClient.post<{
@@ -66,17 +51,7 @@ export async function signIn(data: SignInFormData): Promise<SignInResponse> {
       },
       token: accessToken,
     };
-  } catch (error: any) {
-    const message =
-      error.response?.data?.message ||
-      error.message ||
-      "Invalid email or password. Please try again.";
-
-    throw new AuthError(
-      message,
-      error.response?.status?.toString(),
-      error.response?.status,
-      data.email.trim(),
-    );
+  } catch (error) {
+    throw toApiError(error, "Invalid email or password. Please try again.");
   }
 }

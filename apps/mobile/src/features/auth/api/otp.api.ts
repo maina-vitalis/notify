@@ -1,50 +1,30 @@
 import { mobileApiClient } from "@/lib/api-client";
+import { toApiError } from "@/lib/api-error";
 import type { OtpSchema } from "../schemas";
-import { isAxiosError } from "axios";
+import type { resendOtpResponse, VerifyOtpResponse } from "../types";
 
-//generate otp
+/** Sends (or re-sends) the email verification code. */
 export async function resendOTP(email: string) {
   try {
-    const res = await mobileApiClient.post<{
-      success: boolean;
-      message: string;
-    }>("/auth/send-otp", {
-      email,
-    });
-
-    console.log(res);
+    const res = await mobileApiClient.post<resendOtpResponse>(
+      "/auth/send-otp",
+      { email },
+    );
     return res.data;
-  } catch (error: any) {
-    if (isAxiosError(error) && error.response?.data) {
-      throw new Error(error.response.data.message);
-    }
-    const message =
-      error.message || error.response?.data?.message || "Failed to send OTP";
-
-    throw new Error(message);
+  } catch (error) {
+    throw toApiError(error, "Failed to send the verification code.");
   }
 }
 
-//verify otp
+/** Verifies the email with the 6-digit code. */
 export async function verifyOtp({ code, email }: OtpSchema) {
   try {
-    const res = await mobileApiClient.post<{
-      success: boolean;
-      message: string;
-    }>("/auth/verify-otp", {
-      email,
-      code,
-    });
-
+    const res = await mobileApiClient.post<VerifyOtpResponse>(
+      "/auth/verify-otp",
+      { email, code },
+    );
     return res.data;
-  } catch (error: any) {
-    if (isAxiosError(error) && error.response?.data) {
-      throw new Error(error.response.data.message);
-    }
-
-    const message =
-      error.message || error.response?.data?.message || "Something went wrong";
-
-    throw new Error(message);
+  } catch (error) {
+    throw toApiError(error, "Something went wrong. Please try again.");
   }
 }

@@ -22,8 +22,8 @@ import { Check, Eye, EyeOff, Mail } from "@/components/icons";
 import { signInSchema } from "../schemas";
 import { useSignIn } from "../hooks";
 import type { SignInFormData, SignInFormErrors } from "../types";
-import { Link, router } from "expo-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
+import { ApiError } from "@/lib/api-error";
 
 interface SignInScreenProps {
   onSuccess?: (data: SignInFormData) => void;
@@ -41,45 +41,8 @@ export function SignInScreen({
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [errors, setErrors] = useState<SignInFormErrors>({});
-  const queryClient = useQueryClient();
 
-  const { mutate: performSignIn, isPending } = useSignIn({
-    onSuccess: (data) => {
-      console.log("success full login");
-      onSuccess?.({
-        email: data.user.email,
-        password,
-        rememberMe,
-      });
-      queryClient.setQueryData(["currentUser"], data.user);
-    },
-
-    onError: (error: any) => {
-      const isForbidden =
-        error?.status === 403 ||
-        error.error === "Forbidden" ||
-        error?.message?.toLowerCase?.().includes("please verify your email");
-
-      if (isForbidden) {
-        const targetEmail = error?.email || email.trim();
-        onRequireOtp?.(targetEmail);
-        return;
-      }
-
-      console.log(error);
-
-      const msg =
-        error.message || "Unable to sign in. Please verify your credentials.";
-      if (msg.toLowerCase().includes("invalid email or password")) {
-        setErrors({
-          general: msg,
-          password: "Check your password",
-        });
-      } else {
-        setErrors({ general: msg });
-      }
-    },
-  });
+  const { mutate: performSignIn, isPending } = useSignIn();
 
   const handleSignIn = () => {
     setErrors({});
@@ -100,7 +63,37 @@ export function SignInScreen({
       return;
     }
 
-    performSignIn(result.data);
+    performSignIn(result.data, {
+      onSuccess: (data) => {
+        onSuccess?.({
+          email: data.user.email,
+          password,
+          rememberMe,
+        });
+      },
+      onError: (error) => {
+        // 403 = the account exists but the email is not verified yet
+        const needsVerification =
+          (error instanceof ApiError && error.status === 403) ||
+          error.message.toLowerCase().includes("please verify your email");
+
+        if (needsVerification) {
+          onRequireOtp?.(email.trim());
+          return;
+        }
+
+        const msg =
+          error.message || "Unable to sign in. Please verify your credentials.";
+        if (msg.toLowerCase().includes("invalid email or password")) {
+          setErrors({
+            general: msg,
+            password: "Check your password",
+          });
+        } else {
+          setErrors({ general: msg });
+        }
+      },
+    });
   };
 
   return (

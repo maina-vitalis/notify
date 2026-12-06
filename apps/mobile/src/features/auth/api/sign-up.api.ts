@@ -1,6 +1,6 @@
 import { mobileApiClient } from "@/lib/api-client";
+import { toApiError } from "@/lib/api-error";
 import type { SignUpPayload, SignUpResponse } from "../types";
-import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 
 /**
  * Sign up request handler using Axios & Zustand.
@@ -31,11 +31,10 @@ export async function signUp(data: SignUpPayload): Promise<SignUpResponse> {
         name: user.name,
       },
     };
-  } catch (error: any) {
-    const message =
-      error.response?.data?.message ||
-      error.message ||
-      "Failed to create account. Please check your details and try again.";
-    throw new Error(message);
+  } catch (error) {
+    throw toApiError(
+      error,
+      "Failed to create account. Please check your details and try again.",
+    );
   }
 }

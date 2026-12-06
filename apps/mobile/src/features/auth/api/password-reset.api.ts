@@ -1,16 +1,10 @@
 import { mobileApiClient } from "@/lib/api-client";
-import { isAxiosError } from "axios";
-import { PasswordResetResponse, ResetPasswordData } from "../types";
+import { toApiError } from "@/lib/api-error";
+import type { ForgotPasswordSchema } from "../schemas";
+import type { PasswordResetResponse, ResetPasswordData } from "../types";
 
-function toError(error: unknown, fallback: string) {
-  if (isAxiosError(error) && error.response?.data?.message) {
-    return new Error(error.response.data.message);
-  }
-  return new Error(error instanceof Error ? error.message : fallback);
-}
-
-// sends a 6-digit reset code (same answer whether or not the account exists)
-export async function forgotPassword({ email }: { email: string }) {
+/** Emails a 6-digit reset code. The API answers the same way whether or not the account exists. */
+export async function forgotPassword({ email }: ForgotPasswordSchema) {
   try {
     const res = await mobileApiClient.post<PasswordResetResponse>(
       "/auth/forgot-password",
@@ -18,21 +12,19 @@ export async function forgotPassword({ email }: { email: string }) {
     );
     return res.data;
   } catch (error) {
-    throw toError(error, "Could not send the reset code");
+    throw toApiError(error, "Could not send the reset code. Please try again.");
   }
 }
 
-// sets the new password using the emailed code
-
+/** Sets a new password using the emailed code; the API then signs the user out everywhere. */
 export async function resetPassword(data: ResetPasswordData) {
   try {
     const res = await mobileApiClient.post<PasswordResetResponse>(
       "/auth/reset-password",
       data,
     );
-
     return res.data;
   } catch (error) {
-    throw toError(error, "Could not reset your password");
+    throw toApiError(error, "Could not reset your password. Please try again.");
   }
 }

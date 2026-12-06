@@ -18,12 +18,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
-import { ArrowLeft, KeyRound, RotateCw, ShieldCheck } from "@/components/icons";
+import { ArrowLeft, RotateCw, ShieldCheck } from "@/components/icons";
 import { otpSchema } from "../schemas";
 import type { OtpFormErrors, VerifyOtpResponse } from "../types";
 import { cn } from "@/lib/utils";
-import { useVerifyOtp } from "../hooks";
-import { useResendOtp } from "../hooks/use-send-otp";
+import { useResendOtp, useVerifyOtp } from "../hooks";
 
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -62,37 +61,8 @@ export function OtpScreen({
     return () => clearInterval(timer);
   }, [cooldown]);
 
-  //veryfying the OTP mutation
-  const { mutate: performVerify, isPending: isVerifying } = useVerifyOtp({
-    onSuccess: (data) => {
-      onSuccess?.(data);
-    },
-
-    onError: (error) => {
-      setErrors({
-        general:
-          error.message ||
-          "Invalid verification code. Please check and try again.",
-      });
-    },
-  });
-
-  // fucntion to resend the OTP
-  const { mutate: performResend, isPending: isResending } = useResendOtp({
-    onSuccess: (data) => {
-      console.log(data);
-      setCooldown(RESEND_COOLDOWN_SECONDS);
-      setResendFeedback(data.message);
-      setErrors({});
-    },
-
-    onError: (error) => {
-      setErrors({
-        general:
-          error.message || "Unable to resend code. Please try again later.",
-      });
-    },
-  });
+  const { mutate: performVerify, isPending: isVerifying } = useVerifyOtp();
+  const { mutate: performResend, isPending: isResending } = useResendOtp();
 
   //function to verify the OTP
   const handleVerify = (codeToVerify: string = code) => {
@@ -117,7 +87,18 @@ export function OtpScreen({
       return;
     }
 
-    performVerify(result.data);
+    performVerify(result.data, {
+      onSuccess: (data) => {
+        onSuccess?.(data);
+      },
+      onError: (error) => {
+        setErrors({
+          general:
+            error.message ||
+            "Invalid verification code. Please check and try again.",
+        });
+      },
+    });
   };
 
   const handleCodeChange = (text: string) => {
@@ -135,7 +116,19 @@ export function OtpScreen({
 
   const handleResend = () => {
     if (cooldown > 0 || isResending) return;
-    performResend(email);
+    performResend(email, {
+      onSuccess: (data) => {
+        setCooldown(RESEND_COOLDOWN_SECONDS);
+        setResendFeedback(data.message);
+        setErrors({});
+      },
+      onError: (error) => {
+        setErrors({
+          general:
+            error.message || "Unable to resend code. Please try again later.",
+        });
+      },
+    });
   };
 
   const formatTimer = (seconds: number) => {

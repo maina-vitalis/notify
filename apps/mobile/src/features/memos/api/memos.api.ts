@@ -1,4 +1,5 @@
 import { mobileApiClient } from "@/lib/api-client";
+import { toApiError } from "@/lib/api-error";
 import type {
   ApiInboxMemo,
   ApiMemo,
@@ -11,39 +12,13 @@ import type {
   UpdateMemoInput,
 } from "../types";
 
-export class MemosApiError extends Error {
-  status?: number;
-
-  constructor(message: string, status?: number) {
-    super(message);
-    this.name = "MemosApiError";
-    this.status = status;
-  }
-}
-
-function toMessage(error: unknown, fallback: string) {
-  const err = error as {
-    response?: { status?: number; data?: { message?: string } };
-    message?: string;
-  };
-
-  return {
-    message: err?.response?.data?.message || err?.message || fallback,
-    status: err?.response?.status,
-  };
-}
-
 /** Fetch all memos targeted at the signed-in member (institution inbox). */
 export async function fetchMemos(): Promise<ApiInboxMemo[]> {
   try {
     const res = await mobileApiClient.get<ApiInboxMemo[]>("/memos");
     return res.data;
   } catch (error) {
-    const { message, status } = toMessage(
-      error,
-      "Unable to load memos. Please try again.",
-    );
-    throw new MemosApiError(message, status);
+    throw toApiError(error, "Unable to load memos. Please try again.");
   }
 }
 
@@ -53,11 +28,7 @@ export async function fetchDepartments(): Promise<MemoDepartment[]> {
     const res = await mobileApiClient.get<MemoDepartment[]>("/departments");
     return res.data;
   } catch (error) {
-    const { message, status } = toMessage(
-      error,
-      "Unable to load departments. Please try again.",
-    );
-    throw new MemosApiError(message, status);
+    throw toApiError(error, "Unable to load departments. Please try again.");
   }
 }
 
@@ -67,11 +38,10 @@ export async function fetchMemoById(id: string): Promise<ApiMemo> {
     const res = await mobileApiClient.get<ApiMemo>(`/memos/${id}`);
     return res.data;
   } catch (error) {
-    const { message, status } = toMessage(
+    throw toApiError(
       error,
       "Unable to load this memo. It may have been removed.",
     );
-    throw new MemosApiError(message, status);
   }
 }
 
@@ -79,11 +49,7 @@ export async function markMemoReadOnServer(id: string) {
   try {
     await mobileApiClient.post(`/memos/${id}/read`);
   } catch (error: unknown) {
-    const { message, status } = toMessage(
-      error,
-      "Unable to record that this memo was read.",
-    );
-    throw new MemosApiError(message, status);
+    throw toApiError(error, "Unable to record that this memo was read.");
   }
 }
 
@@ -92,11 +58,10 @@ export async function fetchSentMemos() {
     const res = await mobileApiClient.get<ApiSentMemo[]>("/memos/sent");
     return res.data;
   } catch (error: unknown) {
-    const { message, status } = toMessage(
+    throw toApiError(
       error,
       "Unable to load your sent memos. Please try again.",
     );
-    throw new MemosApiError(message, status);
   }
 }
 
@@ -109,12 +74,7 @@ export async function updateMemo(memoId: string, input: UpdateMemoInput) {
 
     return res.data.memo;
   } catch (error: unknown) {
-    const { message, status } = toMessage(
-      error,
-      "Unable to save your changes. Please try again.",
-    );
-
-    throw new MemosApiError(message, status);
+    throw toApiError(error, "Unable to save your changes. Please try again.");
   }
 }
 
@@ -130,13 +90,12 @@ export async function setMemoArchived(
     );
     return res.data.memo;
   } catch (error) {
-    const { message, status } = toMessage(
+    throw toApiError(
       error,
       archived
         ? "Unable to archive this memo. Please try again."
         : "Unable to restore this memo. Please try again.",
     );
-    throw new MemosApiError(message, status);
   }
 }
 
@@ -146,11 +105,10 @@ export async function fetchMemoStats(id: string): Promise<MemoStats> {
     const res = await mobileApiClient.get<MemoStats>(`/memos/${id}/stats`);
     return res.data;
   } catch (error: unknown) {
-    const { message, status } = toMessage(
+    throw toApiError(
       error,
       "Unable to load read statistics. Please try again.",
     );
-    throw new MemosApiError(message, status);
   }
 }
 
@@ -164,11 +122,7 @@ export async function createDraft(input: DraftInput): Promise<ApiMemo> {
 
     return res.data.memo;
   } catch (error: unknown) {
-    const { message, status } = toMessage(
-      error,
-      "Unable to save your draft. Please try again.",
-    );
-    throw new MemosApiError(message, status);
+    throw toApiError(error, "Unable to save your draft. Please try again.");
   }
 }
 
@@ -184,11 +138,7 @@ export async function updateDraft(
     );
     return res.data.memo;
   } catch (error: unknown) {
-    const { message, status } = toMessage(
-      error,
-      "Unable to save your draft. Please try again.",
-    );
-    throw new MemosApiError(message, status);
+    throw toApiError(error, "Unable to save your draft. Please try again.");
   }
 }
 
@@ -200,11 +150,7 @@ export async function publishDraft(id: string): Promise<ApiMemo> {
     );
     return res.data.memo;
   } catch (error: unknown) {
-    const { message, status } = toMessage(
-      error,
-      "Unable to publish this draft. Please try again.",
-    );
-    throw new MemosApiError(message, status);
+    throw toApiError(error, "Unable to publish this draft. Please try again.");
   }
 }
 
@@ -213,11 +159,7 @@ export async function deleteDraft(id: string): Promise<void> {
   try {
     await mobileApiClient.delete(`/memos/${id}`);
   } catch (error: unknown) {
-    const { message, status } = toMessage(
-      error,
-      "Unable to delete this draft. Please try again.",
-    );
-    throw new MemosApiError(message, status);
+    throw toApiError(error, "Unable to delete this draft. Please try again.");
   }
 }
 

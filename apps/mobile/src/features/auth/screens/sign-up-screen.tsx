@@ -35,6 +35,7 @@ import type {
   InstitutionLookupResponse,
   SignUpFormData,
   SignUpFormErrors,
+  SignUpPayload,
 } from "../types";
 import { router } from "expo-router";
 
@@ -56,30 +57,35 @@ export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
   const [lookup, setLookup] = useState<InstitutionLookupResponse | null>(null);
   const [departmentId, setDepartmentId] = useState<string | null>(null);
 
-  const { mutate: performSignUp, isPending } = useSignUp({
-    onSuccess: (data) => {
-      onSuccess?.({
-        fullName,
-        email,
-        password,
-        confirmPassword,
-        acceptTerms,
-      });
-    },
-    onError: (error) => {
-      const msg =
-        error.message || "Unable to create account. Please try again.";
-      if (msg.toLowerCase().includes("already exists")) {
-        setStep("details");
-        setErrors({
-          general: msg,
-          email: "Email is already registered",
+  const { mutate: performSignUp, isPending } = useSignUp();
+
+  // one place for the sign-up callbacks: it is submitted from both steps
+  const submitSignUp = (payload: SignUpPayload) => {
+    performSignUp(payload, {
+      onSuccess: () => {
+        onSuccess?.({
+          fullName,
+          email,
+          password,
+          confirmPassword,
+          acceptTerms,
         });
-      } else {
-        setErrors({ general: msg });
-      }
-    },
-  });
+      },
+      onError: (error) => {
+        const msg =
+          error.message || "Unable to create account. Please try again.";
+        if (msg.toLowerCase().includes("already exists")) {
+          setStep("details");
+          setErrors({
+            general: msg,
+            email: "Email is already registered",
+          });
+        } else {
+          setErrors({ general: msg });
+        }
+      },
+    });
+  };
 
   const clearFieldError = (field: keyof SignUpFormErrors) => {
     if (errors[field]) {
@@ -88,14 +94,7 @@ export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
   };
 
   const { mutate: performLookup, isPending: isLookingUp } =
-    useInstitutionLookup({
-      onError: (error) => {
-        setErrors({
-          general: error.message,
-          email: "No institution found for this email",
-        });
-      },
-    });
+    useInstitutionLookup();
 
   // Step 1: validate details, then find the institution and its departments
   const handleContinue = () => {
@@ -126,7 +125,7 @@ export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
       onSuccess: (data) => {
         // institutions without departments yet do not block registration
         if (data.departments.length === 0) {
-          performSignUp(details);
+          submitSignUp(details);
           return;
         }
 
@@ -136,6 +135,12 @@ export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
         }
         setLookup(data);
         setStep("department");
+      },
+      onError: (error) => {
+        setErrors({
+          general: error.message,
+          email: "No institution found for this email",
+        });
       },
     });
   };
@@ -149,7 +154,7 @@ export function SignUpScreen({ onSuccess }: SignUpScreenProps) {
       return;
     }
 
-    performSignUp({
+    submitSignUp({
       fullName,
       email,
       password,

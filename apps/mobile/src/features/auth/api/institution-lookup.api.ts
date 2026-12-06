@@ -1,4 +1,5 @@
 import { mobileApiClient } from "@/lib/api-client";
+import { toApiError } from "@/lib/api-error";
 import type { InstitutionLookupResponse } from "../types";
 
 /**
@@ -14,11 +15,10 @@ export async function lookupInstitution(
       { params: { email: email.trim() } },
     );
     return res.data;
-  } catch (error: any) {
-    const message =
-      error.response?.data?.message ||
-      error.message ||
-      "Unable to find your institution. Please check your email address.";
-    throw new Error(message);
+  } catch (error) {
+    throw toApiError(
+      error,
+      "Unable to find your institution. Please check your email address.",
+    );
   }
 }
