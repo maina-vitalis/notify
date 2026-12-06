@@ -36,7 +36,7 @@ export function LoginScreen() {
         </div>
 
         {/* Login Card */}
-        <LoginForm />
+        <LoginForm onForgotPassword={() => router.push("/forgot-password")} />
 
         {/* Quiet Footer */}
         <p className="text-xs text-muted-foreground text-center">

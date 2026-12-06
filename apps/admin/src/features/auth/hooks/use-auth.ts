@@ -5,11 +5,17 @@ import { useAdminAuthStore } from "@/lib/stores/auth-store";
 import { useRouter } from "next/navigation";
 import {
   acceptInvitation,
-  AcceptInvitePayload,
+  forgotPassword,
   getInvitationDetails,
-  LoginPayload,
+  resetPassword,
   signInAdmin,
+  signOutAdmin,
 } from "../api/auth.api";
+import type {
+  AcceptInvitePayload,
+  LoginPayload,
+  ResetPasswordPayload,
+} from "../types/auth.types";
 import { apiClient } from "@/lib/api-client";
 
 export function useAdminLogin() {
@@ -22,6 +28,9 @@ export function useAdminLogin() {
       const data = await signInAdmin(credentials);
 
       if (!data.member || data.member.role !== "admin") {
+        // the API already started a session for this non-admin: end it, or the
+        // leftover cookie makes proxy.ts and the local store disagree
+        await signOutAdmin().catch(() => {});
         throw new Error(
           "Access denied. Only institution administrators and staff can access this portal.",
         );
@@ -92,15 +101,38 @@ export const useCurrentUser = () => {
   });
 };
 
-// log out hook
+/**
+ * Signs out on the API first (ending the session cookie), then clears local state.
+ * Clearing only the local store left the cookie alive, so proxy.ts kept sending
+ * /login back to /dashboard while AdminGuard sent /dashboard back to /login.
+ */
 export function useAdminLogout() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const logout = useAdminAuthStore((s) => s.logout);
 
-  return () => {
+  return async () => {
+    try {
+      await signOutAdmin();
+    } catch {
+      // still clear local state: the session may already be gone (401)
+    }
     logout();
     queryClient.clear();
-    router.push("/login");
+    router.replace("/login");
   };
+}
+
+/** Requests a password reset code for an email. */
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: (email: string) => forgotPassword(email),
+  });
+}
+
+/** Sets a new password with the emailed code. */
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: (payload: ResetPasswordPayload) => resetPassword(payload),
+  });
 }
