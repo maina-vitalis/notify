@@ -22,6 +22,9 @@ import { RegisterDto } from './dto/register.dto.js';
 import { OtpService } from './otp.service.js';
 import { SendOtpDto } from './dto/send-otp.dto.js';
 import { VerifyOtpDto } from './dto/verify-otp.dto.js';
+import { PasswordResetCodeService } from './password-reset.service.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -30,6 +33,7 @@ export class AuthController {
     private readonly signInService: SignInService,
     private readonly tokenService: TokenService,
     private readonly otpService: OtpService,
+    private readonly passwordResetService: PasswordResetCodeService,
     @InjectDrizzle() private readonly db: Database,
   ) {}
 
@@ -257,5 +261,32 @@ export class AuthController {
   @Post('verify-otp')
   async verifyOtp(@Body() dto: VerifyOtpDto) {
     return await this.otpService.verifyOtp(dto.email, dto.code);
+  }
+
+  @Public()
+  @Post('forgot-password')
+  @HttpCode(202)
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    // not awaited: respond before the lookup, so timing reveals nothing
+    void this.passwordResetService.requestResetEmail(dto.email);
+    return {
+      success: true,
+      message:
+        'If an account exists for that email, a reset code has been sent.',
+    };
+  }
+
+  /**
+   * Sets a new password using the emailed code, then signs the user out everywhere.
+   */
+  @Public()
+  @Post('reset-password')
+  @HttpCode(200)
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.passwordResetService.resetPassword(
+      dto.code,
+      dto.email,
+      dto.newPassword,
+    );
   }
 }

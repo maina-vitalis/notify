@@ -7,6 +7,7 @@ import { DrizzleAuthenticationStore } from './drizzle-authentication.store.js';
 import { SessionAuth } from './providers/session-auth.provider.js';
 import { JwtAuth } from './providers/jwt-auth.provider.js';
 import { OtpService } from './otp.service.js';
+import { PasswordResetCodeService } from './password-reset.service.js';
 
 @Module({
   imports: [UsersModule],
@@ -21,6 +22,7 @@ import { OtpService } from './otp.service.js';
     JwtAuth,
     DrizzleAuthenticationStore,
     OtpService,
+    PasswordResetCodeService,
   ],
   exports: [CredentialsService, UsersModule, OtpService],
 })

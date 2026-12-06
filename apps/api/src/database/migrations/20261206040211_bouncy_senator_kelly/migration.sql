@@ -1,0 +1,2 @@
+CREATE TYPE "otp_purpose" AS ENUM('email_verification', 'password_reset');--> statement-breakpoint
+ALTER TABLE "otp_tokens" ADD COLUMN "purpose" "otp_purpose" DEFAULT 'email_verification'::"otp_purpose" NOT NULL;

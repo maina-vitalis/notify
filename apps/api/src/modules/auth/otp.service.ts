@@ -9,7 +9,7 @@ import { otpTokens, user } from '../../database/schema/index.js';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { randomInt } from 'crypto';
 import { sendOtpEmail } from '../../lib/mail.js';
-import { success } from 'zod';
+import { Resend } from 'resend';
 
 @Injectable()
 export class OtpService {
@@ -20,14 +20,6 @@ export class OtpService {
 
   //send OTP
   async sendOtp(email: string) {
-    //inavalidate any unused tokens for this email
-    await this.db
-      .update(otpTokens)
-      .set({
-        usedAt: new Date(),
-      })
-      .where(and(eq(otpTokens.email, email), isNull(otpTokens.usedAt)));
-
     //get the current user who sent the code
     const user = await this.db.query.user.findFirst({
       where: {
@@ -43,6 +35,20 @@ export class OtpService {
       throw new NotFoundException('Please create an account');
     }
 
+    //invalidate any unused tokens for this email
+    await this.db
+      .update(otpTokens)
+      .set({
+        usedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(otpTokens.email, email),
+          eq(otpTokens.purpose, 'email_verification'),
+          isNull(otpTokens.usedAt),
+        ),
+      );
+
     //   generate a random 6 digit code
     const code = randomInt(100000, 1000000).toString();
 
@@ -53,8 +59,9 @@ export class OtpService {
     await this.db.insert(otpTokens).values({
       code,
       email,
-      userId: user?.id,
+      userId: user.id,
       expiresAt: expiration,
+      purpose: 'email_verification',
     });
 
     //send email
@@ -71,8 +78,6 @@ export class OtpService {
     const code = rawCode.trim().toLowerCase();
     const now = new Date();
 
-    console.log(code, email);
-
     await this.db.transaction(async (tx) => {
       // const get the code from the database
       const record = await tx.query.otpTokens.findFirst({
@@ -81,6 +86,7 @@ export class OtpService {
           code,
           expiresAt: { gt: now },
           usedAt: { isNull: true },
+          purpose: 'email_verification',
         },
         orderBy: { createdAt: 'desc' },
       });
@@ -110,4 +116,7 @@ export class OtpService {
       email,
     };
   }
+
+  //reset password email
+  async passwordReset(to: string) {}
 }

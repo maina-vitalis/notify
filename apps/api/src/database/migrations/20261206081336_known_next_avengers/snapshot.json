@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "ea8b7230-0af5-4e0c-a94d-131dfc0bba61",
+  "prevIds": [
+    "71cdacba-2618-4879-8833-c3d6c4f1de6f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "otp_tokens",
+        "attempts"
+      ],
+      "writes": [
+        "s|col|public.otp_tokens.attempts",
+        "n|col|public.otp_tokens.attempts",
+        "e|col|public.otp_tokens.attempts"
+      ],
+      "reads": [
+        "n|tbl|public.otp_tokens",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "attempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

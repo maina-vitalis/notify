@@ -1,0 +1,77 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "71cdacba-2618-4879-8833-c3d6c4f1de6f",
+  "prevIds": [
+    "fe778057-88ea-4062-8fcd-a6f85d981c5a"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "otp_purpose"
+      ],
+      "writes": [
+        "s|enum|public.otp_purpose",
+        "n|enum|public.otp_purpose",
+        "e|enum|public.otp_purpose",
+        "n|type|public.otp_purpose"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "otp_tokens",
+        "purpose"
+      ],
+      "writes": [
+        "s|col|public.otp_tokens.purpose",
+        "n|col|public.otp_tokens.purpose",
+        "e|col|public.otp_tokens.purpose"
+      ],
+      "reads": [
+        "n|tbl|public.otp_tokens",
+        "n|sch|public",
+        "n|enum|public.otp_purpose"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "otp_purpose",
+        "values": [
+          "email_verification",
+          "password_reset"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "otp_tokens",
+        "name": "purpose",
+        "type": "otp_purpose",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'email_verification'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
