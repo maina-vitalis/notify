@@ -47,3 +47,4 @@ export interface InstitutionLookupResponse {
 }
 
 export * from "./otp.types";
+export * from "./password-reset.types";
