@@ -20,6 +20,8 @@ export default function Authlayout() {
       <Stack.Screen name="sign-up" />
       <Stack.Screen name="otp" />
       <Stack.Screen name="success" />
+      <Stack.Screen name="reset-password" />
+      <Stack.Screen name="forgot-password" />
     </Stack>
   );
 }

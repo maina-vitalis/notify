@@ -10,9 +10,8 @@ export default function SignInRoute() {
       }}
 
       onForgotPassword={() => {
-        console.log("Navigate to forgot password");
+        router.push("/(auth)/forgot-password");
       }}
-
       onRequireOtp={(email) => {
         // HTTP 403 / Email not verified -> redirect to OTP verification screen
         router.push({
