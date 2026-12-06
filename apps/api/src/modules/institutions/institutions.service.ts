@@ -243,6 +243,8 @@ export class InstitutionsService {
         email: invite.email.toLowerCase().trim(),
         passwordHash,
         platformRole: 'user',
+        // the invite link was emailed to this address, so using it proves ownership
+        emailVerified: true,
       });
 
       // Insert membership record with the invited role ('admin')
