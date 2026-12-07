@@ -1,56 +1,114 @@
+"use client";
+
+import * as React from "react";
+import { Mail, Search } from "lucide-react";
+import type { ColumnFiltersState } from "@tanstack/react-table";
+import { DataTable } from "@/components/data-table";
 import {
   Card,
+  CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { MailPlus, Send } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
+import {
+  invitationColumns,
+  type InvitationStatusFilter,
+} from "../components/invitation-columns";
+import { useInvitations } from "../hooks/use-invitations";
+import type { InvitationRow } from "../types/invitation.types";
+
+const EMPTY: InvitationRow[] = [];
+const getInvitationId = (row: InvitationRow) => row.id;
+
+const STATUS_OPTIONS: { value: InvitationStatusFilter; label: string }[] = [
+  { value: "all", label: "All statuses" },
+  { value: "pending", label: "Pending" },
+  { value: "accepted", label: "Accepted" },
+  { value: "expired", label: "Expired" },
+  { value: "revoked", label: "Revoked" },
+];
 
 export function InvitationsScreen() {
+  const { data = EMPTY, isLoading, isError, refetch } = useInvitations();
+  const [search, setSearch] = React.useState("");
+  const [status, setStatus] = React.useState<InvitationStatusFilter>("all");
+
+  const columnFilters = React.useMemo<ColumnFiltersState>(
+    () => (status === "all" ? [] : [{ id: "status", value: status }]),
+    [status],
+  );
+
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Invitations</h1>
-          <p className="text-sm text-muted-foreground">
-            Invite institution administrators and staff to join the platform.
-          </p>
-        </div>
-
-        <Button className="gap-2 h-9 text-xs font-semibold">
-          <MailPlus className="size-4" />
-          <span>New Invitation</span>
-        </Button>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Invitations</h1>
+        <p className="text-sm text-muted-foreground">
+          Admin invites sent when an institution is provisioned.
+        </p>
       </div>
 
-      {/* Invitations Placeholder Card */}
       <Card className="border-border/80 shadow-sm">
         <CardHeader>
           <CardTitle className="text-base font-semibold">
-            Pending & Sent Invitations
+            All invitations
           </CardTitle>
           <CardDescription>
-            Track issued invitation codes and acceptance status.
+            An institution stays pending until its invite is accepted.
           </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground space-y-3">
-            <div className="p-3 rounded-full bg-muted">
-              <Send className="size-6 text-muted-foreground" />
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by email or institution..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="h-9 pl-9"
+              />
             </div>
-            <div className="space-y-1">
-              <p className="text-sm font-medium text-foreground">
-                No invitations created yet
-              </p>
-              <p className="text-xs text-muted-foreground max-w-sm">
-                Get started by clicking &ldquo;New Invitation&rdquo; above to invite your
-                first TVET institution administrator.
-              </p>
-            </div>
+            <NativeSelect
+              value={status}
+              onChange={(e) =>
+                setStatus(e.target.value as InvitationStatusFilter)
+              }
+              className="sm:w-44"
+              aria-label="Filter by status"
+            >
+              {STATUS_OPTIONS.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
           </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          <DataTable
+            columns={invitationColumns}
+            data={data}
+            getRowId={getInvitationId}
+            globalFilter={search}
+            columnFilters={columnFilters}
+            isLoading={isLoading}
+            isError={isError}
+            errorMessage="Failed to load invitations"
+            onRetry={() => void refetch()}
+            emptyState={
+              <div className="flex flex-col items-center gap-2 text-center">
+                <Mail className="size-8 text-muted-foreground/60" />
+                <p className="text-sm font-medium">
+                  {search || status !== "all"
+                    ? "No invitations match these filters."
+                    : "No invitations yet. Provisioning an institution sends one."}
+                </p>
+              </div>
+            }
+          />
         </CardContent>
       </Card>
     </div>
