@@ -47,9 +47,9 @@ export function UsersScreen() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Administrators</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Users</h1>
         <p className="text-sm text-muted-foreground">
-          Platform-level super administrators with root console access.
+          Everyone signed up to Notify, across all institutions. View only.
         </p>
       </div>
 

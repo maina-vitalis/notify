@@ -46,7 +46,7 @@ const navigationItems = [
     icon: Building2,
   },
   {
-    title: "Administrators",
+    title: "Users",
     url: "/users",
     icon: Users,
   },

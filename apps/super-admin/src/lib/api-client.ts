@@ -1,5 +1,4 @@
 import axios from "axios";
-import { redirect } from "next/navigation";
 import { useAuthStore } from "./stores/auth-store";
 
 /**
@@ -29,13 +28,21 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-// Response interceptor: automatically logout on 401
+// Response interceptor: a 401 means the session is gone (expired or revoked),
+// so clear the local auth state and do a full navigation to /login. A full
+// page load also drops every cached query. redirect() from next/navigation
+// only works while rendering, so it can't be used here.
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const isSignIn = error.config?.url?.includes("/auth/login");
+    const onLoginPage =
+      typeof window !== "undefined" && window.location.pathname === "/login";
+
+    // a wrong password on the login form is also a 401: let the form show it
+    if (error.response?.status === 401 && !isSignIn) {
       useAuthStore.getState().logout();
-      redirect("/login");
+      if (!onLoginPage) window.location.replace("/login");
     }
     return Promise.reject(error);
   },

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { UsersScreen } from "@/features/users";
 
 export const metadata: Metadata = {
-  title: "Administrators | TVET MEMO Super Admin",
-  description: "Manage platform super administrators.",
+  title: "Users | TVET MEMO Super Admin",
+  description: "Every user across all institutions.",
 };
 
 export default function UsersPage() {
