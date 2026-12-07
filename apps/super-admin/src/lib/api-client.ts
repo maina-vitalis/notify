@@ -35,7 +35,7 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    const isSignIn = error.config?.url?.includes("/auth/login");
+    const isSignIn = error.config?.url?.includes("/auth/sign-in");
     const onLoginPage =
       typeof window !== "undefined" && window.location.pathname === "/login";
 

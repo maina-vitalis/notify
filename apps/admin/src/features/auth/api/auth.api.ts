@@ -15,7 +15,7 @@ export async function signInAdmin(
 ): Promise<LoginResponse> {
   try {
     const response = await apiClient.post<LoginResponse>(
-      "/auth/login",
+      "/auth/sign-in",
       payload,
     );
     return response.data;

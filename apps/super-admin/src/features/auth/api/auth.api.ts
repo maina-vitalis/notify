@@ -33,7 +33,7 @@ export async function signInSuperAdmin(
         platformRole: "super_admin" | "user";
       };
       accessToken: string;
-    }>("/auth/login", {
+    }>("/auth/sign-in", {
       email: credentials.email.trim(),
       password: credentials.password,
     });
