@@ -28,7 +28,7 @@ export async function signIn(data: SignInFormData): Promise<SignInResponse> {
 
       accessToken: string;
       refreshToken: string;
-    }>("/auth/login", {
+    }>("/auth/token", {
       email: data.email.trim(),
       password: data.password,
     });

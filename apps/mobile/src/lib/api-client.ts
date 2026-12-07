@@ -1,5 +1,6 @@
 import { AxiosError, InternalAxiosRequestConfig, create } from "axios";
 import { useMobileAuthStore } from "./zustand-store/auth-store";
+import { clearLocalSession } from "./session";
 
 export const API_URL =
   process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
@@ -53,9 +54,9 @@ mobileApiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // do not refresh if the login or refresh endpoint returned error 401
+    // a 401 from sign-in (wrong password) or from refresh itself must not trigger a refresh
     if (
-      originalRequest.url?.includes("/auth/login") ||
+      originalRequest.url === "/auth/token" ||
       originalRequest.url?.includes("/auth/token/refresh")
     ) {
       return Promise.reject(error);
@@ -64,11 +65,10 @@ mobileApiClient.interceptors.response.use(
     try {
       if (!refreshPromise) {
         refreshPromise = (async () => {
-          const { refreshToken, setTokens, logout } =
-            useMobileAuthStore.getState();
+          const { refreshToken, setTokens } = useMobileAuthStore.getState();
 
           if (!refreshToken) {
-            await logout();
+            await clearLocalSession();
             throw new Error("No refresh token available");
           }
 
@@ -81,7 +81,7 @@ mobileApiClient.interceptors.response.use(
             await setTokens(data.accessToken, data.refreshToken);
             return data.accessToken;
           } catch (refreshError) {
-            await logout();
+            await clearLocalSession();
             throw refreshError;
           } finally {
             refreshPromise = null;
