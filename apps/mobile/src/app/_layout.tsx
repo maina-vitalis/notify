@@ -69,6 +69,22 @@ export default function RootLayout() {
                     headerBackTitle: "Back",
                   }}
                 />
+                <Stack.Screen
+                  name="edit-profile"
+                  options={{
+                    headerShown: true,
+                    title: "Edit name",
+                    headerBackTitle: "Back",
+                  }}
+                />
+                <Stack.Screen
+                  name="change-password"
+                  options={{
+                    headerShown: true,
+                    title: "Change password",
+                    headerBackTitle: "Back",
+                  }}
+                />
 
                 <Stack.Screen
                   name="edit-memo/[id]"

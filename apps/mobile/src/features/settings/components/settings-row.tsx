@@ -35,7 +35,7 @@ export function SettingsRow({
   const content = (
     <View
       className={cn(
-        "flex-row items-center justify-between p-3.5 sm:p-4 active:bg-secondary/40",
+        "flex-row items-center justify-between p-3.5 sm:p-4",
         showDivider && "border-b border-border/60",
       )}
     >
@@ -97,7 +97,9 @@ export function SettingsRow({
       onPress={onPress}
       role="button"
       accessibilityLabel={title}
-      className="active:opacity-80"
+      // press feedback lives here, not on the inner View: an active: class on a
+      // plain View makes it grab the touch, so onPress would never fire
+      className="active:bg-secondary/40"
     >
       {content}
     </Pressable>

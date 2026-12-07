@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Bell,
@@ -10,7 +10,6 @@ import {
   ShieldCheck,
 } from "@/components/icons";
 import { Text } from "@/components/ui/text";
-import { buttonVariants } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,24 +21,27 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { cn } from "@/lib/utils";
 import { SettingsHeader } from "../components/settings-header";
 import { ProfileSummaryCard } from "../components/profile-summary-card";
 import { SettingsSection } from "../components/settings-section";
 import { SettingsRow } from "../components/settings-row";
 import { INITIAL_SETTINGS } from "../data/mock-settings";
-import type { AppSettingsState } from "../types";
+import type { AppSettingsState } from "../types/settings.types";
+import { useProfile } from "../hooks/use-settings";
 
 interface SettingsScreenProps {
   onSignOut?: () => void;
   onChangePassword?: () => void;
+  onEditProfile?: () => void;
 }
 
 export function SettingsScreen({
   onSignOut,
   onChangePassword,
+  onEditProfile,
 }: SettingsScreenProps) {
   const [settings, setSettings] = useState<AppSettingsState>(INITIAL_SETTINGS);
+  const { data: profile, isLoading } = useProfile();
 
   const handleToggleNotification = (
     key: keyof AppSettingsState["notifications"],
@@ -74,7 +76,11 @@ export function SettingsScreen({
           />
 
           {/* 2. User Profile Summary */}
-          <ProfileSummaryCard profile={settings.profile} />
+          <ProfileSummaryCard
+            profile={profile}
+            isLoading={isLoading}
+            onPress={onEditProfile}
+          />
 
           {/* 3. Notifications */}
           <SettingsSection title="Notifications">
@@ -105,15 +111,7 @@ export function SettingsScreen({
               title="Change Password"
               subtitle="Update your sign-in password"
               type="link"
-              onPress={
-                onChangePassword ||
-                (() => {
-                  Alert.alert(
-                    "Change Password",
-                    "A password reset link will be sent to your email address.",
-                  );
-                })
-              }
+              onPress={onChangePassword}
             />
 
             <SettingsRow

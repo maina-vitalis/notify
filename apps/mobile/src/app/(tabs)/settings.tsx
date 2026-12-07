@@ -1,26 +1,16 @@
-import { deactivateCurrentDevicePushToken } from "@/features/notifications/api/notification.api";
-import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
+import { router } from "expo-router";
 import { SettingsScreen } from "@/features/settings";
-import { useQueryClient } from "@tanstack/react-query";
+import { useSignOut } from "@/features/auth/hooks";
 
 export default function SettingsTab() {
-  const queryClient = useQueryClient();
-  const handleSignOut = async () => {
-    // deactivate this device's push token while still authenticated
-    try {
-      await deactivateCurrentDevicePushToken();
-    } catch {
-      // best effort; sign-out proceeds regardless
-    }
-    queryClient.clear();
-    await useMobileAuthStore.getState().logout();
-  };
+  const { mutate: signOut } = useSignOut();
 
   return (
     <SettingsScreen
-      onSignOut={handleSignOut}
+      onSignOut={() => signOut()}
+      onEditProfile={() => router.push("/edit-profile")}
       onChangePassword={() => {
-        // Will wire to password change API/modal
+        return router.push("/change-password");
       }}
     />
   );

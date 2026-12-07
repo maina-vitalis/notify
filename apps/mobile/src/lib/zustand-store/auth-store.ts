@@ -68,6 +68,7 @@ interface AuthState {
   setPushToken: (token: string | null) => void;
   setHasHydrated: (state: boolean) => void;
   logout: () => Promise<void>;
+  setUserName: (name: string) => void;
 }
 
 export const useMobileAuthStore = create<AuthState>()(
@@ -104,6 +105,9 @@ export const useMobileAuthStore = create<AuthState>()(
         await tokenStorage.setTokens(accessToken, refreshToken);
         set({ accessToken, refreshToken, isAuthenticated: true });
       },
+
+      setUserName: (name) =>
+        set((state) => ({ user: state.user ? { ...state.user, name } : null })),
 
       hydrateTokens: async () => {
         try {
