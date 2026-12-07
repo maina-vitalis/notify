@@ -7,7 +7,7 @@ export const ResetPasswordSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{6}$/, 'The code must be 6 digits'),
-  newPassword: z.string().min(6, 'Password must be at least 6 characters'),
+  newPassword: z.string().min(8, 'Password must be at least 8 characters.'),
 });
 
 export class ResetPasswordDto extends createZodDto(ResetPasswordSchema) {}
