@@ -74,7 +74,8 @@ export function SignInScreen({
       onError: (error) => {
         // 403 = the account exists but the email is not verified yet
         const needsVerification =
-          (error instanceof ApiError && error.status === 403) ||
+          error instanceof ApiError &&
+          error.status === 403 &&
           error.message.toLowerCase().includes("please verify your email");
 
         if (needsVerification) {
