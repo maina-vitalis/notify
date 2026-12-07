@@ -15,7 +15,7 @@ import {
 } from '@nestjs/authentication';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { Database } from '../../database/relations.js';
-import type { User } from '../users/user.interface.js';
+import { isInstitutionBlocked, type User } from '../users/user.interface.js';
 import { CredentialsService } from './credentials.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -77,6 +77,12 @@ export class AuthController {
 
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
+    }
+
+    if (isInstitutionBlocked(user)) {
+      throw new ForbiddenException(
+        "Your institution's access has been suspended. Please contact support.",
+      );
     }
 
     if (!user.emailVerified) {
@@ -145,8 +151,15 @@ export class AuthController {
       body.email,
       body.password,
     );
+
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
+    }
+
+    if (isInstitutionBlocked(user)) {
+      throw new ForbiddenException(
+        "Your institution's access has been suspended. Please contact support.",
+      );
     }
 
     const membership = await this.db.query.member.findFirst({

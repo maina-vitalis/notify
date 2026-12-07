@@ -5,7 +5,7 @@ import {
   type JwtClaims,
 } from '@nestjs/authentication';
 import { UsersRepository } from '../../users/repository/users.repository.js';
-import type { User } from '../../users/user.interface.js';
+import { isInstitutionBlocked, type User } from '../../users/user.interface.js';
 
 @Injectable()
 export class JwtAuth extends JwtBearerProvider<User> {
@@ -17,7 +17,9 @@ export class JwtAuth extends JwtBearerProvider<User> {
     registry.registerProvider(this, { order: 1 });
   }
 
-  validate({ sub }: JwtClaims) {
-    return sub ? this.usersRepository.findById(sub) : null;
+  async validate({ sub }: JwtClaims) {
+    if (!sub) return null;
+    const user = await this.usersRepository.findById(sub);
+    return user && !isInstitutionBlocked(user) ? user : null;
   }
 }

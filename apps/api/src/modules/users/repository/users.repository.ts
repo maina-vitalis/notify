@@ -7,7 +7,16 @@ import {
   User,
   Member,
 } from '../../../database/schema/index.js';
+import type { Institution } from '../../../database/schema/institution-schema.js';
+
 import type { User as AuthenticatedUser } from '../user.interface.js';
+
+// membership plus only the institution's status: enough for the suspension check
+const withMembership = {
+  memberships: {
+    with: { institution: { columns: { status: true } } },
+  },
+} as const;
 
 @Injectable()
 export class UsersRepository {
@@ -19,9 +28,7 @@ export class UsersRepository {
   async findById(id: string): Promise<AuthenticatedUser | null> {
     const row = await this.db.query.user.findFirst({
       where: { id },
-      with: {
-        memberships: true,
-      },
+      with: withMembership,
     });
 
     if (!row) return null;
@@ -32,9 +39,7 @@ export class UsersRepository {
     const normalized = email.trim().toLowerCase();
     const row = await this.db.query.user.findFirst({
       where: { email: normalized },
-      with: {
-        memberships: true,
-      },
+      with: withMembership,
     });
     if (!row) return null;
     return this.toUser(row);
@@ -46,9 +51,7 @@ export class UsersRepository {
     const normalized = email.trim().toLowerCase();
     const row = await this.db.query.user.findFirst({
       where: { email: normalized },
-      with: {
-        memberships: true,
-      },
+      with: withMembership,
     });
     if (!row) return null;
     return {
@@ -75,7 +78,11 @@ export class UsersRepository {
   }
 
   private toUser(
-    row: User & { memberships: Member | null },
+    row: User & {
+      memberships:
+        | (Member & { institution: { status: Institution['status'] } | null })
+        | null;
+    },
   ): AuthenticatedUser {
     return {
       id: row.id,
@@ -86,6 +93,7 @@ export class UsersRepository {
       institutionId: row.memberships?.institutionId,
       memberId: row.memberships?.id,
       memberRole: row.memberships?.role,
+      institutionStatus: row.memberships?.institution?.status,
     };
   }
 }

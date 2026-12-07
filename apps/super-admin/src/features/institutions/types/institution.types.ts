@@ -10,17 +10,31 @@ export interface ProvisionInstitutionPayload {
   domain: string;
 }
 
+/** POST /institutions/provision */
 export interface ProvisionInstitutionResponse {
-  organizationId: string;
+  message: string;
   institutionId: string;
-  status: "pending" | "active" | "closed" | string;
+  institutionName: string;
+  adminEmail: string;
 }
 
-export interface InstitutionItem {
+/** Lifecycle of an institution; suspended and closed block all of its members. */
+export type InstitutionStatus = "pending" | "active" | "suspended" | "closed";
+
+/** Statuses a super-admin can set by hand (pending → active only happens via the invite). */
+export type SettableInstitutionStatus = Exclude<InstitutionStatus, "pending">;
+
+export type InstitutionPlan = "free" | "standard" | "pro" | "custom";
+
+/** One row of GET /admin/institutions */
+export interface InstitutionRow {
   id: string;
-  organizationId: string;
   name: string;
-  plan: string;
-  status: string;
+  code: string;
+  slug: string;
+  status: InstitutionStatus;
+  plan: InstitutionPlan;
   createdAt: string;
+  memberCount: number;
+  adminEmail: string | null;
 }

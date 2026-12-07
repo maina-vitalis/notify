@@ -1,3 +1,4 @@
+import { Institution } from '../../database/schema/index.js';
 import { Member } from '../../database/schema/member-schema.js';
 
 export interface User {
@@ -9,6 +10,14 @@ export interface User {
   institutionId?: string;
   memberId?: string;
   memberRole?: Member['role'];
+  institutionStatus?: Institution['status'];
+}
+
+export function isInstitutionBlocked(user: Pick<User, 'institutionStatus'>) {
+  return (
+    user.institutionStatus === 'suspended' ||
+    user.institutionStatus === 'closed'
+  );
 }
 
 declare module '@nestjs/authentication' {

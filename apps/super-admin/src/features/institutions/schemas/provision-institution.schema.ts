@@ -34,7 +34,14 @@ export const provisionInstitutionSchema = z.object({
     .toLowerCase()
     .trim(),
 
-  domain: z.string(),
+  domain: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(
+      /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/,
+      "Enter a domain like kabete.ac.ke, without the @",
+    ),
 });
 
 export type ProvisionInstitutionSchemaType = z.infer<

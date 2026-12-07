@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { InstitutionsService } from './institutions.service.js';
 import { ProvisionDTO } from './dto/provision-institution.dto.js';
-import { SuperAdminGuard } from '../admin/super-admin.guard.js';
+import { SuperAdminGuard } from '../admin/guards/super-admin.guard.js';
 import { CurrentUser, Public } from '@nestjs/authentication';
 import type { User } from '../users/user.interface.js';
 import { AddDomainDTO } from './dto/add-domain.dto.js';
