@@ -7,12 +7,20 @@ import {
 import * as Device from "expo-device";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useEffect, useRef } from "react";
-import { getOrCreatePushDeviceId, registerToken } from "../api/notification.api";
+import { useEffect, useRef, useState } from "react";
+import {
+  deactivateThisDevice,
+  getOrCreatePushDeviceId,
+  registerToken,
+} from "../api/notification.api";
 import { MemoNotificationData } from "../types/notification";
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
+import {
+  isPushEnabledOnDevice,
+  setPushEnabledOnDevice,
+} from "@/lib/push-preference";
 
 // Must match the channelId the API sends with memo push messages
 export const ANDROID_NOTIFICATION_CHANNEL_ID = "memos-default";
@@ -94,46 +102,21 @@ async function resolveExpoPushToken(): Promise<string | null> {
 export function usePushNotification() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const syncedTokenRef = useRef<string | null>(null);
   const handledResponseIdRef = useRef<string | null>(null);
   const lastResponse = Notifications.useLastNotificationResponse();
 
   const { hasHydrated, isAuthenticated, institution, member, accessToken } =
     useMobileAuthStore();
 
-  // Register the push token once per login/token
+  // Register once per sign-in, unless the user turned pushes off on this device
   useEffect(() => {
-    if (!hasHydrated || !institution || !member || !isAuthenticated) {
-      return;
-    }
-    let cancelled = false;
+    if (!hasHydrated || !institution || !member || !isAuthenticated) return;
+    if (!isPushEnabledOnDevice()) return;
 
-    async function registerDeviceToken() {
-      const token = await resolveExpoPushToken();
-      if (cancelled || !token) return;
-
-      if (syncedTokenRef.current === token) return;
-
-      await registerToken({
-        token,
-        platform: Platform.OS === "ios" ? "ios" : "android",
-        deviceId: getOrCreatePushDeviceId(),
-      });
-
-      // remember it so sign-out can deactivate it
-      useMobileAuthStore.getState().setPushToken(token);
-
-      syncedTokenRef.current = token;
-    }
-
-    registerDeviceToken().catch((error) => {
+    registerCurrentDevice().catch((error) => {
       console.error("[Push] Failed to register push token:", error);
     });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [hasHydrated, isAuthenticated, accessToken, institution, member]);
+  }, [hasHydrated, isAuthenticated, institution, member]);
 
   // Foreground notifications: refresh the memo list
   useEffect(() => {
@@ -185,4 +168,47 @@ export function usePushNotification() {
     queryClient,
     router,
   ]);
+}
+
+/** Registers this device's Expo push token for the signed-in member; false if permission is denied. */
+export async function registerCurrentDevice(): Promise<boolean> {
+  const token = await resolveExpoPushToken();
+  if (!token) return false;
+
+  await registerToken({
+    token,
+    platform: Platform.OS === "ios" ? "ios" : "android",
+    deviceId: getOrCreatePushDeviceId(),
+  });
+  useMobileAuthStore.getState().setPushToken(token);
+  return true;
+}
+
+/** This device's push on/off switch: registers or deactivates the token, then remembers the choice. */
+export function usePushPreference() {
+  const [enabled, setEnabled] = useState(isPushEnabledOnDevice);
+
+  const mutation = useMutation({
+    mutationFn: async (next: boolean) => {
+      if (next) {
+        const registered = await registerCurrentDevice();
+        if (!registered) {
+          throw new Error(
+            "Notifications are blocked for Notify. Allow them in your phone's Settings, then try again.",
+          );
+        }
+      } else {
+        await deactivateThisDevice();
+      }
+      setPushEnabledOnDevice(next);
+      return next;
+    },
+    onSuccess: setEnabled,
+  });
+
+  return {
+    enabled,
+    setPushEnabled: mutation.mutate,
+    isPending: mutation.isPending,
+  };
 }

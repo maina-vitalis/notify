@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Alert, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Bell,
@@ -25,40 +24,46 @@ import { SettingsHeader } from "../components/settings-header";
 import { ProfileSummaryCard } from "../components/profile-summary-card";
 import { SettingsSection } from "../components/settings-section";
 import { SettingsRow } from "../components/settings-row";
-import { INITIAL_SETTINGS } from "../data/mock-settings";
-import type { AppSettingsState } from "../types/settings.types";
-import { useProfile } from "../hooks/use-settings";
+import { useProfile, useUpdateProfile } from "../hooks/use-settings";
+import { usePushPreference } from "@/features/notifications/hooks/usePushNotication";
+import Constants from "expo-constants";
 
 interface SettingsScreenProps {
   onSignOut?: () => void;
   onChangePassword?: () => void;
   onEditProfile?: () => void;
+  onSignOutEverywhere?: () => void;
+  isSigningOutEverywhere?: boolean;
 }
 
 export function SettingsScreen({
   onSignOut,
   onChangePassword,
   onEditProfile,
+  isSigningOutEverywhere,
+  onSignOutEverywhere,
 }: SettingsScreenProps) {
-  const [settings, setSettings] = useState<AppSettingsState>(INITIAL_SETTINGS);
   const { data: profile, isLoading } = useProfile();
-
-  const handleToggleNotification = (
-    key: keyof AppSettingsState["notifications"],
-    val: boolean,
-  ) => {
-    setSettings((prev) => ({
-      ...prev,
-      notifications: {
-        ...prev.notifications,
-        [key]: val,
-      },
-    }));
-  };
+  const push = usePushPreference();
+  const {
+    mutate: updateProfile,
+    isPending: savingPref,
+    variables,
+  } = useUpdateProfile();
 
   const handleConfirmSignOut = () => {
     onSignOut?.();
   };
+
+  const urgentOnly =
+    savingPref && variables?.notifyUrgentOnly !== undefined
+      ? variables.notifyUrgentOnly
+      : (profile?.member?.notifyUrgentOnly ?? false);
+
+  const showError = (error: Error) =>
+    Alert.alert("Couldn't save that setting", error.message);
+
+  const APP_VERSION = Constants.expoConfig?.version ?? "dev";
 
   return (
     <SafeAreaView className="bg-background flex-1" edges={["top"]}>
@@ -89,19 +94,23 @@ export function SettingsScreen({
               title="Push Notifications"
               subtitle="Alerts for new institutional memos"
               type="toggle"
-              enabled={settings.notifications.pushNotifications}
-              onToggle={(v) => handleToggleNotification("pushNotifications", v)}
+              enabled={push.enabled}
+              onToggle={(v) => push.setPushEnabled(v, { onError: showError })}
             />
 
-            <SettingsRow
-              icon={<Bell size={17} className="text-foreground" />}
-              title="Urgent Memos Only"
-              subtitle="Only notify for high-priority directives"
-              type="toggle"
-              enabled={settings.notifications.urgentMemosOnly}
-              onToggle={(v) => handleToggleNotification("urgentMemosOnly", v)}
-              showDivider={false}
-            />
+            {profile?.member ? (
+              <SettingsRow
+                icon={<Bell size={17} className="text-foreground" />}
+                title="Urgent Memos Only"
+                subtitle="Still delivered to your inbox, just without the alert"
+                type="toggle"
+                enabled={urgentOnly}
+                onToggle={(v) =>
+                  updateProfile({ notifyUrgentOnly: v }, { onError: showError })
+                }
+                showDivider={false}
+              />
+            ) : null}
           </SettingsSection>
 
           {/* 4. Account & Security */}
@@ -122,16 +131,53 @@ export function SettingsScreen({
               value="Verified"
               showDivider={false}
             />
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <SettingsRow
+                  icon={<LogOut size={17} className="text-destructive" />}
+                  title="Sign out everywhere"
+                  subtitle="Every phone and browser, this one included"
+                  type="link"
+                  isDestructive
+                  showDivider={false}
+                />
+              </AlertDialogTrigger>
+              <AlertDialogContent className="max-w-[340px] rounded-3xl p-6">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Sign out everywhere?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    You&apos;ll be signed out on every device, including this
+                    one. Use this if you lost a phone or think someone else
+                    knows your password.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter className="flex-row gap-2.5 mt-2">
+                  <AlertDialogCancel className="flex-1 rounded-xl">
+                    <Text>Cancel</Text>
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    onPress={onSignOutEverywhere}
+                    className="flex-1 rounded-xl bg-destructive"
+                  >
+                    <Text className="text-white">
+                      {isSigningOutEverywhere
+                        ? "Signing out..."
+                        : "Sign out everywhere"}
+                    </Text>
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </SettingsSection>
 
           {/* 5. Preferences */}
           <SettingsSection title="Preferences">
             <SettingsRow
               icon={<Info size={17} className="text-foreground" />}
-              title="App Version"
-              subtitle="Build 2026.11"
+              title="App version"
               type="action"
-              value="v1.0.0"
+              value={`v${APP_VERSION}`}
               showDivider={false}
             />
           </SettingsSection>

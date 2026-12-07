@@ -1,12 +1,3 @@
-export interface NotificationSettings {
-  pushNotifications: boolean;
-  urgentMemosOnly: boolean;
-}
-
-export interface AppSettingsState {
-  notifications: NotificationSettings;
-}
-
 /** GET /auth/me */
 export interface Profile {
   user: {

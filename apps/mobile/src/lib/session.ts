@@ -1,3 +1,4 @@
+import { resetPushPreference } from "./push-preference";
 import { queryClient } from "./query-client";
 import { useMobileAuthStore } from "./zustand-store/auth-store";
 
@@ -8,4 +9,5 @@ import { useMobileAuthStore } from "./zustand-store/auth-store";
 export async function clearLocalSession(): Promise<void> {
   queryClient.clear();
   await useMobileAuthStore.getState().logout();
+  resetPushPreference();
 }

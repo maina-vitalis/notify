@@ -69,3 +69,14 @@ export async function deactivateCurrentDevicePushToken(): Promise<void> {
     // best effort: the session dies with sign-out anyway
   }
 }
+
+/** Turns pushes off for this device on the server; throws so the switch can roll back. */
+export async function deactivateThisDevice(): Promise<void> {
+  const { pushToken, setPushToken } = useMobileAuthStore.getState();
+  if (!pushToken) return; // never registered, nothing to turn off
+  await deactivatePushToken({
+    token: pushToken,
+    deviceId: getOrCreatePushDeviceId(),
+  });
+  setPushToken(null);
+}

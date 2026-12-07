@@ -2,7 +2,6 @@ export * from "./types/settings.types";
 export * from "./api/settings.api";
 export * from "./hooks/use-settings";
 export * from "./schemas/profile.schema";
-export * from "./data/mock-settings";
 export * from "./components/settings-header";
 export * from "./components/profile-summary-card";
 export * from "./components/settings-section";
