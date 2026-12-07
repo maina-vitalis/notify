@@ -13,6 +13,8 @@ export interface DispatchMemoJobData {
   targetRoles: string[];
   // empty means every member with a target role, institution-wide
   targetDepartmentIds: string[];
+  // optional: jobs queued before urgent-only existed don't carry it
+  priority?: 'low' | 'standard' | 'urgent';
 }
 
 export interface CheckReceiptsJobData {

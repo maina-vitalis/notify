@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1cf842e0-4336-4d73-8446-d745acd3b7c9",
+  "prevIds": [
+    "ea8b7230-0af5-4e0c-a94d-131dfc0bba61"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "members",
+        "notify_urgent_only"
+      ],
+      "writes": [
+        "s|col|public.members.notify_urgent_only",
+        "n|col|public.members.notify_urgent_only",
+        "e|col|public.members.notify_urgent_only"
+      ],
+      "reads": [
+        "n|tbl|public.members",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "members",
+        "name": "notify_urgent_only",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

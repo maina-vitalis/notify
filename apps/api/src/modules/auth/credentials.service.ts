@@ -183,4 +183,22 @@ export class CredentialsService {
 
     return found.user;
   }
+
+  /** Replaces the password after checking the current one; throws 400 if it doesn't match. */
+  async changePassword(
+    user: User,
+    currentPassword: string,
+    newPassword: string,
+  ) {
+    const valid = await this.verify(user.email, currentPassword);
+
+    if (!valid) {
+      throw new BadRequestException('Your current password is incorrect.');
+    }
+
+    await this.usersRepository.updatePasswordHash(
+      user.id,
+      await this.passwordHasher.hash(newPassword),
+    );
+  }
 }

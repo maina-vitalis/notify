@@ -57,7 +57,8 @@ export class NotificationProcessor extends WorkerHost {
   }
 
   private async handleDispatchMemo(job: Job<DispatchMemoJobData>) {
-    const { institutionId, memoId, title, senderName, targetRoles } = job.data;
+    const { institutionId, memoId, title, senderName, targetRoles, priority } =
+      job.data;
     // jobs queued before department targeting existed carry no department ids
     const targetDepartmentIds = job.data.targetDepartmentIds ?? [];
 
@@ -86,6 +87,9 @@ export class NotificationProcessor extends WorkerHost {
           eq(pushTokens.isActive, true),
           inArray(member.role, targetRoles as any), // update the correct type
           isNull(notificationDeliveries.id),
+          priority && priority !== 'urgent'
+            ? eq(member.notifyUrgentOnly, false)
+            : undefined,
           // exists() rather than a join so members in several target
           // departments are not selected twice
           targetDepartmentIds.length

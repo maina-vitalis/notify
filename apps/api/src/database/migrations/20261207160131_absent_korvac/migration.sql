@@ -1,0 +1,1 @@
+ALTER TABLE "members" ADD COLUMN "notify_urgent_only" boolean DEFAULT false NOT NULL;

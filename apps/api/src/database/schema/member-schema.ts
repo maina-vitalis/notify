@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   pgEnum,
   pgTable,
@@ -39,6 +40,7 @@ export const member = pgTable(
       .references(() => user.id, { onDelete: 'cascade' })
       .unique(),
     role: institutionRoleEnum('role').default('trainee').notNull(),
+    notifyUrgentOnly: boolean('notify_urgent_only').notNull().default(false),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at')
       .defaultNow()

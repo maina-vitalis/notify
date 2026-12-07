@@ -25,6 +25,7 @@ import { VerifyOtpDto } from './dto/verify-otp.dto.js';
 import { PasswordResetCodeService } from './password-reset.service.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -64,16 +65,12 @@ export class AuthController {
   }
 
   /**
-   * Web / Super Admin sign-in: sets an HTTP-only __Host-sid session cookie.
+   * Checks a password sign-in for both web and mobile: valid credentials, an
+   * institution that isn't suspended or closed, and a verified email (an
+   * unverified user gets a fresh OTP and a 403 the clients route to the OTP screen).
    */
-  @Public()
-  @Post('sign-in')
-  @HttpCode(200)
-  async signIn(@Body() body: LoginDto) {
-    const user = await this.credentialsService.verify(
-      body.email,
-      body.password,
-    );
+  private async verifySignIn({ email, password }: LoginDto): Promise<User> {
+    const user = await this.credentialsService.verify(email, password);
 
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
@@ -93,75 +90,14 @@ export class AuthController {
       throw new ForbiddenException('please verify your email');
     }
 
-    await this.signInService.signIn(user.id, {
-      method: 'password',
-    });
-
-    const membership = await this.db.query.member.findFirst({
-      where: { userId: user.id },
-      with: {
-        institution: true,
-        departments: { columns: { id: true, name: true, code: true } },
-      },
-    });
-
-    // Also issue access token so clients that prefer bearer tokens can use it
-    const tokenResult = await this.tokenService.issue(user.id, {
-      method: 'password',
-      claims: {
-        email: user.email,
-        platformRole: user.platformRole,
-        institutionId: membership?.institutionId,
-        role: membership?.role,
-      },
-    });
-
-    return {
-      message: 'Sign in successful',
-      user,
-      institution: membership?.institution ?? null,
-      member: membership
-        ? {
-            id: membership.id,
-            role: membership.role,
-            departments: membership.departments,
-          }
-        : null,
-      ...tokenResult,
-    };
+    return user;
   }
 
-  // Alias for client compatibility
-  @Public()
-  @Post('login')
-  @HttpCode(200)
-  login(@Body() body: LoginDto) {
-    return this.signIn(body);
-  }
-
-  // todo  check whelther its being used somewhere else
   /**
-   * Mobile sign-in: returns short-lived access token and rotating refresh token.
+   * Issues an access/refresh token pair and returns it with the user's
+   * membership, in the shape every sign-in response shares.
    */
-  @Public()
-  @Post('token')
-  @HttpCode(200)
-  async token(@Body() body: LoginDto) {
-    const user = await this.credentialsService.verify(
-      body.email,
-      body.password,
-    );
-
-    if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
-
-    if (isInstitutionBlocked(user)) {
-      throw new ForbiddenException(
-        "Your institution's access has been suspended. Please contact support.",
-      );
-    }
-
+  private async issueTokensWithMembership(user: User) {
     const membership = await this.db.query.member.findFirst({
       where: { userId: user.id },
       with: {
@@ -182,6 +118,7 @@ export class AuthController {
 
     return {
       user,
+      institution: membership?.institution ?? null,
       member: membership
         ? {
             id: membership.id,
@@ -189,9 +126,38 @@ export class AuthController {
             departments: membership.departments,
           }
         : null,
-      institution: membership?.institution ?? null,
       ...tokens,
     };
+  }
+
+  /**
+   * Web sign-in (admin and super-admin dashboards): sets the HTTP-only
+   * session cookie, and also returns tokens for clients that send a bearer.
+   */
+  @Public()
+  @Post('sign-in')
+  @HttpCode(200)
+  async signIn(@Body() body: LoginDto) {
+    const user = await this.verifySignIn(body);
+
+    await this.signInService.signIn(user.id, { method: 'password' });
+
+    return {
+      message: 'Sign in successful',
+      ...(await this.issueTokensWithMembership(user)),
+    };
+  }
+
+  /**
+   * Mobile sign-in: returns a short-lived access token and a rotating refresh
+   * token. No cookie session is created.
+   */
+  @Public()
+  @Post('token')
+  @HttpCode(200)
+  async token(@Body() body: LoginDto) {
+    const user = await this.verifySignIn(body);
+    return this.issueTokensWithMembership(user);
   }
 
   /**
@@ -236,14 +202,14 @@ export class AuthController {
             id: membership.id,
             role: membership.role,
             departments: membership.departments,
+            notifyUrgentOnly: membership.notifyUrgentOnly,
           }
         : null,
     };
   }
 
-  /**
-   * Ends this browser's session and clears the session cookie.
-   */
+  //Ends this browser's session and clears the session cookie.
+
   @Public()
   @Post('sign-out')
   @HttpCode(204)
@@ -251,14 +217,11 @@ export class AuthController {
     await this.signInService.signOut();
   }
 
-  /**
-   * Ends every session and refresh token family of the current user.
-   */
+  // Ends every session and refresh token family of the current user.
   @Post('sign-out-everywhere')
   @HttpCode(204)
   async signOutEverywhere(@CurrentUser('id') userId: string) {
     await this.signInService.signOutEverywhere(userId);
-    await this.tokenService.revokeAll(userId);
   }
 
   //send otp
@@ -289,9 +252,7 @@ export class AuthController {
     };
   }
 
-  /**
-   * Sets a new password using the emailed code, then signs the user out everywhere.
-   */
+  // Sets a new password using the emailed code, then signs the user out everywhere.
   @Public()
   @Post('reset-password')
   @HttpCode(200)
@@ -301,5 +262,31 @@ export class AuthController {
       dto.email,
       dto.newPassword,
     );
+  }
+
+  /**
+   * Changes the password, signs out every other device, and returns a fresh
+   * token pair so the device that made the change stays signed in.
+   */
+  @Post('change-password')
+  @HttpCode(200)
+  async changePassword(
+    @CurrentUser() user: User,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    await this.credentialsService.changePassword(
+      user,
+      dto.currentPassword,
+      dto.newPassword,
+    );
+
+    // ends every session and refresh-token family, including this one...
+    await this.signInService.signOutEverywhere(user.id);
+
+    // ...so hand this device a new pair
+    return {
+      message: 'Password changed.',
+      ...(await this.issueTokensWithMembership(user)),
+    };
   }
 }

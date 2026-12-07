@@ -125,6 +125,7 @@ export class MemosService {
       title: string;
       targetRoles: string[];
       targetDepartmentIds: string[];
+      priority: 'low' | 'standard' | 'urgent';
     },
     senderName: string,
   ) {
@@ -136,6 +137,7 @@ export class MemosService {
         senderName,
         targetRoles: published.targetRoles,
         targetDepartmentIds: published.targetDepartmentIds,
+        priority: published.priority,
       });
     } catch (error: unknown) {
       this.logger.error(
@@ -176,6 +178,7 @@ export class MemosService {
         title: newMemo.title,
         targetRoles: audience.targetRoles,
         targetDepartmentIds: audience.targetDepartmentIds,
+        priority: newMemo.priority,
       },
       sender.user?.name ?? 'Unknown sender',
     );
@@ -637,6 +640,7 @@ export class MemosService {
         title: published.title,
         targetRoles: published.targetRoles,
         targetDepartmentIds: published.targetDepartmentIds,
+        priority: published.priority,
       },
       sender.user?.name ?? 'Unknown sender',
     );
