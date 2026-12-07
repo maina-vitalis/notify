@@ -9,9 +9,14 @@ import {
 } from '../../database/schema/index.js';
 import { and, count, desc, eq, gt, ilike, ne, or, SQL, sql } from 'drizzle-orm';
 import { UpdateInstitutionStatusDTO } from './dto/update-institution-status.dto.js';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ListUsersQueryDTO } from './dto/list-users-query.dto.js';
 
+@Injectable()
 export class SuperAdminService {
   constructor(
     @InjectDrizzle() private readonly db: Database,
