@@ -15,7 +15,7 @@ import {
   getValidroles,
   isMemoVisibleTo,
 } from './constants/role-heirarchy.js';
-import { memo, memoReads } from '../../database/schema/index.js';
+import { memo, memoReads, memoSaves } from '../../database/schema/index.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { UpdateMemoDto } from './dto/update-memo.dto.js';
 import { and, eq } from 'drizzle-orm';
@@ -190,6 +190,18 @@ export class MemosService {
     };
   }
 
+  //returns the member id
+  private async requireMemberId(userId: string) {
+    const userMember = await this.db.query.member.findFirst({
+      where: { userId },
+      columns: { id: true },
+    });
+    if (!userMember) {
+      throw new ForbiddenException('You do not belong to an institution.');
+    }
+    return userMember.id;
+  }
+
   /**
    * Validates the requested departments and applies the HOD rule:
    * HODs may only target their own departments, and default to them.
@@ -262,6 +274,11 @@ export class MemosService {
           where: { memberId: userMember.id },
           columns: { readAt: true },
         },
+
+        saves: {
+          where: { memberId: userMember.id },
+          columns: { savedAt: true },
+        },
       },
     });
 
@@ -271,9 +288,10 @@ export class MemosService {
       .filter((row) =>
         isMemoVisibleTo(row, userMember.role, memberDepartmentIds),
       )
-      .map(({ reads, ...row }) => ({
+      .map(({ reads, saves, ...row }) => ({
         ...row,
         isRead: reads.length > 0 || row.authorId === userId,
+        isSaved: saves.length > 0,
       }));
   }
 
@@ -294,6 +312,11 @@ export class MemosService {
         author: {
           columns: {
             name: true,
+          },
+        },
+        saves: {
+          where: {
+            memberId: userMember.id,
           },
         },
       },
@@ -319,7 +342,9 @@ export class MemosService {
       throw new NotFoundException('Memo not found.');
     }
 
-    return memoRow;
+    const { saves, ...memoDetail } = memoRow;
+
+    return { ...memoDetail, isSaved: saves.length > 0 };
   }
 
   //record that the current user has opened a memo
@@ -708,5 +733,83 @@ export class MemosService {
           isMemoVisibleTo(row, p.role, p.departmentIds),
       ).length,
     }));
+  }
+
+  //Bookmarks a published memo an d no saving twice
+  async saveMemo(userId: string, memoId: string) {
+    const memoRow = await this.getMemoById(userId, memoId);
+
+    if (memoRow.status !== 'published') {
+      throw new BadRequestException('Only published memos can be saved.');
+    }
+
+    const memberId = await this.requireMemberId(userId);
+    await this.db
+      .insert(memoSaves)
+      .values({
+        memberId,
+        memoId,
+      })
+      .onConflictDoNothing();
+
+    return {
+      saved: true,
+    };
+  }
+
+  //unsave a memo
+  async unsaveMemo(userId: string, memoId: string) {
+    const memberId = await this.requireMemberId(userId);
+    await this.db
+      .delete(memoSaves)
+      .where(
+        and(eq(memoSaves.memoId, memoId), eq(memoSaves.memberId, memberId)),
+      );
+
+    return { saved: false };
+  }
+
+  //get saved memos
+  async getSavedMemos(userId: string) {
+    const userMember = await this.db.query.member.findFirst({
+      where: { userId },
+      with: {
+        departments: { columns: { id: true } },
+      },
+    });
+
+    if (!userMember) return [];
+    const saves = await this.db.query.memoSaves.findMany({
+      where: { memberId: userMember.id },
+      orderBy: { savedAt: 'desc' },
+      with: {
+        memo: {
+          with: {
+            author: {
+              columns: { name: true },
+            },
+            reads: {
+              where: { memberId: userMember.id },
+              columns: { readAt: true },
+            },
+          },
+        },
+      },
+    });
+
+    const memberDepartmentIds = userMember.departments.map((d) => d.id);
+    return saves
+      .filter(
+        ({ memo }) =>
+          memo.status === 'published' &&
+          (memo.authorId === userId ||
+            isMemoVisibleTo(memo, userMember.role, memberDepartmentIds)),
+      )
+      .map(({ savedAt, memo: { reads, ...memo } }) => ({
+        ...memo,
+        isRead: reads.length > 0 || memo.authorId === userId,
+        isSaved: true,
+        savedAt,
+      }));
   }
 }

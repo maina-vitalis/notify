@@ -90,6 +90,27 @@ export const memoReads = pgTable(
   ],
 );
 
+// a member's bookmarked memos; private to that member
+export const memoSaves = pgTable(
+  'memo_saves',
+  {
+    memoId: uuid('memo_id')
+      .notNull()
+      .references(() => memo.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    savedAt: timestamp('saved_at').defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.memoId, table.memberId] }),
+    // the Saved tab lists one member's saves, newest first
+    index('memo_saves_member_saved_idx').on(table.memberId, table.savedAt),
+  ],
+);
+
+export type MemoSave = typeof memoSaves.$inferSelect;
+
 export type MemoRead = typeof memoReads.$inferSelect;
 export type NewMemoRead = typeof memoReads.$inferInsert;
 

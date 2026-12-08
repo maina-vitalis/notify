@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Delete,
+  Put,
 } from '@nestjs/common';
 import { MemosService } from './memos.service.js';
 import { CreateMemoDto } from './dto/create-memo.dto.js';
@@ -51,6 +52,11 @@ export class MemosController {
   @Get('sent')
   async getSentMemos(@CurrentUser('id') userId: string) {
     return this.memosService.getSentMemos(userId);
+  }
+
+  @Get('saved')
+  async getSavedMemos(@CurrentUser('id') userId: string) {
+    return this.memosService.getSavedMemos(userId);
   }
 
   @Get(':id')
@@ -129,5 +135,21 @@ export class MemosController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.memosService.deleteDraft(userId, id);
+  }
+
+  @Put(':id/save')
+  async saveMemo(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.memosService.saveMemo(userId, id);
+  }
+
+  @Delete(':id/save')
+  async unsaveMemo(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.memosService.unsaveMemo(userId, id);
   }
 }

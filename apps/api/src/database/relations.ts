@@ -72,6 +72,7 @@ export const relations = defineRelations(schema, (r) => ({
     pushTokens: r.many.pushTokens(),
     deliveries: r.many.notificationDeliveries(),
     reads: r.many.memoReads(),
+    saves: r.many.memoSaves(),
   },
 
   invitation: {
@@ -125,6 +126,7 @@ export const relations = defineRelations(schema, (r) => ({
 
     deliveries: r.many.notificationDeliveries(),
     reads: r.many.memoReads(),
+    saves: r.many.memoSaves(),
   },
 
   pushTokens: {
@@ -166,6 +168,20 @@ export const relations = defineRelations(schema, (r) => ({
 
     member: r.one.member({
       from: r.memoReads.memberId,
+      to: r.member.id,
+      optional: false,
+    }),
+  },
+
+  memoSaves: {
+    memo: r.one.memo({
+      from: r.memoSaves.memoId,
+      to: r.memo.id,
+      optional: false,
+    }),
+
+    member: r.one.member({
+      from: r.memoSaves.memberId,
       to: r.member.id,
       optional: false,
     }),
