@@ -3,6 +3,7 @@ import { toApiError } from "@/lib/api-error";
 import type {
   ApiInboxMemo,
   ApiMemo,
+  ApiSavedMemo,
   ApiSentMemo,
   DraftInput,
   Memo,
@@ -163,6 +164,34 @@ export async function deleteDraft(id: string): Promise<void> {
   }
 }
 
+/** Fetch the memos the signed-in member has saved, newest first. */
+export async function fetchSavedMemos(): Promise<ApiSavedMemo[]> {
+  try {
+    const res = await mobileApiClient.get<ApiSavedMemo[]>("/memos/saved");
+    return res.data;
+  } catch (error) {
+    throw toApiError(
+      error,
+      "Unable to load your saved memos. Please try again.",
+    );
+  }
+}
+
+/** Save (bookmark) or unsave a memo. */
+export async function setMemoSaved(id: string, saved: boolean): Promise<void> {
+  try {
+    if (saved) await mobileApiClient.put(`/memos/${id}/save`);
+    else await mobileApiClient.delete(`/memos/${id}/save`);
+  } catch (error: unknown) {
+    throw toApiError(
+      error,
+      saved
+        ? "Unable to save this memo. Please try again."
+        : "Unable to remove this memo from Saved. Please try again.",
+    );
+  }
+}
+
 const EXCERPT_LENGTH = 140;
 
 export function getInitials(name: string): string {
@@ -250,4 +279,9 @@ export function mapSentMemoToMemo(apiMemo: ApiSentMemo): Memo {
     readCount: apiMemo.readCount,
     status: apiMemo.status,
   };
+}
+
+/** Saved item → UI memo, keeping when it was saved for grouping. */
+export function mapSavedMemoToMemo(apiMemo: ApiSavedMemo): Memo {
+  return { ...mapApiMemoToMemo(apiMemo), savedAt: apiMemo.savedAt };
 }

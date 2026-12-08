@@ -38,6 +38,8 @@ import {
   Sun,
   User,
   WifiOff,
+  Bookmark,
+  BookmarkCheck,
 } from "lucide-react-native";
 
 export function iconWithClassName(icon: LucideIcon) {
@@ -89,6 +91,8 @@ iconWithClassName(ShieldAlert);
 iconWithClassName(Moon);
 iconWithClassName(Sun);
 iconWithClassName(Building);
+iconWithClassName(Bookmark);
+iconWithClassName(BookmarkCheck);
 
 export {
   ArrowLeft,
@@ -128,6 +132,8 @@ export {
   Sun,
   User,
   WifiOff,
+  Bookmark,
+  BookmarkCheck,
   // Convenience aliases matching previous naming
   ArrowLeft as ArrowLeftIcon,
   Mail as MailIcon,

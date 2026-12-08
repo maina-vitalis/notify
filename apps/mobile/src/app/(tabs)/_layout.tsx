@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 import { Platform } from "react-native";
-import { CreditCard, Clock, Settings } from "@/components/icons";
+import { CreditCard, Settings, Bookmark } from "@/components/icons";
 import { usePushNotification } from "@/features/notifications/hooks/usePushNotication";
 import { useColorScheme } from "nativewind";
 
@@ -50,11 +50,11 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="history"
+        name="saved"
         options={{
-          title: "History",
+          title: "Saved",
           tabBarIcon: ({ color, size }) => (
-            <Clock size={size ?? 22} color={color} />
+            <Bookmark size={size ?? 22} color={color} />
           ),
         }}
       />

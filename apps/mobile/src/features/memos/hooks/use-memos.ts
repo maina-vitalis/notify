@@ -15,9 +15,13 @@ import {
   updateDraft,
   publishDraft,
   deleteDraft,
+  fetchSavedMemos,
+  mapSavedMemoToMemo,
+  setMemoSaved,
 } from "../api/memos.api";
 import type {
   ApiInboxMemo,
+  ApiMemo,
   DraftInput,
   Memo,
   UpdateMemoInput,
@@ -167,6 +171,45 @@ export function useDeleteDraft() {
     onSuccess: () => {
       // only the Sent list changes; refetching the deleted memo itself would 404
       queryClient.invalidateQueries({ queryKey: ["memos", "sent"] });
+    },
+  });
+}
+
+/** Memos the signed-in member saved, newest first. */
+export function useSavedMemos() {
+  return useQuery({
+    queryKey: ["memos", "saved"],
+    queryFn: fetchSavedMemos,
+    select: (data): Memo[] => data.map(mapSavedMemoToMemo),
+  });
+}
+
+/** Saves or unsaves a memo, flipping the bookmark at once and rolling back on failure. */
+export function useToggleSaveMemo() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, saved }: { id: string; saved: boolean }) =>
+      setMemoSaved(id, saved),
+
+    //flip the icon before the server answers
+    async onMutate({ id, saved }) {
+      await queryClient.cancelQueries({ queryKey: ["memos", id], exact: true });
+      const previous = queryClient.getQueryData<ApiMemo>(["memos", id]);
+      queryClient.setQueryData<ApiMemo>(["memos", id], (old) =>
+        old ? { ...old, isSaved: saved } : old,
+      );
+
+      return { previous };
+    },
+
+    onError(_error, { id }, context) {
+      queryClient.setQueryData(["memos", id], context?.previous);
+    },
+
+    onSettled() {
+      queryClient.invalidateQueries({ queryKey: ["memos", "saved"] });
+      queryClient.invalidateQueries({ queryKey: ["memos"], exact: true });
     },
   });
 }

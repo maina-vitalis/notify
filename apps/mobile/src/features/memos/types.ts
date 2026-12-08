@@ -20,13 +20,13 @@ export interface Memo {
   category?: string;
   author: MemoAuthor;
   date: string;
-  /** Raw ISO timestamp from the API, used for grouping in history */
+  /** Raw ISO timestamp from the API, used for date labels and sorting */
   createdAt?: string;
   requiresSignature?: boolean;
   isSigned?: boolean;
   attachment?: MemoAttachment;
   isUnread?: boolean;
-
+  savedAt?: string;
   readCount?: number;
   status?: ApiMemo["status"];
   isEdited?: boolean;
@@ -58,6 +58,7 @@ export interface ApiMemo {
   updatedAt: string;
   editedAt: string | null;
   author: { name: string } | null;
+  isSaved?: boolean;
 }
 
 /** Inbox item (`GET /memos`): a memo plus the signed-in member's read state. */
@@ -68,6 +69,11 @@ export interface ApiInboxMemo extends ApiMemo {
 /** Sent item (`GET /memos/sent`): one of my memos plus how many have read it. */
 export interface ApiSentMemo extends ApiMemo {
   readCount: number;
+}
+
+/** Saved item (`GET /memos/saved`): an inbox memo plus when it was saved. */
+export interface ApiSavedMemo extends ApiInboxMemo {
+  savedAt: string;
 }
 
 /** Department a memo can be targeted at (`GET /departments`). */

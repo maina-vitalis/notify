@@ -2,22 +2,22 @@ import { useMemo } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
-import { RotateCw } from "@/components/icons";
 import { MemoCard } from "@/features/memos/components/memo-card";
-import { useMemoList } from "@/features/memos/hooks/use-memos";
 import type { Memo } from "@/features/memos/types";
 import { router } from "expo-router";
+import { Bookmark, RotateCw } from "@/components/icons";
+import { useSavedMemos } from "@/features/memos/hooks/use-memos";
 
-interface HistoryGroup {
+interface BookmarkGroup {
   label: string;
   memos: Memo[];
 }
 
-function groupMemosByDate(memos: Memo[]): HistoryGroup[] {
+function groupMemosByDate(memos: Memo[]): BookmarkGroup[] {
   const groups = new Map<string, Memo[]>();
 
   for (const memo of memos) {
-    const date = memo.createdAt ? new Date(memo.createdAt) : null;
+    const date = memo.savedAt ? new Date(memo.savedAt) : null;
     const validDate = date && !Number.isNaN(date.getTime()) ? date : null;
 
     let label: string;
@@ -64,14 +64,14 @@ function groupMemosByDate(memos: Memo[]): HistoryGroup[] {
   }));
 }
 
-export default function HistoryTab() {
+export default function SavedTab() {
   const {
     data: memos = [],
     isPending,
     isError,
     error,
     refetch,
-  } = useMemoList();
+  } = useSavedMemos();
 
   const groups = useMemo(() => groupMemosByDate(memos), [memos]);
 
@@ -90,10 +90,10 @@ export default function HistoryTab() {
           {/* Header */}
           <View className="gap-1 pt-1">
             <Text className="text-2xl font-bold tracking-tight text-foreground">
-              Memo History
+              Saved Memos
             </Text>
             <Text className="text-sm text-muted-foreground">
-              All memos published to you, newest first.
+              Memos you bookmarked, most recently saved first.
             </Text>
           </View>
 
@@ -101,7 +101,7 @@ export default function HistoryTab() {
             <View className="rounded-3xl border border-border/70 bg-card p-8 items-center justify-center gap-3">
               <ActivityIndicator size="small" />
               <Text className="text-sm text-muted-foreground">
-                Loading history...
+                Loading saved memos...
               </Text>
             </View>
           ) : isError ? (
@@ -109,13 +109,13 @@ export default function HistoryTab() {
               <Text className="text-sm font-semibold text-destructive text-center">
                 {error instanceof Error
                   ? error.message
-                  : "Failed to load history."}
+                  : "Failed to load saved memos."}
               </Text>
               <Pressable
                 onPress={() => refetch()}
                 className="flex-row items-center gap-2 px-4 py-2 rounded-full bg-destructive/10 border border-destructive/25 active:opacity-80"
                 role="button"
-                accessibilityLabel="Retry loading history"
+                accessibilityLabel="Retry loading saved memos"
               >
                 <RotateCw size={14} className="text-destructive" />
                 <Text className="text-xs font-bold text-destructive">
@@ -124,12 +124,15 @@ export default function HistoryTab() {
               </Pressable>
             </View>
           ) : memos.length === 0 ? (
-            <View className="rounded-3xl border border-dashed border-border p-8 items-center justify-center">
+            <View className="rounded-3xl border border-dashed border-border p-8 items-center justify-center gap-2">
+              <View className="h-11 w-11 rounded-full bg-secondary items-center justify-center">
+                <Bookmark size={20} className="text-muted-foreground" />
+              </View>
               <Text className="text-sm font-semibold text-foreground">
-                Nothing here yet
+                No saved memos yet
               </Text>
-              <Text className="text-xs text-muted-foreground mt-1 text-center">
-                Memos you receive will build up your history over time.
+              <Text className="text-xs text-muted-foreground text-center">
+                Tap the bookmark on any memo to keep it here for quick access.
               </Text>
             </View>
           ) : (
@@ -146,11 +149,7 @@ export default function HistoryTab() {
                 </View>
                 <View className="gap-3">
                   {group.memos.map((memo) => (
-                    <MemoCard
-                      key={memo.id}
-                      memo={memo}
-                      onPress={openMemo}
-                    />
+                    <MemoCard key={memo.id} memo={memo} onPress={openMemo} />
                   ))}
                 </View>
               </View>

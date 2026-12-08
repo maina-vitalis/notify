@@ -1,15 +1,16 @@
 import { useEffect } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
-import { useLocalSearchParams, router } from "expo-router";
+import { useLocalSearchParams, router, Stack } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
-import { PenLine, RotateCw } from "@/components/icons";
+import { BookmarkCheck, PenLine, RotateCw, Bookmark } from "@/components/icons";
 import {
   useDeleteDraft,
   useMarkMemoRead,
   useMemoDetail,
   usePublishDraft,
   useSetMemoArchived,
+  useToggleSaveMemo,
 } from "@/features/memos/hooks/use-memos";
 import { formatMemoDate, getInitials } from "@/features/memos/api/memos.api";
 import type { ApiMemo } from "@/features/memos/types";
@@ -49,6 +50,7 @@ function PriorityPill({ priority }: { priority: ApiMemo["priority"] }) {
   );
 }
 
+//Draft actions dialog
 function DraftActions({ memo }: { memo: ApiMemo }) {
   const publish = usePublishDraft();
   const remove = useDeleteDraft();
@@ -117,6 +119,27 @@ function DraftActions({ memo }: { memo: ApiMemo }) {
   );
 }
 
+/** Header bookmark; flips instantly and rolls back if the request fails. */
+function SaveMemoButton({ memo }: { memo: ApiMemo }) {
+  const toggleSave = useToggleSaveMemo();
+  const saved = memo.isSaved ?? false;
+  const Icon = saved ? BookmarkCheck : Bookmark;
+
+  return (
+    <Pressable
+      onPress={() => toggleSave.mutate({ id: memo.id, saved: !saved })}
+      disabled={toggleSave.isPending}
+      hitSlop={10}
+      className="p-1.5 rounded-full active:bg-secondary"
+      role="button"
+      accessibilityLabel={saved ? "Remove from saved" : "Save memo"}
+      accessibilityState={{ selected: saved }}
+    >
+      <Icon size={20} className={saved ? "text-primary" : "text-foreground"} />
+    </Pressable>
+  );
+}
+
 export default function MemoDetailsRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: memo, isPending, isError, error, refetch } = useMemoDetail(id);
@@ -146,6 +169,15 @@ export default function MemoDetailsRoute() {
       className="bg-background flex-1"
       edges={["bottom", "left", "right"]}
     >
+      <Stack.Screen
+        options={{
+          headerRight: () =>
+            memo?.status === "published" ? (
+              <SaveMemoButton memo={memo} />
+            ) : null,
+        }}
+      />
+
       <ScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         className="px-5 pt-3"
