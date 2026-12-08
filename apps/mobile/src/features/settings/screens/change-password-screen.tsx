@@ -1,11 +1,6 @@
 import { useState } from "react";
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  View,
-} from "react-native";
+import { Alert, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -133,57 +128,56 @@ export function ChangePasswordScreen({ onDone }: ChangePasswordScreenProps) {
 
   return (
     <SafeAreaView className="bg-background flex-1" edges={["bottom"]}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1"
+      <KeyboardAwareScrollView
+        bottomOffset={24}
+        keyboardShouldPersistTaps="handled"
+        className="px-5 pt-6"
       >
-        <ScrollView keyboardShouldPersistTaps="handled" className="px-5 pt-6">
-          <View className="max-w-md w-full mx-auto gap-5 pb-8">
-            {errors.general ? (
-              <View className="p-4 rounded-2xl bg-destructive/10 border border-destructive/20">
-                <Text className="text-destructive text-sm font-medium">
-                  {errors.general}
-                </Text>
-              </View>
-            ) : null}
+        <View className="max-w-md w-full mx-auto gap-5 pb-8">
+          {errors.general ? (
+            <View className="p-4 rounded-2xl bg-destructive/10 border border-destructive/20">
+              <Text className="text-destructive text-sm font-medium">
+                {errors.general}
+              </Text>
+            </View>
+          ) : null}
 
-            <PasswordField
-              label="Current password"
-              value={values.currentPassword}
-              error={errors.currentPassword}
-              autoComplete="current-password"
-              autoFocus
-              onChangeText={setField("currentPassword")}
-            />
+          <PasswordField
+            label="Current password"
+            value={values.currentPassword}
+            error={errors.currentPassword}
+            autoComplete="current-password"
+            autoFocus
+            onChangeText={setField("currentPassword")}
+          />
 
-            <PasswordField
-              label="New password"
-              value={values.newPassword}
-              error={errors.newPassword}
-              hint="At least 8 characters."
-              autoComplete="new-password"
-              onChangeText={setField("newPassword")}
-            />
+          <PasswordField
+            label="New password"
+            value={values.newPassword}
+            error={errors.newPassword}
+            hint="At least 8 characters."
+            autoComplete="new-password"
+            onChangeText={setField("newPassword")}
+          />
 
-            <PasswordField
-              label="Confirm new password"
-              value={values.confirmPassword}
-              error={errors.confirmPassword}
-              autoComplete="new-password"
-              onChangeText={setField("confirmPassword")}
-            />
+          <PasswordField
+            label="Confirm new password"
+            value={values.confirmPassword}
+            error={errors.confirmPassword}
+            autoComplete="new-password"
+            onChangeText={setField("confirmPassword")}
+          />
 
-            <Text className="text-muted-foreground text-xs ml-1">
-              You&apos;ll stay signed in here. Every other device will be signed
-              out.
-            </Text>
+          <Text className="text-muted-foreground text-xs ml-1">
+            You&apos;ll stay signed in here. Every other device will be signed
+            out.
+          </Text>
 
-            <Button onPress={handleSave} disabled={isPending}>
-              <Text>{isPending ? "Changing..." : "Change password"}</Text>
-            </Button>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          <Button onPress={handleSave} disabled={isPending}>
+            <Text>{isPending ? "Changing..." : "Change password"}</Text>
+          </Button>
+        </View>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }

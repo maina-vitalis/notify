@@ -1,15 +1,8 @@
 import { useMobileAuthStore } from "@/lib/zustand-store/auth-store";
 import { useMemoDetail, useUpdateMemo } from "../hooks/use-memos";
 import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text } from "@/components/ui/text";
 import { Button } from "@/components/ui/button";
 import { router } from "expo-router";
@@ -90,122 +83,116 @@ function EditMemoForm({ memo }: { memo: ApiMemo }) {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1"
+      <KeyboardAwareScrollView
+        bottomOffset={24}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
+        keyboardShouldPersistTaps="handled"
+        className="px-5 pt-3"
+        showsVerticalScrollIndicator={false}
       >
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
-          keyboardShouldPersistTaps="handled"
-          className="px-5 pt-3"
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="max-w-md w-full mx-auto gap-4">
-            {/* Header */}
-            <View className="flex-row items-center gap-3 mb-2">
-              <Pressable
-                onPress={() => router.back()}
-                className="p-2 -ml-2 rounded-full active:bg-secondary"
-                hitSlop={8}
-                role="button"
-                accessibilityLabel="Go back"
-              >
-                <ArrowLeft size={20} className="text-foreground" />
-              </Pressable>
-              <View>
-                <Text className="text-xl font-bold text-foreground">
-                  Edit Memo
-                </Text>
-                <Text className="text-xs text-muted-foreground">
-                  Recipients stay the same. No new notification is sent.
-                </Text>
-              </View>
-            </View>
-
-            {errorMessage ? (
-              <View className="p-3 rounded-xl bg-destructive/10 border border-destructive/20">
-                <Text className="text-destructive text-xs">{errorMessage}</Text>
-              </View>
-            ) : null}
-
-            {/* Content */}
-            <Card className="border border-border/80 bg-card p-4 gap-4">
-              <CardHeader className="p-0">
-                <CardTitle className="text-sm font-semibold">
-                  Memo Content
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0 gap-3">
-                <TextInput
-                  placeholder="Directive Title"
-                  value={title}
-                  onChangeText={setTitle}
-                  placeholderTextColor="#888"
-                  className="h-11 px-3 rounded-lg border border-border bg-secondary/50 text-foreground text-sm font-medium"
-                />
-                <TextInput
-                  placeholder="Detailed instructions or memo contents..."
-                  value={content}
-                  onChangeText={setContent}
-                  placeholderTextColor="#888"
-                  multiline
-                  numberOfLines={4}
-                  textAlignVertical="top"
-                  className="min-h-[110px] p-3 rounded-lg border border-border bg-secondary/50 text-foreground text-sm"
-                />
-              </CardContent>
-            </Card>
-
-            {/* Priority */}
-            <View className="gap-2">
-              <Text className="text-sm font-bold text-foreground">
-                Priority
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {PRIORITY_OPTIONS.map((option) => {
-                  const isSelected = priority === option.value;
-                  return (
-                    <Pressable
-                      key={option.value}
-                      onPress={() => setPriority(option.value)}
-                      className={cn(
-                        "px-3 py-2 rounded-xl border",
-                        isSelected
-                          ? "bg-primary border-primary"
-                          : "bg-card border-border/80",
-                      )}
-                      role="radio"
-                      accessibilityState={{ checked: isSelected }}
-                    >
-                      <Text
-                        className={cn(
-                          "text-xs font-semibold",
-                          isSelected
-                            ? "text-primary-foreground"
-                            : "text-foreground",
-                        )}
-                      >
-                        {option.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-
-            <Button
-              size="pill"
-              onPress={handleSave}
-              disabled={!hasChanges || updateMemo.isPending}
-              className="w-full mt-4"
+        <View className="max-w-md w-full mx-auto gap-4">
+          {/* Header */}
+          <View className="flex-row items-center gap-3 mb-2">
+            <Pressable
+              onPress={() => router.back()}
+              className="p-2 -ml-2 rounded-full active:bg-secondary"
+              hitSlop={8}
+              role="button"
+              accessibilityLabel="Go back"
             >
-              <Text className="text-primary-foreground font-semibold">
-                {updateMemo.isPending ? "Saving..." : "Save Changes"}
+              <ArrowLeft size={20} className="text-foreground" />
+            </Pressable>
+            <View>
+              <Text className="text-xl font-bold text-foreground">
+                Edit Memo
               </Text>
-            </Button>
+              <Text className="text-xs text-muted-foreground">
+                Recipients stay the same. No new notification is sent.
+              </Text>
+            </View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+
+          {errorMessage ? (
+            <View className="p-3 rounded-xl bg-destructive/10 border border-destructive/20">
+              <Text className="text-destructive text-xs">{errorMessage}</Text>
+            </View>
+          ) : null}
+
+          {/* Content */}
+          <Card className="border border-border/80 bg-card p-4 gap-4">
+            <CardHeader className="p-0">
+              <CardTitle className="text-sm font-semibold">
+                Memo Content
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0 gap-3">
+              <TextInput
+                placeholder="Directive Title"
+                value={title}
+                onChangeText={setTitle}
+                placeholderTextColor="#888"
+                className="h-11 px-3 rounded-lg border border-border bg-secondary/50 text-foreground text-sm font-medium"
+              />
+              <TextInput
+                placeholder="Detailed instructions or memo contents..."
+                value={content}
+                onChangeText={setContent}
+                placeholderTextColor="#888"
+                multiline
+                numberOfLines={4}
+                textAlignVertical="top"
+                className="min-h-[110px] p-3 rounded-lg border border-border bg-secondary/50 text-foreground text-sm"
+              />
+            </CardContent>
+          </Card>
+
+          {/* Priority */}
+          <View className="gap-2">
+            <Text className="text-sm font-bold text-foreground">Priority</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {PRIORITY_OPTIONS.map((option) => {
+                const isSelected = priority === option.value;
+                return (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => setPriority(option.value)}
+                    className={cn(
+                      "px-3 py-2 rounded-xl border",
+                      isSelected
+                        ? "bg-primary border-primary"
+                        : "bg-card border-border/80",
+                    )}
+                    role="radio"
+                    accessibilityState={{ checked: isSelected }}
+                  >
+                    <Text
+                      className={cn(
+                        "text-xs font-semibold",
+                        isSelected
+                          ? "text-primary-foreground"
+                          : "text-foreground",
+                      )}
+                    >
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <Button
+            size="pill"
+            onPress={handleSave}
+            disabled={!hasChanges || updateMemo.isPending}
+            className="w-full mt-4"
+          >
+            <Text className="text-primary-foreground font-semibold">
+              {updateMemo.isPending ? "Saving..." : "Save Changes"}
+            </Text>
+          </Button>
+        </View>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }

@@ -1,14 +1,12 @@
 import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   RefreshControl,
-  ScrollView,
   TextInput,
   View,
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import {
@@ -106,11 +104,9 @@ export function MemosDashboardScreen({
 
   return (
     <SafeAreaView className="bg-background flex-1" edges={["top"]}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1"
-      >
-        <ScrollView
+      <View className="flex-1">
+        <KeyboardAwareScrollView
+          bottomOffset={24}
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
           className="px-5 pt-3"
@@ -300,7 +296,7 @@ export function MemosDashboardScreen({
               )}
             </View>
           </View>
-        </ScrollView>
+        </KeyboardAwareScrollView>
 
         {/* Floating Action Button (FAB) */}
         {canCreateMemo && (
@@ -316,7 +312,7 @@ export function MemosDashboardScreen({
             </Text>
           </Pressable>
         )}
-      </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }
