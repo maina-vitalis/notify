@@ -2,8 +2,8 @@ import { View } from "react-native";
 import Animated, {
   Extrapolation,
   interpolate,
-  SharedValue,
   useAnimatedStyle,
+  type SharedValue,
 } from "react-native-reanimated";
 
 interface PagerDotsProps {
@@ -17,21 +17,22 @@ function Dot({
   scrollX,
   width,
 }: { index: number } & Omit<PagerDotsProps, "count">) {
+  // the active dot stretches into a pill; neighbours shrink back as you swipe
   const style = useAnimatedStyle(() => {
     const range = [(index - 1) * width, index * width, (index + 1) * width];
     return {
-      width: interpolate(scrollX.value, range, [8, 24, 8], Extrapolation.CLAMP),
+      width: interpolate(scrollX.value, range, [6, 18, 6], Extrapolation.CLAMP),
       opacity: interpolate(
         scrollX.value,
         range,
-        [0.3, 1, 0.3],
+        [0.25, 1, 0.25],
         Extrapolation.CLAMP,
       ),
     };
   });
 
   return (
-    <Animated.View style={[{ height: 8 }, style]}>
+    <Animated.View style={[{ height: 6 }, style]}>
       <View className="flex-1 rounded-full bg-foreground" />
     </Animated.View>
   );
@@ -40,7 +41,7 @@ function Dot({
 /** Page indicator that tracks the swipe position. */
 export function PagerDots({ count, scrollX, width }: PagerDotsProps) {
   return (
-    <View className="flex-row items-center justify-center gap-2">
+    <View className="flex-row items-center justify-center gap-1.5">
       {Array.from({ length: count }, (_, index) => (
         <Dot key={index} index={index} scrollX={scrollX} width={width} />
       ))}

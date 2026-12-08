@@ -2,6 +2,8 @@ import { cssInterop } from "react-native-css-interop";
 import type { LucideIcon } from "lucide-react-native";
 import {
   ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
   Bell,
   Building,
   Check,
@@ -93,9 +95,13 @@ iconWithClassName(Sun);
 iconWithClassName(Building);
 iconWithClassName(Bookmark);
 iconWithClassName(BookmarkCheck);
+iconWithClassName(ArrowRight);
+iconWithClassName(ChevronLeft);
 
 export {
   ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
   Bell,
   Building,
   Check,
