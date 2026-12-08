@@ -1,5 +1,8 @@
+import { WelcomeScreen } from "@/features/onboarding";
+import { hasSeenOnboarding } from "@/lib/onboarding";
 import { Redirect } from "expo-router";
 
 export default function AuthIndex() {
-  return <Redirect href="/(auth)/sign-in" />;
+  if (!hasSeenOnboarding()) return <Redirect href="/(auth)/onboarding" />;
+  return <WelcomeScreen />;
 }
