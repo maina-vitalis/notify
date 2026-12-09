@@ -7,7 +7,6 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useSharedValue } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -26,13 +25,15 @@ function Slide({
   width: number;
   artSize: number;
 }) {
+  const { Illustration } = slide;
+
   return (
     <View style={{ width }} className="flex-1 px-8">
-      <View className="flex-1 items-center justify-center">
-        <Image
-          source={slide.image}
-          style={{ width: artSize, height: artSize }}
-          contentFit="contain"
+      <View className="flex-1 items-center justify-center px-4">
+        <Illustration
+          width="100%"
+          height="100%"
+          preserveAspectRatio="xMidYMid meet"
         />
       </View>
       <View className="items-center pb-8">
