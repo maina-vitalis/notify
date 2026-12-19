@@ -1,12 +1,18 @@
 import 'dotenv/config'; // <-- First line! Loads .env into process.env before any other file is imported
 import { NestFactory } from '@nestjs/core';
 import { RequestMethod, VersioningType } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import morgan from 'morgan';
 import { getCorsOrigins, isOriginAllowed } from './config/cors.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Heroku's router sits in front of the dyno: trust its X-Forwarded-For so
+  // req.ip is the client, not the router. Without this every user shares one
+  // rate limit.
+  app.set('trust proxy', 1);
 
   app.use(morgan('dev'));
 

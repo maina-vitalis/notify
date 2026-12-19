@@ -26,6 +26,10 @@ import { PasswordResetCodeService } from './password-reset.service.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
+import {
+  ThrottleAuthAttempt,
+  ThrottleEmailSend,
+} from '../../config/throttle.js';
 
 @Controller('auth')
 export class AuthController {
@@ -44,6 +48,7 @@ export class AuthController {
    */
   @Public()
   @Post('sign-up')
+  @ThrottleAuthAttempt()
   async signUp(@Body() body: RegisterDto) {
     const { user, member, institution } =
       await this.credentialsService.register(body);
@@ -142,6 +147,7 @@ export class AuthController {
    */
   @Public()
   @Post('sign-in')
+  @ThrottleAuthAttempt()
   @HttpCode(200)
   async signIn(@Body() body: LoginDto) {
     const user = await this.verifySignIn(body);
@@ -160,6 +166,7 @@ export class AuthController {
    */
   @Public()
   @Post('token')
+  @ThrottleAuthAttempt()
   @HttpCode(200)
   async token(@Body() body: LoginDto) {
     const user = await this.verifySignIn(body);
@@ -233,6 +240,7 @@ export class AuthController {
   //send otp
   @Public()
   @Post(['send-otp', 'resend-otp'])
+  @ThrottleEmailSend()
   @HttpCode(200)
   async sendOtp(@Body() dto: SendOtpDto) {
     return await this.otpService.sendOtp(dto.email);
@@ -241,12 +249,14 @@ export class AuthController {
   //verify otp
   @Public()
   @Post('verify-otp')
+  @ThrottleAuthAttempt()
   async verifyOtp(@Body() dto: VerifyOtpDto) {
     return await this.otpService.verifyOtp(dto.email, dto.code);
   }
 
   @Public()
   @Post('forgot-password')
+  @ThrottleEmailSend()
   @HttpCode(202)
   forgotPassword(@Body() dto: ForgotPasswordDto) {
     // not awaited: respond before the lookup, so timing reveals nothing
@@ -261,6 +271,7 @@ export class AuthController {
   // Sets a new password using the emailed code, then signs the user out everywhere.
   @Public()
   @Post('reset-password')
+  @ThrottleAuthAttempt()
   @HttpCode(200)
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.passwordResetService.resetPassword(

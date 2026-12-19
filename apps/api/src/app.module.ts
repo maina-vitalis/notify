@@ -5,7 +5,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { validateEnv } from './config/env.validation.js';
 import { SuperAdminModule } from './modules/admin/super-admin.module.js';
 import { InstitutionsModule } from './modules/institutions/institutions.module.js';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_GUARD, APP_PIPE } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { DEFAULT_THROTTLE } from './config/throttle.js';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { MailerModule } from './modules/mail/mail.module.js';
 import { MembersModule } from './modules/members/members.module.js';
@@ -66,6 +68,11 @@ import { AuthorizationModule } from '@nestjs/authorization';
 
     // AuthorizationModule.forRoot(),
 
+    ThrottlerModule.forRoot({
+      throttlers: [DEFAULT_THROTTLE],
+      errorMessage: 'Too many requests. Please wait a moment and try again.',
+    }),
+
     BullModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -105,6 +112,10 @@ import { AuthorizationModule } from '@nestjs/authorization';
     {
       provide: APP_PIPE,
       useClass: ZodValidationPipe,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
     },
   ],
 })
