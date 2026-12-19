@@ -6,15 +6,15 @@ import {
   ParseUUIDPipe,
   Patch,
   Query,
-  UseGuards,
 } from '@nestjs/common';
+import { Can } from '@nestjs/authorization';
 import { SuperAdminService } from './super-admin.service.js';
 import { UpdateInstitutionStatusDTO } from './dto/update-institution-status.dto.js';
-import { SuperAdminGuard } from './guards/super-admin.guard.js';
+import { PlatformPolicy } from '../../policies/index.js';
 import { ListUsersQueryDTO } from './dto/list-users-query.dto.js';
 
 @Controller('admin')
-@UseGuards(SuperAdminGuard)
+@Can(PlatformPolicy, 'administer')
 export class SuperAdminController {
   constructor(private readonly superAdminService: SuperAdminService) {}
 

@@ -1,28 +1,33 @@
 import {
   Controller,
+  ExecutionContext,
   Get,
   Post,
   Body,
   Param,
   ParseUUIDPipe,
-  UseGuards,
   Req,
   Query,
 } from '@nestjs/common';
 import { InstitutionsService } from './institutions.service.js';
 import { ProvisionDTO } from './dto/provision-institution.dto.js';
-import { SuperAdminGuard } from '../admin/guards/super-admin.guard.js';
-import { CurrentUser, Public } from '@nestjs/authentication';
-import type { User } from '../users/user.interface.js';
+import { Can } from '@nestjs/authorization';
+import { InstitutionPolicy, PlatformPolicy } from '../../policies/index.js';
+import { Public } from '@nestjs/authentication';
 import { AddDomainDTO } from './dto/add-domain.dto.js';
 import { LookupInstitutionDTO } from './dto/lookup-institution.dto.js';
 import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
+
+/** Reads the :id route param for the domain checks (a raw string: pipes haven't run). */
+const institutionIdParam = (context: ExecutionContext): [string] => [
+  context.switchToHttp().getRequest().params.id,
+];
 
 @Controller('institutions')
 export class InstitutionsController {
   constructor(private readonly institutionsService: InstitutionsService) {}
 
-  @UseGuards(SuperAdminGuard)
+  @Can(PlatformPolicy, 'administer')
   @Post('provision')
   provisionInstitution(
     @Body() createInstitutionDto: ProvisionDTO,
@@ -56,20 +61,18 @@ export class InstitutionsController {
   }
 
   // Only a super admin or an admin of this institution may manage its domains
+  @Can(InstitutionPolicy, 'manageDomains', institutionIdParam)
   @Post(':id/domains')
   addDomain(
-    @CurrentUser() user: User,
     @Param('id', ParseUUIDPipe) institutionId: string,
     @Body() dto: AddDomainDTO,
   ) {
-    return this.institutionsService.addDomain(user, institutionId, dto.domain);
+    return this.institutionsService.addDomain(institutionId, dto.domain);
   }
 
+  @Can(InstitutionPolicy, 'manageDomains', institutionIdParam)
   @Get(':id/domains')
-  listDomains(
-    @CurrentUser() user: User,
-    @Param('id', ParseUUIDPipe) institutionId: string,
-  ) {
-    return this.institutionsService.listDomains(user, institutionId);
+  listDomains(@Param('id', ParseUUIDPipe) institutionId: string) {
+    return this.institutionsService.listDomains(institutionId);
   }
 }

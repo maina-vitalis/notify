@@ -3,7 +3,10 @@ import { CurrentUser } from '@nestjs/authentication';
 import type { User } from './user.interface.js';
 import { UpdateMeDTO } from './dto/update-me.dto.js';
 import { UsersService } from './users.service.js';
+import { Can } from '@nestjs/authorization';
 
+// Any signed-in user
+@Can.Anyone()
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}

@@ -23,6 +23,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { DepartmentsModule } from './modules/departments/departments.module.js';
 import { BullModule } from '@nestjs/bullmq';
 import { AuthorizationModule } from '@nestjs/authorization';
+import { InstitutionPolicy, PlatformPolicy } from './policies/index.js';
 
 @Module({
   imports: [
@@ -66,7 +67,10 @@ import { AuthorizationModule } from '@nestjs/authorization';
       }),
     }),
 
-    // AuthorizationModule.forRoot(),
+    // Deny by default: every route needs @Public(), @Can.Anyone() or @Can(...)
+    AuthorizationModule.forRoot({
+      policies: [PlatformPolicy, InstitutionPolicy],
+    }),
 
     ThrottlerModule.forRoot({
       throttlers: [DEFAULT_THROTTLE],

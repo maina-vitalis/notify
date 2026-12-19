@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -188,10 +189,9 @@ export class MembersService {
       where: { userId: adminUserId },
     });
 
-    if (!adminMember || adminMember.role !== 'admin') {
-      throw new BadRequestException(
-        'Only school administrators can view institution members.',
-      );
+    // Role is checked by InstitutionPolicy.administer on the route
+    if (!adminMember) {
+      throw new ForbiddenException('You do not belong to an institution.');
     }
 
     return this.db.query.member.findMany({
@@ -224,10 +224,9 @@ export class MembersService {
       where: { userId: adminUserId },
     });
 
-    if (!adminMember || adminMember.role !== 'admin') {
-      throw new BadRequestException(
-        'Only school administrators can update member roles.',
-      );
+    // Role is checked by InstitutionPolicy.administer on the route
+    if (!adminMember) {
+      throw new ForbiddenException('You do not belong to an institution.');
     }
 
     //fetches the departments that this member belongs to
@@ -273,10 +272,9 @@ export class MembersService {
       where: { userId: adminUserId },
     });
 
-    if (!adminMember || adminMember.role !== 'admin') {
-      throw new BadRequestException(
-        'Only school administrators can update member departments.',
-      );
+    // Role is checked by InstitutionPolicy.administer on the route
+    if (!adminMember) {
+      throw new ForbiddenException('You do not belong to an institution.');
     }
 
     const target = await this.db.query.member.findFirst({

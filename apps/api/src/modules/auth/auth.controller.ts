@@ -30,7 +30,10 @@ import {
   ThrottleAuthAttempt,
   ThrottleEmailSend,
 } from '../../config/throttle.js';
+import { Can } from '@nestjs/authorization';
 
+// Any signed-in user (routes marked @Public() need no sign-in)
+@Can.Anyone()
 @Controller('auth')
 export class AuthController {
   constructor(

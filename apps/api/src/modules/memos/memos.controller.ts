@@ -16,7 +16,11 @@ import { CurrentUser } from '@nestjs/authentication';
 import type { User } from '../users/user.interface.js';
 import { UpdateMemoDto } from './dto/update-memo.dto.js';
 import { CreateDraftDto, UpdateDraftDto } from './dto/draft-memo.dto.js';
+import { Can } from '@nestjs/authorization';
+import { InstitutionPolicy } from '../../policies/index.js';
 
+// Any signed-in user; per-record checks live in the service
+@Can.Anyone()
 @Controller('memos')
 export class MemosController {
   constructor(private readonly memosService: MemosService) {}
@@ -30,6 +34,7 @@ export class MemosController {
     return this.memosService.createMemo(user.id, createMemoDto);
   }
 
+  @Can(InstitutionPolicy, 'administer')
   @Get('institution')
   async getInstitutionMemos(@CurrentUser() user: User) {
     return this.memosService.getInstitutionMemos(user);

@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -20,7 +19,6 @@ import { MailerService } from '../mail/mail.service.js';
 import { eq, or } from 'drizzle-orm';
 import { AcceptInvitationDTO } from './dto/accept-invitation.dto.js';
 import { PasswordHasher } from '@nestjs/authentication';
-import type { User } from '../users/user.interface.js';
 
 const PUBLIC_EMAIL_DOMAINS = new Set([
   // 'gmail.com',
@@ -275,28 +273,8 @@ export class InstitutionsService {
     };
   }
 
-  /**
-   * Domains decide which institution a new sign-up joins, so only a platform
-   * super admin or an admin member of the institution itself may touch them.
-   */
-  private async assertCanManageInstitution(user: User, institutionId: string) {
-    if (user.platformRole === 'super_admin') return;
-
-    const membership = await this.db.query.member.findFirst({
-      where: { userId: user.id, institutionId },
-    });
-
-    if (!membership || membership.role !== 'admin') {
-      throw new ForbiddenException(
-        'Only administrators of this institution can manage its domains.',
-      );
-    }
-  }
-
-  //add an extra domain end point
-  async addDomain(user: User, institutionId: string, domainName: string) {
-    await this.assertCanManageInstitution(user, institutionId);
-
+  // Add an extra sign-up domain. Access: InstitutionPolicy.manageDomains on the route.
+  async addDomain(institutionId: string, domainName: string) {
     const normalizedDomain = domainName.toLowerCase().trim();
 
     if (PUBLIC_EMAIL_DOMAINS.has(normalizedDomain)) {
@@ -329,9 +307,7 @@ export class InstitutionsService {
     };
   }
 
-  async listDomains(user: User, institutionId: string) {
-    await this.assertCanManageInstitution(user, institutionId);
-
+  async listDomains(institutionId: string) {
     return this.db.query.institutionDomain.findMany({
       where: { institutionId },
     });

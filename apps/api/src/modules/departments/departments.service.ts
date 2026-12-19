@@ -128,10 +128,9 @@ export class DepartmentsService {
       where: { userId },
     });
 
-    if (!membership || membership.role !== 'admin') {
-      throw new ForbiddenException(
-        'Only institution administrators can manage departments.',
-      );
+    // Role is checked by InstitutionPolicy.administer on the route
+    if (!membership) {
+      throw new ForbiddenException('You do not belong to an institution.');
     }
 
     return membership;

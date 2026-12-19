@@ -17,7 +17,10 @@ import {
   DeactivatePushTokenDto,
   RegisterPushTokenDto,
 } from './dto/push-token.dto.js';
+import { Can } from '@nestjs/authorization';
 
+// Any signed-in user
+@Can.Anyone()
 @Controller('notification')
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
