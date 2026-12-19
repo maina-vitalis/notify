@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   Sidebar,
   SidebarContent,
@@ -25,7 +25,7 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { authClient } from "@/features/auth";
+import { useCurrentUser, useLogout } from "@/features/auth";
 import Image from "next/image";
 import logo from "@/assets/logo.png";
 
@@ -54,15 +54,9 @@ const navigationItems = [
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { data: session } = authClient.useSession();
+  const { data: user } = useCurrentUser();
+  const handleSignOut = useLogout();
   const { state } = useSidebar();
-
-  const handleSignOut = async () => {
-    await authClient.signOut();
-    router.replace("/login");
-    router.refresh();
-  };
 
   const isCollapsed = state === "collapsed";
 
@@ -125,12 +119,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       {/* Footer Profile & Logout */}
       <SidebarFooter className="border-t border-border/60 p-2">
         <div className="flex flex-col gap-2">
-          {!isCollapsed && session?.user && (
+          {!isCollapsed && user && (
             <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-md bg-muted/40 text-xs">
               <ShieldCheck className="size-4 text-emerald-600 shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="truncate font-medium text-foreground">
-                  {session.user.email}
+                  {user.email}
                 </span>
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
                   Platform Admin

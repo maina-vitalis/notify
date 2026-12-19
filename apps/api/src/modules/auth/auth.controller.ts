@@ -107,11 +107,8 @@ export class AuthController {
     return user;
   }
 
-  /**
-   * Issues an access/refresh token pair and returns it with the user's
-   * membership, in the shape every sign-in response shares.
-   */
-  private async issueTokensWithMembership(user: User) {
+  /** The user with their membership, in the shape every sign-in response shares. */
+  private async getSignInProfile(user: User) {
     const membership = await this.db.query.member.findFirst({
       where: { userId: user.id },
       with: {
@@ -119,6 +116,26 @@ export class AuthController {
         departments: { columns: { id: true, name: true, code: true } },
       },
     });
+
+    return {
+      membership,
+      profile: {
+        user,
+        institution: membership?.institution ?? null,
+        member: membership
+          ? {
+              id: membership.id,
+              role: membership.role,
+              departments: membership.departments,
+            }
+          : null,
+      },
+    };
+  }
+
+  /** Mobile only: the sign-in profile plus an access/refresh token pair. */
+  private async issueTokensWithMembership(user: User) {
+    const { membership, profile } = await this.getSignInProfile(user);
 
     const tokens = await this.tokenService.issue(user.id, {
       method: 'password',
@@ -130,23 +147,13 @@ export class AuthController {
       },
     });
 
-    return {
-      user,
-      institution: membership?.institution ?? null,
-      member: membership
-        ? {
-            id: membership.id,
-            role: membership.role,
-            departments: membership.departments,
-          }
-        : null,
-      ...tokens,
-    };
+    return { ...profile, ...tokens };
   }
 
   /**
    * Web sign-in (admin and super-admin dashboards): sets the HTTP-only
-   * session cookie, and also returns tokens for clients that send a bearer.
+   * session cookie. No tokens: a token in the browser is readable by any
+   * script on the page, the cookie isn't.
    */
   @Public()
   @Post('sign-in')
@@ -156,11 +163,9 @@ export class AuthController {
     const user = await this.verifySignIn(body);
 
     await this.signInService.signIn(user.id, { method: 'password' });
+    const { profile } = await this.getSignInProfile(user);
 
-    return {
-      message: 'Sign in successful',
-      ...(await this.issueTokensWithMembership(user)),
-    };
+    return { message: 'Sign in successful', ...profile };
   }
 
   /**
@@ -212,7 +217,7 @@ export class AuthController {
 
     return {
       user: currentUser,
-      institution: membership?.institution ?? null,
+        institution: membership?.institution ?? null,
       member: membership
         ? {
             id: membership.id,

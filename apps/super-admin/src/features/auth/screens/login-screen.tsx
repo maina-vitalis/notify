@@ -1,21 +1,12 @@
 "use client";
 
-import * as React from "react";
-import { useRouter } from "next/navigation";
-import { authClient } from "../lib/auth-client";
 import { LoginForm } from "@/features/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
 
+// A signed-in super admin never sees this page: proxy.ts checks the session
+// cookie and redirects /login to /dashboard. Redirecting here too, from the
+// local store, could loop when the store is stale and the cookie is gone.
 export function LoginScreen() {
-  const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
-
-  React.useEffect(() => {
-    if (!isPending && session?.user) {
-      router.replace("/dashboard");
-    }
-  }, [session, isPending, router]);
-
   return (
     <div className="relative min-h-screen w-full flex flex-col items-center justify-center p-4 bg-background text-foreground">
       {/* Theme toggle */}

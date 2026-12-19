@@ -8,11 +8,14 @@ export interface SuperAdminUser {
   platformRole: "super_admin" | "user";
 }
 
+/**
+ * Who is signed in, for the UI only. The credential is the API's HTTP-only
+ * session cookie, which scripts can't read, so nothing secret is kept here.
+ */
 interface AuthState {
   user: SuperAdminUser | null;
-  accessToken: string | null;
   isAuthenticated: boolean;
-  setAuth: (user: SuperAdminUser, accessToken: string) => void;
+  setAuth: (user: SuperAdminUser) => void;
   logout: () => void;
 }
 
@@ -20,32 +23,24 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       user: null,
-      accessToken: null,
       isAuthenticated: false,
-      setAuth: (user, accessToken) => {
-        if (typeof document !== "undefined") {
-          document.cookie = `auth_token=${accessToken}; path=/; max-age=86400; SameSite=Lax`;
-        }
-        set({
-          user,
-          accessToken,
-          isAuthenticated: true,
-        });
-      },
-      logout: () => {
-        if (typeof document !== "undefined") {
-          document.cookie = `auth_token=; path=/; max-age=0`;
-        }
-        set({
-          user: null,
-          accessToken: null,
-          isAuthenticated: false,
-        });
-      },
+      setAuth: (user) => set({ user, isAuthenticated: true }),
+      logout: () => set({ user: null, isAuthenticated: false }),
     }),
     {
       name: "super-admin-auth-storage",
       storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+      }),
+      // v0 also stored the access token: drop it from browsers that kept one
+      version: 1,
+      migrate: (persisted) => {
+        const { user = null, isAuthenticated = false } = (persisted ??
+          {}) as Partial<AuthState>;
+        return { user, isAuthenticated };
+      },
     },
   ),
 );

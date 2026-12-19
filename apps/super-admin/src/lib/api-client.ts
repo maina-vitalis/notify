@@ -3,8 +3,8 @@ import { useAuthStore } from "./stores/auth-store";
 
 /**
  * Simple, centralized Axios API client for the Super Admin application.
- * Automatically injects the Bearer token from the Zustand auth store
- * and handles 401 unauthorized errors by redirecting to /login.
+ * Authenticates with the API's HTTP-only session cookie (sent automatically
+ * on same-origin requests) and redirects to /login on a 401.
  */
 export const apiClient = axios.create({
   // Same-origin: next.config.ts forwards /api/* to the real API, so the
@@ -13,20 +13,8 @@ export const apiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  withCredentials: true,  
+  withCredentials: true,
 });
-
-// Request interceptor: attach bearer token from Zustand store
-apiClient.interceptors.request.use(
-  (config) => {
-    const token = useAuthStore.getState().accessToken;
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error),
-);
 
 // Response interceptor: a 401 means the session is gone (expired or revoked),
 // so clear the local auth state and do a full navigation to /login. A full

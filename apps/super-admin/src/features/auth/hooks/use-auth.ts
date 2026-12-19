@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api-client";
 import { useAuthStore, type SuperAdminUser } from "@/lib/stores/auth-store";
-import { signInSuperAdmin } from "../api/auth.api";
+import { signInSuperAdmin, signOutSuperAdmin } from "../api/auth.api";
 
 export function useLogin() {
   const router = useRouter();
@@ -14,7 +14,7 @@ export function useLogin() {
   return useMutation({
     mutationFn: signInSuperAdmin,
     onSuccess: (data) => {
-      setAuth(data.user, data.accessToken);
+      setAuth(data.user);
       queryClient.setQueryData(["currentUser"], data.user);
       router.push("/dashboard");
     },
@@ -38,14 +38,24 @@ export function useCurrentUser() {
   });
 }
 
+/**
+ * Signs out on the API first (ending the session cookie), then clears local
+ * state. Clearing only the local store would leave the cookie alive, and
+ * proxy.ts would keep sending /login back to /dashboard.
+ */
 export function useLogout() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const logout = useAuthStore((s) => s.logout);
 
-  return () => {
+  return async () => {
+    try {
+      await signOutSuperAdmin();
+    } catch {
+      // still clear local state: the session may already be gone (401)
+    }
     logout();
     queryClient.clear();
-    router.push("/login");
+    router.replace("/login");
   };
 }

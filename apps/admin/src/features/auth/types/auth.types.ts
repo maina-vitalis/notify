@@ -14,8 +14,6 @@ export interface LoginResponse {
   user: AdminUser;
   member: AdminMember | null;
   institution: AdminInstitution | null;
-  accessToken: string;
-  refreshToken?: string;
 }
 
 export interface InvitationDetails {
