@@ -48,6 +48,12 @@ export class AuthController {
     const { user, member, institution } =
       await this.credentialsService.register(body);
 
+    // Send the first verification code. Fire-and-forget: a mail failure
+    // shouldn't fail sign-up, and the user can still tap Resend.
+    void this.otpService.sendOtp(user.email).catch(() => {
+      // OTP delivery failures are non-fatal here
+    });
+
     return {
       message: 'Registration successful',
       user,
