@@ -56,7 +56,7 @@ import { AuthorizationModule } from '@nestjs/authorization';
           key: config.getOrThrow<string>('JWT_SECRET'),
           issuer: 'notify-api',
           audience: 'notify',
-          ttl: '15s',
+          ttl: '15m',
         },
         refreshToken: {
           ttl: '30d',
